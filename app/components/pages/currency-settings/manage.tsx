@@ -315,33 +315,37 @@ export const ManageCurrencies = () => {
           <FormProvider {...formMethods}>
             <form onSubmit={onSubmit}>
               <div className="grid gap-4 py-4">
-                <Input
-                  label={t('settings.manageCurrencies.form.code.label')}
-                  name="code"
-                  placeholder={t(
-                    'settings.manageCurrencies.form.code.placeholder',
-                  )}
-                  disabled={disabled || isCreating || isUpdating}
-                />
-                <Input
-                  label={t('settings.manageCurrencies.form.symbol.label')}
-                  name="symbol"
-                  placeholder={t(
-                    'settings.manageCurrencies.form.symbol.placeholder',
-                  )}
-                  disabled={disabled || isCreating || isUpdating}
-                />
-                <Input
-                  label={t(
-                    'settings.manageCurrencies.form.maximumFractionDigits.label',
-                  )}
-                  name="maximumFractionDigits"
-                  type="number"
-                  placeholder={t(
-                    'settings.manageCurrencies.form.maximumFractionDigits.placeholder',
-                  )}
-                  disabled={disabled || isCreating || isUpdating}
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    label={t('settings.manageCurrencies.form.code.label')}
+                    name="code"
+                    placeholder={t(
+                      'settings.manageCurrencies.form.code.placeholder',
+                    )}
+                    disabled={disabled || isCreating || isUpdating}
+                  />
+                  <Input
+                    label={t('settings.manageCurrencies.form.symbol.label')}
+                    name="symbol"
+                    placeholder={t(
+                      'settings.manageCurrencies.form.symbol.placeholder',
+                    )}
+                    disabled={disabled || isCreating || isUpdating}
+                  />
+                </div>
+                <div className="w-28">
+                  <Input
+                    label={t(
+                      'settings.manageCurrencies.form.maximumFractionDigits.label',
+                    )}
+                    name="maximumFractionDigits"
+                    type="number"
+                    placeholder={t(
+                      'settings.manageCurrencies.form.maximumFractionDigits.placeholder',
+                    )}
+                    disabled={disabled || isCreating || isUpdating}
+                  />
+                </div>
                 <NumberInput
                   label={t('settings.manageCurrencies.form.rate.label')}
                   name="rate"

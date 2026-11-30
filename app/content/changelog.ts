@@ -27,6 +27,13 @@ export const releases: TRelease[] = [
           id: 'Saat memindai struk, Gemini bisa menawarkan nama produk yang lebih jelas dalam bahasamu — mengubah baris singkat seperti “SUSU UHT 1L”, dan menerjemahkan jika struk berbahasa lain. Kamu bisa kembali ke teks tercetak sebelum menambahkannya.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On the receipt check screen, clearer names show the printed wording underneath. Short fields (dates, times, day counts, decimal places) are sized to their value across finances, health and settings, instead of stretching full width.',
+          id: 'Di layar periksa struk, nama yang lebih jelas menampilkan teks tercetak di bawahnya. Kolom singkat (tanggal, waktu, jumlah hari, angka desimal) diseuaikan dengan isinya di keuangan, kesehatan, dan pengaturan, bukan melebar penuh.',
+        },
+      },
     ],
   },
   {

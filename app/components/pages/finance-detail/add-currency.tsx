@@ -105,12 +105,14 @@ export const AddCurrency = (properties: TProperties) => {
               required
             />
           </div>
-          <NumberInput
-            name="maximumFractionDigits"
-            label={t(
-              'settings.manageCurrencies.form.maximumFractionDigits.label',
-            )}
-          />
+          <div className="w-28">
+            <NumberInput
+              name="maximumFractionDigits"
+              label={t(
+                'settings.manageCurrencies.form.maximumFractionDigits.label',
+              )}
+            />
+          </div>
           {isFirst ? (
             <p className="text-sm text-muted-foreground">
               {t('finances.addCurrency.firstIsDefault')}

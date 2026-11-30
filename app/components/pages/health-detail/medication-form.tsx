@@ -211,24 +211,28 @@ export const MedicationForm = ({
             )}
           </div>
 
-          <div className="grid gap-2.5 @xs:grid-cols-2">
-            <Input
-              name="everyDays"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={365}
-              label={t('health.medications.form.everyDays')}
-            />
-            <DatePicker
-              name="start"
-              label={t('health.medications.form.start')}
-              required
-            />
+          <div className="flex flex-wrap items-start gap-2.5">
+            <div className="w-28">
+              <Input
+                name="everyDays"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={365}
+                label={t('health.medications.form.everyDays')}
+              />
+            </div>
+            <div className="w-44">
+              <DatePicker
+                name="start"
+                label={t('health.medications.form.start')}
+                required
+              />
+            </div>
           </div>
 
-          <div className="grid gap-2.5 @xs:grid-cols-2">
-            <div className="grid gap-1">
+          <div className="flex flex-wrap items-start gap-2.5">
+            <div className="grid min-w-40 flex-1 gap-1">
               <Label>{t('health.medications.form.course')}</Label>
               <Select
                 value={course}
@@ -259,20 +263,24 @@ export const MedicationForm = ({
               </Select>
             </div>
             {(course === 'days' || course === 'doses') && (
-              <Input
-                name="count"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                label={lengthLabel}
-              />
+              <div className="w-28">
+                <Input
+                  name="count"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  label={lengthLabel}
+                />
+              </div>
             )}
             {course === 'until' && (
-              <DatePicker
-                name="until"
-                label={t('health.medications.form.until')}
-                required
-              />
+              <div className="w-44">
+                <DatePicker
+                  name="until"
+                  label={t('health.medications.form.until')}
+                  required
+                />
+              </div>
             )}
           </div>
 

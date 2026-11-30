@@ -357,7 +357,7 @@ export const Reminders = (properties: TRemindersProperties) => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1">
+            <div className="grid w-28 gap-1">
               <Label htmlFor="health-reminder-days">
                 {t(
                   isAhead(kind)
@@ -376,7 +376,7 @@ export const Reminders = (properties: TRemindersProperties) => {
               />
             </div>
             {!isAhead(kind) && (
-              <div className="grid gap-1">
+              <div className="grid w-28 gap-1">
                 <Label htmlFor="health-reminder-time">
                   {t('health.reminders.time')}
                 </Label>

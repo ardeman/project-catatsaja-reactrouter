@@ -306,25 +306,31 @@ export const HealthEntryForm = ({
           onSubmit={onSubmit}
           className="grid gap-3"
         >
-          <div className="grid grid-cols-2 gap-2.5">
-            <DatePicker
-              name="date"
-              label={t(
-                kind === 'period' ? 'health.form.start' : 'health.form.date',
-              )}
-              required
-            />
-            {kind === 'period' ? (
+          <div className="flex flex-wrap items-start gap-2.5">
+            <div className="w-44">
               <DatePicker
-                name="end"
-                label={t('health.form.end')}
+                name="date"
+                label={t(
+                  kind === 'period' ? 'health.form.start' : 'health.form.date',
+                )}
+                required
               />
+            </div>
+            {kind === 'period' ? (
+              <div className="w-44">
+                <DatePicker
+                  name="end"
+                  label={t('health.form.end')}
+                />
+              </div>
             ) : (
-              <Input
-                name="time"
-                type="time"
-                label={t('health.form.time')}
-              />
+              <div className="w-28">
+                <Input
+                  name="time"
+                  type="time"
+                  label={t('health.form.time')}
+                />
+              </div>
             )}
           </div>
 

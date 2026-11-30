@@ -414,11 +414,13 @@ export const EntryForm = (properties: TEntryFormProperties) => {
               {t('finances.entry.ready')}
             </p>
           )}
-          <DatePicker
-            name="date"
-            label={t('finances.form.date.label')}
-            required
-          />
+          <div className="w-44">
+            <DatePicker
+              name="date"
+              label={t('finances.form.date.label')}
+              required
+            />
+          </div>
 
           {/* Top-aligned: the category's "chosen from earlier entries" note
               must not push the description down. */}

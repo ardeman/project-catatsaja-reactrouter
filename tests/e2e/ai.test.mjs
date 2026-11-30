@@ -250,14 +250,17 @@ describe('AI features and reminders', () => {
     const uid = await uidOf(RINA)
     assert.equal((await dbGet(`users/${uid}`)).aiConsent?.booleanValue, true)
 
-    // Clearer product names are offered first; the printed wording is still
-    // there. The line discount stays on its item; the misread date is swapped
+    // Clearer product names are offered first, with the printed wording under
+    // each. The line discount stays on its item; the misread date is swapped
     // back and said so; the total follows what is ticked.
     await shows(page, 'Clearer names')
     await shows(page, 'Indomie fried noodles')
+    await shows(page, 'INDOMIE GORENG')
     await shows(page, 'UHT milk 1 L')
+    await shows(page, 'SUSU UHT 1L')
     await page.getByRole('button', { name: 'As on receipt' }).click()
     await shows(page, 'AQUA 600ML')
+    assert.equal(await page.getByText('Aqua 600 ml').count(), 0)
     await page.getByRole('button', { name: 'Clearer names' }).click()
     await shows(page, 'Discount Rp4,000')
     await shows(page, '2 × Rp17,900 · Rp4,000 off')

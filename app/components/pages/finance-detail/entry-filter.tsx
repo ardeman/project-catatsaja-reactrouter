@@ -69,15 +69,19 @@ export const CustomDates = ({
 
   return (
     <FormProvider {...form}>
-      <div className="grid grid-cols-2 gap-2">
-        <DatePicker
-          name="from"
-          label={t('finances.filter.from')}
-        />
-        <DatePicker
-          name="to"
-          label={t('finances.filter.to')}
-        />
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="w-44">
+          <DatePicker
+            name="from"
+            label={t('finances.filter.from')}
+          />
+        </div>
+        <div className="w-44">
+          <DatePicker
+            name="to"
+            label={t('finances.filter.to')}
+          />
+        </div>
       </div>
     </FormProvider>
   )

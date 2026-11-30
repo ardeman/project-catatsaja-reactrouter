@@ -106,11 +106,16 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
   const fractionDigits = currency.maximumFractionDigits
   const total = receiptTotal(receipt, fractionDigits)
   const discount = receiptDiscount(receipt, fractionDigits)
+  // Printed lines (before clearer names), in the same order as item entries.
+  const printedLines = useMemo(
+    () => receiptLines(receipt, fractionDigits),
+    [receipt, fractionDigits],
+  )
   // Each item's discount, in the same order as the entries when adding
   // each item.
   const lineDiscounts = useMemo(
-    () => receiptLines(receipt, fractionDigits).map((line) => line.discount),
-    [receipt, fractionDigits],
+    () => printedLines.map((line) => line.discount),
+    [printedLines],
   )
   const { lines: linesTotal, isMismatch: isOff } = receiptMismatch(
     receipt,
@@ -181,29 +186,24 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
           .join(' · ')}
       </p>
       {canUseNames && (
-        <div className="grid gap-1">
-          <Segmented
-            label={t('finances.receipt.naming.label')}
-            value={naming}
-            options={[
-              {
-                value: 'names',
-                label: t('finances.receipt.naming.names'),
-              },
-              {
-                value: 'printed',
-                label: t('finances.receipt.naming.printed'),
-              },
-            ]}
-            onChange={setNaming}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t('finances.receipt.naming.hint')}
-          </p>
-        </div>
+        <Segmented
+          label={t('finances.receipt.naming.label')}
+          value={naming}
+          options={[
+            {
+              value: 'names',
+              label: t('finances.receipt.naming.names'),
+            },
+            {
+              value: 'printed',
+              label: t('finances.receipt.naming.printed'),
+            },
+          ]}
+          onChange={setNaming}
+        />
       )}
       <FormProvider {...dateForm}>
-        <div className="grid max-w-xs gap-1">
+        <div className="w-44">
           <DatePicker
             name="date"
             label={t('finances.form.date.label')}
@@ -233,6 +233,16 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
             const isSkipped = mode === 'items' && skipped.has(index)
             const lineDiscount =
               mode === 'items' ? (lineDiscounts[index] ?? 0) : 0
+            // Under a clearer name, the printed wording so it can be checked
+            // without flipping the toggle.
+            const printed =
+              naming === 'names' && mode === 'items'
+                ? printedLines[index]?.description.trim()
+                : undefined
+            const printedSubtitle =
+              printed && printed !== entry.description.trim()
+                ? printed
+                : undefined
             const content = (
               <>
                 <CategoryIcon
@@ -244,6 +254,11 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
                     {entry.description ||
                       t(`finances.form.category.${entry.category}.label`)}
                   </span>
+                  {printedSubtitle && (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {printedSubtitle}
+                    </span>
+                  )}
                   {(entry.quantity !== 1 || lineDiscount > 0) && (
                     <span className="truncate text-xs text-muted-foreground">
                       {[

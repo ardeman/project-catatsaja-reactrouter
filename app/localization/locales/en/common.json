@@ -817,8 +817,7 @@
       "naming": {
         "label": "Item names",
         "names": "Clearer names",
-        "printed": "As on receipt",
-        "hint": "Clearer names reword cryptic receipt lines into product names in your language. You can switch back to the printed text."
+        "printed": "As on receipt"
       },
       "noLines": "No amounts could be read from this receipt.",
       "dateIssue": {

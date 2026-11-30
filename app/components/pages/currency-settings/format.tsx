@@ -204,10 +204,9 @@ export const CurrencyFormat = () => {
                   'settings.currencyFormat.form.minimumFractionDigits.placeholder',
                 )}
                 className={cn(
-                  'w-full',
-                  numberStyle === 'custom'
-                    ? 'sm:row-span-4 sm:grid sm:grid-rows-subgrid'
-                    : 'sm:max-w-sm',
+                  'w-28',
+                  numberStyle === 'custom' &&
+                    'sm:row-span-4 sm:grid sm:w-full sm:grid-rows-subgrid',
                 )}
               />
             </div>
