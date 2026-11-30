@@ -26,7 +26,8 @@ export const Segmented = <TValue extends string>({
     data-guide={guide}
     aria-label={label}
     className={cn(
-      'inline-flex rounded-full border bg-muted/60 p-0.5 text-xs',
+      // w-fit: a grid/flex parent must not stretch it full width.
+      'inline-flex w-fit rounded-full border bg-muted/60 p-0.5 text-xs',
       className,
     )}
   >

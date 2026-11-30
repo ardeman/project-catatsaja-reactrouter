@@ -30,8 +30,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'On the receipt check screen, clearer names show the printed wording underneath. Short fields stay compact when they sit beside another control (dates with time or sex, day counts, decimal places); a date alone on a row, like when adding an entry, stays full width so the form doesn’t leave a gap.',
-          id: 'Di layar periksa struk, nama yang lebih jelas menampilkan teks tercetak di bawahnya. Kolom singkat tetap rapat jika di samping kontrol lain (tanggal dengan waktu atau jenis kelamin, jumlah hari, angka desimal); tanggal yang sendirian di satu baris, seperti saat menambah entri, tetap penuh agar formulir tidak menyisakan ruang kosong.',
+          en: 'On the receipt check screen, clearer names show the printed wording underneath. Short fields stay compact when they sit beside another control (dates with time or sex, day counts, decimal places); a date alone on a row, like when adding an entry, stays full width so the form doesn’t leave a gap. Segmented switches (such as Clearer names) stay only as wide as their labels.',
+          id: 'Di layar periksa struk, nama yang lebih jelas menampilkan teks tercetak di bawahnya. Kolom singkat tetap rapat jika di samping kontrol lain (tanggal dengan waktu atau jenis kelamin, jumlah hari, angka desimal); tanggal yang sendirian di satu baris, seperti saat menambah entri, tetap penuh agar formulir tidak menyisakan ruang kosong. Sakelar tersegmentasi (seperti Nama lebih jelas) hanya selebar labelnya.',
         },
       },
     ],
