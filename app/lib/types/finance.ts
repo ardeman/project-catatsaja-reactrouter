@@ -166,4 +166,8 @@ export type TReceipt = z.infer<typeof receiptSchema>
 // A receipt becomes one entry for its total, or one per line.
 export type TReceiptMode = 'total' | 'items'
 
+// Whether entry descriptions use the printed receipt text or the clearer
+// product names Gemini offered.
+export type TReceiptNaming = 'printed' | 'names'
+
 export type TTypedEntries = z.infer<typeof typedEntriesSchema>

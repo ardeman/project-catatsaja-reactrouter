@@ -64,7 +64,11 @@ export const bookSchema = z.object({
 // before use, since a model's answer can be malformed. Unknown text is "",
 // unknown numbers 0.
 const receiptItemSchema = z.object({
+  // As printed on the receipt (abbreviations expanded when obvious).
   description: z.string(),
+  // A short, clear product name in the person's language (reworded and,
+  // when needed, translated); "" when it would be the same as description.
+  name: z.string(),
   quantity: z.number(),
   // The printed price of one.
   unitPrice: z.number(),
@@ -74,6 +78,7 @@ const receiptItemSchema = z.object({
 
 const receiptChargeSchema = z.object({
   description: z.string(),
+  name: z.string(),
   amount: z.number(),
 })
 

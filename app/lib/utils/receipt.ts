@@ -19,15 +19,42 @@ type TReceipt = {
   currency: string
   items: {
     description: string
+    // Clearer product name in the person's language, or "".
+    name: string
     quantity: number
     unitPrice: number
     // A discount printed for this line, as a positive number for the line.
     discount: number
   }[]
-  charges: { description: string; amount: number }[]
+  charges: { description: string; name: string; amount: number }[]
   discount: number
   total: number
 }
+
+// A clearer product name that differs from the printed text, if any.
+const clearerName = (line: { description: string; name: string }) => {
+  const name = line.name.trim()
+  return name && name !== line.description.trim() ? name : undefined
+}
+
+// Whether Gemini offered a clearer product name that differs from what was
+// printed, so the review can offer to use those names.
+export const hasReceiptNames = (receipt: TReceipt) =>
+  [...receipt.items, ...receipt.charges].some((line) => clearerName(line))
+
+// A receipt whose line descriptions are the clearer product names when
+// offered (printed text otherwise), for turning into entries.
+export const receiptWithNames = (receipt: TReceipt): TReceipt => ({
+  ...receipt,
+  items: receipt.items.map((item) => ({
+    ...item,
+    description: clearerName(item) ?? item.description,
+  })),
+  charges: receipt.charges.map((charge) => ({
+    ...charge,
+    description: clearerName(charge) ?? charge.description,
+  })),
+})
 
 type TCurrency = { code: string; symbol: string; maximumFractionDigits: number }
 

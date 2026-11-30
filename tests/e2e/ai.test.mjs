@@ -47,18 +47,21 @@ const answers = [
       items: [
         {
           description: 'INDOMIE GORENG',
+          name: 'Indomie fried noodles',
           quantity: 5,
           unitPrice: 3500,
           discount: 0,
         },
         {
           description: 'AQUA 600ML',
+          name: 'Aqua 600 ml',
           quantity: 1,
           unitPrice: 4000,
           discount: 0,
         },
         {
           description: 'SUSU UHT 1L',
+          name: 'UHT milk 1 L',
           quantity: 2,
           unitPrice: 19_900,
           discount: 4000,
@@ -247,17 +250,24 @@ describe('AI features and reminders', () => {
     const uid = await uidOf(RINA)
     assert.equal((await dbGet(`users/${uid}`)).aiConsent?.booleanValue, true)
 
-    // The line discount stays on its item; the misread date is swapped back
-    // and said so; the total follows what is ticked.
+    // Clearer product names are offered first; the printed wording is still
+    // there. The line discount stays on its item; the misread date is swapped
+    // back and said so; the total follows what is ticked.
+    await shows(page, 'Clearer names')
+    await shows(page, 'Indomie fried noodles')
+    await shows(page, 'UHT milk 1 L')
+    await page.getByRole('button', { name: 'As on receipt' }).click()
+    await shows(page, 'AQUA 600ML')
+    await page.getByRole('button', { name: 'Clearer names' }).click()
     await shows(page, 'Discount Rp4,000')
     await shows(page, '2 × Rp17,900 · Rp4,000 off')
     await shows(page, /day and month swapped/)
-    await page.getByText('AQUA 600ML').click()
+    await page.getByText('Aqua 600 ml').click()
     await shows(page, 'Total of 2 items')
     await shows(page, 'Rp53,300')
     await page.getByRole('button', { name: 'Add 2 entries' }).click()
     await shows(page, 'Sunday, October 11, 2026')
-    assert.equal(await page.getByText('AQUA 600ML').count(), 0)
+    assert.equal(await page.getByText('Aqua 600 ml').count(), 0)
     await page.waitForTimeout(4000)
     // Back to the real time for the tests that follow.
     await page.clock.setSystemTime(new Date())
@@ -303,7 +313,7 @@ describe('AI features and reminders', () => {
     await page.goto(`${APP}/finances`)
     await page.waitForTimeout(3000)
     await other.page.reload()
-    await shows(other.page, 'INDOMIE GORENG')
+    await shows(other.page, 'Indomie fried noodles')
     assert.equal(await other.page.getByText('Makan siang').count(), 0)
     await other.context.close()
   })

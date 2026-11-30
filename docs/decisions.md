@@ -4,6 +4,7 @@ Architectural choices, one line each: date, decision, reason. Read the ones that
 
 ## Decisions
 
+- 2026-11-30: Receipt scanning asks Gemini for both the printed line and a clearer product name in the person's UI language (reworded abbreviations, translated when the receipt language differs). The review offers Clearer names (default when any differ) or As on receipt; amounts and discounts stay as read. Same Gemini call as the scan, so no second send.
 - 2026-11-22: Catat Saja Plus is sold as prepaid months (1 / 3 / 12) through Dahlunas and Midtrans (VA and card first; QRIS when Midtrans activates it), not Midtrans recurring yet. Checkout starts from a signed-in account: a Cloud Function mints a short-lived HMAC token, Dahlunas binds the order to that uid, and after payment another Function writes `plan` / `planEndsAt` (extending from the later of now or the current end). Buy stays gated on `VITE_PLUS_CHECKOUT_URL` until sales open.
 - 2026-10-15: Group shared icons, UI libraries and public UI components in the production bundle to reduce small script requests; keep feature modules dynamically split so public pages do not load the editor, AI or private data APIs early. README → Google Search Console owns the build details.
 

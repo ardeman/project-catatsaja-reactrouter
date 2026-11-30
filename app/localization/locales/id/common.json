@@ -814,6 +814,12 @@
         "total": "Satu entri",
         "items": "Per barang"
       },
+      "naming": {
+        "label": "Nama barang",
+        "names": "Nama lebih jelas",
+        "printed": "Seperti di struk",
+        "hint": "Nama lebih jelas mengubah baris struk yang singkat menjadi nama produk dalam bahasamu. Kamu bisa kembali ke teks tercetak."
+      },
       "noLines": "Tidak ada jumlah yang terbaca dari struk ini.",
       "dateIssue": {
         "missing": "Tidak ada tanggal di struk, jadi tanggal hari ini yang dipakai. Ubah jika perlu.",
@@ -943,7 +949,7 @@
         "Entri bisa memakai mata uang lain: kursnya ikut tersimpan, jadi total buku tidak berubah. Atur mata uang dan kurs di Pengaturan → Mata uang.",
         "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku.",
         "Buku menampilkan arus kas, saldo dari waktu ke waktu, dan pengeluaran per kategori, dalam bentuk grafik atau tabel.",
-        "Buka menu Gemini lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri, dan Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Keduanya memakai Gemini, dan kamu memeriksa entrinya sebelum ditambahkan."
+        "Buka menu Gemini lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu jika teks di struk singkat atau berbahasa lain, dan Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Keduanya memakai Gemini, dan kamu memeriksa entrinya sebelum ditambahkan."
       ]
     },
     "health": {
@@ -1055,7 +1061,7 @@
     "finance": {
       "title": "Bukumu",
       "add-entry": "Tambahkan setiap pemasukan atau pengeluaran di sini. Kolom jumlah menerima penjumlahan seperti 25000+12000.",
-      "quick-add": "Gemini membaca foto struk, atau teks seperti \"makan siang 45rb\", menjadi entri. Kamu memeriksanya sebelum ditambahkan.",
+      "quick-add": "Gemini membaca foto struk menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu, atau mengubah teks seperti \"makan siang 45rb\" menjadi entri. Kamu memeriksanya sebelum ditambahkan.",
       "view": "Beralih antara entri dan analisis: arus kas, saldo, dan pengeluaran per kategori.",
       "share": "Bagikan buku ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah."
     },

@@ -10,7 +10,11 @@ import { toast } from './use-toast'
 export const useScanReceipt = () => {
   const [isPending, setIsPending] = useState(false)
 
-  const mutate = async (file: File): Promise<TReceipt | undefined> => {
+  const mutate = async (
+    file: File,
+    // The person's UI language, so clearer product names match it.
+    language: string,
+  ): Promise<TReceipt | undefined> => {
     setIsPending(true)
     try {
       let image
@@ -19,7 +23,7 @@ export const useScanReceipt = () => {
       } catch {
         throw new Error('image/unreadable')
       }
-      const receipt = await readReceipt(image)
+      const receipt = await readReceipt(image, language)
       if (receipt.items.length === 0 && receipt.total <= 0)
         throw new Error('receipt/empty')
       return receipt

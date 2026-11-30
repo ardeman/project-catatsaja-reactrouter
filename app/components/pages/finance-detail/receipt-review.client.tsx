@@ -10,7 +10,7 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { categoryKeywords } from '~/lib/constants/category-keywords'
 import { financeCategories } from '~/lib/constants/finance'
 import { useMoney } from '~/lib/hooks/use-money'
-import { TReceiptMode } from '~/lib/types/finance'
+import { TReceiptMode, TReceiptNaming } from '~/lib/types/finance'
 import { suggestCategory } from '~/lib/utils/category-classifier'
 import {
   lastCategory,
@@ -20,12 +20,14 @@ import {
   today,
 } from '~/lib/utils/finance'
 import {
+  hasReceiptNames,
   receiptDate,
   receiptDiscount,
   receiptLines,
   receiptMismatch,
   receiptToEntries,
   receiptTotal,
+  receiptWithNames,
 } from '~/lib/utils/receipt'
 import { linkGoal } from '~/lib/utils/savings-goals'
 import { cn } from '~/lib/utils/shadcn'
@@ -57,6 +59,11 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
   const [mode, setMode] = useState<TReceiptMode>(
     receipt.items.length > 1 ? 'items' : 'total',
   )
+  const canUseNames = useMemo(() => hasReceiptNames(receipt), [receipt])
+  // Clearer product names when Gemini offered any that differ from the print.
+  const [naming, setNaming] = useState<TReceiptNaming>(
+    canUseNames ? 'names' : 'printed',
+  )
   // Lines left out when adding each item, by their place on the receipt.
   const [skipped, setSkipped] = useState<Set<number>>(new Set())
   // The date the entries get: the receipt's, which the person can change.
@@ -66,6 +73,10 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
   const date = useWatch({ control: dateForm.control, name: 'date' })
   // The date as read, and why it is worth checking, if it is.
   const readDate = useMemo(() => receiptDate(receipt.date, today()), [receipt])
+  const named = useMemo(
+    () => (naming === 'names' ? receiptWithNames(receipt) : receipt),
+    [receipt, naming],
+  )
 
   const { currency, isCurrencyUnknown } = useMemo(
     () => matchCurrency(receipt.currency, book, currencies),
@@ -81,7 +92,7 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
         type: 'expense',
       })?.category
     return receiptToEntries({
-      receipt,
+      receipt: named,
       mode,
       date,
       currency,
@@ -90,7 +101,7 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
       fallbackCategory: lastCategory('expense', history) ?? 'otherExpenses',
       newId: newEntryId,
     })
-  }, [receipt, mode, date, currency, book, currencies, history])
+  }, [named, mode, date, currency, book, currencies, history])
 
   const fractionDigits = currency.maximumFractionDigits
   const total = receiptTotal(receipt, fractionDigits)
@@ -169,6 +180,28 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
           .filter(Boolean)
           .join(' · ')}
       </p>
+      {canUseNames && (
+        <div className="grid gap-1">
+          <Segmented
+            label={t('finances.receipt.naming.label')}
+            value={naming}
+            options={[
+              {
+                value: 'names',
+                label: t('finances.receipt.naming.names'),
+              },
+              {
+                value: 'printed',
+                label: t('finances.receipt.naming.printed'),
+              },
+            ]}
+            onChange={setNaming}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t('finances.receipt.naming.hint')}
+          </p>
+        </div>
+      )}
       <FormProvider {...dateForm}>
         <div className="grid max-w-xs gap-1">
           <DatePicker

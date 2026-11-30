@@ -157,7 +157,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
     // The same photo can be chosen again after cancelling.
     event.target.value = ''
     if (!file) return
-    const result = await scan(file)
+    const result = await scan(file, i18n.language)
     if (result) setReceipt(result)
   }
 

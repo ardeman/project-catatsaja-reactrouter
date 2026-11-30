@@ -6,12 +6,14 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import {
+  hasReceiptNames,
   receiptDate,
   receiptDiscount,
   receiptLines,
   receiptMismatch,
   receiptToEntries,
   receiptTotal,
+  receiptWithNames,
 } from '../app/lib/utils/receipt.ts'
 
 const idr = { code: 'IDR', symbol: 'Rp', maximumFractionDigits: 0 }
@@ -24,11 +26,18 @@ const receipt = (overrides = {}) => ({
   items: [
     {
       description: 'Indomie Goreng',
+      name: '',
       quantity: 5,
       unitPrice: 3500,
       discount: 0,
     },
-    { description: 'Aqua 600ml', quantity: 1, unitPrice: 4000, discount: 0 },
+    {
+      description: 'Aqua 600ml',
+      name: '',
+      quantity: 1,
+      unitPrice: 4000,
+      discount: 0,
+    },
   ],
   charges: [],
   discount: 0,
@@ -323,6 +332,78 @@ describe('lines against the total', () => {
     const { lines, isMismatch } = receiptMismatch(receipt({ total: 30_000 }), 0)
     assert.equal(lines, 21_500)
     assert.equal(isMismatch, true)
+  })
+})
+
+describe('clearer product names', () => {
+  test('is false when every name is empty or the same as printed', () => {
+    assert.equal(hasReceiptNames(receipt()), false)
+    assert.equal(
+      hasReceiptNames(
+        receipt({
+          items: [
+            {
+              description: 'Aqua 600ml',
+              name: 'Aqua 600ml',
+              quantity: 1,
+              unitPrice: 4000,
+              discount: 0,
+            },
+          ],
+        }),
+      ),
+      false,
+    )
+  })
+
+  test('is true when any line has a different product name', () => {
+    assert.equal(
+      hasReceiptNames(
+        receipt({
+          items: [
+            {
+              description: 'SUSU UHT 1L',
+              name: 'UHT milk 1 L',
+              quantity: 1,
+              unitPrice: 19_900,
+              discount: 0,
+            },
+          ],
+        }),
+      ),
+      true,
+    )
+  })
+
+  test('swaps in clearer names for entries, leaving the rest as printed', () => {
+    const named = receiptWithNames(
+      receipt({
+        items: [
+          {
+            description: 'INDOMIE GORENG',
+            name: 'Indomie fried noodles',
+            quantity: 5,
+            unitPrice: 3500,
+            discount: 0,
+          },
+          {
+            description: 'AQUA 600ML',
+            name: '',
+            quantity: 1,
+            unitPrice: 4000,
+            discount: 0,
+          },
+        ],
+        charges: [
+          { description: 'PB1', name: 'VAT 10%', amount: 1000 },
+        ],
+      }),
+    )
+    assert.deepEqual(
+      named.items.map((item) => item.description),
+      ['Indomie fried noodles', 'AQUA 600ML'],
+    )
+    assert.equal(named.charges[0].description, 'VAT 10%')
   })
 })
 

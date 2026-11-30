@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-11-30',
+    title: {
+      en: 'Clearer names on scanned receipts',
+      id: 'Nama lebih jelas pada struk yang dipindai',
+    },
+    changes: [
+      {
+        kind: 'improved',
+        text: {
+          en: 'When you scan a receipt, Gemini can offer clearer product names in your language — rewording cryptic lines like “SUSU UHT 1L”, and translating when the receipt is in another language. You can switch back to the printed text before adding.',
+          id: 'Saat memindai struk, Gemini bisa menawarkan nama produk yang lebih jelas dalam bahasamu — mengubah baris singkat seperti “SUSU UHT 1L”, dan menerjemahkan jika struk berbahasa lain. Kamu bisa kembali ke teks tercetak sebelum menambahkannya.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-11-28',
     title: {
       en: 'Pick what to copy, and clearer goal amounts',
