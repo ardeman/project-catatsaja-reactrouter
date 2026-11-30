@@ -9,6 +9,7 @@ import {
   hasReceiptNames,
   normalizeReceipt,
   normalizeReceiptDate,
+  pickReceiptCategory,
   receiptDate,
   receiptDiscount,
   receiptLines,
@@ -84,6 +85,60 @@ describe('receipt date years', () => {
     assert.equal(
       normalizeReceiptDate('2026-11-30', 'THB', today),
       '2026-11-30',
+    )
+  })
+})
+
+describe('pick receipt category', () => {
+  const suggest =
+    (table) =>
+    (description) =>
+      table[description]
+
+  test('prefers the printed wording over a clearer English name', () => {
+    // Clearer "rice" would look like household; printed Thai has no guess.
+    assert.equal(
+      pickReceiptCategory({
+        printed: 'ข้าวผัดคะน้ากุ้ง',
+        display: 'Fried rice with Chinese kale and shrimp',
+        shopCategory: 'fnb',
+        suggest: suggest({
+          'Fried rice with Chinese kale and shrimp': {
+            category: 'tools',
+            confidence: 0.95,
+          },
+        }),
+      }),
+      'fnb',
+    )
+  })
+
+  test('uses the printed guess when it is sure', () => {
+    assert.equal(
+      pickReceiptCategory({
+        printed: 'Nasi goreng',
+        display: 'Fried rice',
+        shopCategory: 'groceries',
+        suggest: suggest({
+          'Nasi goreng': { category: 'fnb', confidence: 0.92 },
+          'Fried rice': { category: 'tools', confidence: 0.95 },
+        }),
+      }),
+      'fnb',
+    )
+  })
+
+  test('a past exact match on the clearer name still wins', () => {
+    assert.equal(
+      pickReceiptCategory({
+        printed: 'INDOMIE GRG',
+        display: 'Indomie fried noodles',
+        shopCategory: 'groceries',
+        suggest: suggest({
+          'Indomie fried noodles': { category: 'fnb', confidence: 1 },
+        }),
+      }),
+      'fnb',
     )
   })
 })
@@ -574,6 +629,37 @@ describe('entries from a receipt', () => {
           amount: 4000,
           category: 'groceries',
         },
+      ],
+    )
+  })
+
+  test('a whole-bill discount line is filed like the shop, not by its label', () => {
+    const entries = entriesFor(
+      receipt({
+        items: [
+          {
+            description: 'Indomie Goreng',
+            name: '',
+            quantity: 1,
+            unitPrice: 3500,
+            discount: 0,
+          },
+        ],
+        discount: 500,
+        total: 3000,
+      }),
+      'items',
+    )
+    assert.deepEqual(
+      entries.map(({ description, amount, category }) => ({
+        description,
+        amount,
+        category,
+      })),
+      [
+        { description: 'Indomie Goreng', amount: 3500, category: 'fnb' },
+        // Empty label; still the shop's category, not a guess from "Discount".
+        { description: '', amount: -500, category: 'groceries' },
       ],
     )
   })

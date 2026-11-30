@@ -41,6 +41,13 @@ export const releases: TRelease[] = [
           id: 'Memindai struk menjaga harga barang seperti tercetak dan menampilkan diskon seluruh belanja (seperti Meal Deal) sebagai baris penghematan tersendiri, sehingga 20+49+15+15 − 5 terbaca 99 − 5 = 94. Tahun Era Buddha Thailand (misalnya 30/11/69) dibaca sebagai kalender sekarang, bukan 1969.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Clearer English names on a scanned receipt no longer file fried rice under Household or mineral water under Bills — those go under Food & drink, like the meal. Category still follows what was printed and the shop, so a reworded name doesn’t change the filing.',
+          id: 'Nama Inggris yang lebih jelas pada struk yang dipindai tidak lagi memasukkan nasi goreng ke Rumah tangga atau air mineral ke Tagihan — keduanya masuk Makanan & minuman, seperti hidangannya. Kategori tetap mengikuti teks tercetak dan toko, jadi nama yang diubah tidak mengubah pengarsipan.',
+        },
+      },
     ],
   },
   {

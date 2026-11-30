@@ -318,6 +318,45 @@ export const normalizeReceipt = (receipt: TReceipt): TReceipt =>
     date: normalizeReceiptDate(receipt.date, receipt.currency),
   })
 
+type TCategoryGuess = { category: string; confidence: number }
+
+// Category for one receipt line: prefer what was printed and the shop,
+// so clearer English names (display) don't file "rice" as household or
+// "water" as a utility bill. A past exact match still wins.
+export const pickReceiptCategory = ({
+  printed,
+  display,
+  shopCategory,
+  suggest,
+}: {
+  printed: string
+  display: string
+  shopCategory: string
+  suggest: (description: string) => TCategoryGuess | undefined
+}): string => {
+  const printedText = printed.trim()
+  const displayText = display.trim()
+  const fromPrinted = printedText ? suggest(printedText) : undefined
+  if (fromPrinted?.confidence === 1) return fromPrinted.category
+  const fromDisplay =
+    displayText && displayText !== printedText
+      ? suggest(displayText)
+      : undefined
+  if (fromDisplay?.confidence === 1) return fromDisplay.category
+  if (
+    fromPrinted &&
+    fromDisplay &&
+    fromPrinted.category === fromDisplay.category
+  )
+    return fromPrinted.category
+  if (fromPrinted && fromPrinted.confidence >= 0.9) return fromPrinted.category
+  if (fromPrinted) return fromPrinted.category
+  // No printed signal: keep the shop unless the clearer name agrees with it.
+  return fromDisplay && fromDisplay.category === shopCategory
+    ? fromDisplay.category
+    : shopCategory
+}
+
 // Expense entries for a receipt: one for its total (described by the
 // shop's name), or one per line. A line's category comes from its own
 // description, else from the shop's name, else `fallbackCategory`.
@@ -356,8 +395,10 @@ export const receiptToEntries = ({
     id: newId(),
     date,
     type: 'expense',
+    // A saving line (whole-bill discount) follows the shop, not words like
+    // "Discount" or "Meal Deal". Purchases use their own description.
     category:
-      mode === 'total'
+      mode === 'total' || line.amount < 0
         ? shopCategory
         : (line.description && categoryFor(line.description)) || shopCategory,
     description: line.description,

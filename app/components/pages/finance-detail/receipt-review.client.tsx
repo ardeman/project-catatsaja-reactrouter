@@ -21,6 +21,7 @@ import {
 } from '~/lib/utils/finance'
 import {
   hasReceiptNames,
+  pickReceiptCategory,
   receiptDate,
   receiptDiscount,
   receiptLines,
@@ -82,35 +83,64 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
     () => matchCurrency(receipt.currency, book, currencies),
     [receipt, book, currencies],
   )
+  const fractionDigits = currency.maximumFractionDigits
+  // Printed lines (before clearer names), in the same order as item entries.
+  const printedLines = useMemo(
+    () => receiptLines(receipt, fractionDigits),
+    [receipt, fractionDigits],
+  )
   const entries = useMemo(() => {
-    const categoryFor = (description: string) =>
+    const suggest = (description: string) =>
       suggestCategory({
         description,
         history,
         keywords: categoryKeywords,
         categories: financeCategories,
         type: 'expense',
-      })?.category
-    return receiptToEntries({
+      })
+    const fallback = lastCategory('expense', history) ?? 'otherExpenses'
+    const shopCategory =
+      (receipt.merchant.trim() && suggest(receipt.merchant)?.category) ||
+      fallback
+    const built = receiptToEntries({
       receipt: named,
       mode,
       date,
       currency,
       rate: suggestRate(currency.code, book, currencies),
-      categoryFor,
-      fallbackCategory: lastCategory('expense', history) ?? 'otherExpenses',
+      categoryFor: (description) => suggest(description)?.category,
+      fallbackCategory: fallback,
       newId: newEntryId,
     })
-  }, [named, mode, date, currency, book, currencies, history])
+    if (mode === 'total') return built
+    // Clearer names are for display; category prefers printed text and the
+    // shop so English rewords don't steal the filing.
+    return built.map((entry, index) => ({
+      ...entry,
+      category:
+        entry.amount < 0
+          ? shopCategory
+          : pickReceiptCategory({
+              printed: printedLines[index]?.description ?? '',
+              display: entry.description,
+              shopCategory,
+              suggest,
+            }),
+    }))
+  }, [
+    named,
+    mode,
+    date,
+    currency,
+    book,
+    currencies,
+    history,
+    receipt.merchant,
+    printedLines,
+  ])
 
-  const fractionDigits = currency.maximumFractionDigits
   const total = receiptTotal(receipt, fractionDigits)
   const discount = receiptDiscount(receipt, fractionDigits)
-  // Printed lines (before clearer names), in the same order as item entries.
-  const printedLines = useMemo(
-    () => receiptLines(receipt, fractionDigits),
-    [receipt, fractionDigits],
-  )
   // Each item's discount, in the same order as the entries when adding
   // each item.
   const lineDiscounts = useMemo(

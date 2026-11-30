@@ -58,6 +58,19 @@ export const categoryKeywords: Record<string, string[]> = {
     'es',
     'jus',
     'juice',
+    // English dish and drink words (clearer names on scanned receipts).
+    'rice',
+    'salad',
+    'seaweed',
+    'shrimp',
+    'fried',
+    'noodle',
+    'noodles',
+    'meal',
+    'drink',
+    'drinks',
+    'mineral',
+    'aqua',
   ],
   groceries: [
     'indomaret',
@@ -161,8 +174,9 @@ export const categoryKeywords: Record<string, string[]> = {
     'appliance',
     'houseware',
     'blender',
-    'rice',
+    // "rice cooker" — not bare "rice" (that is food under fnb).
     'cooker',
+    'magicom',
   ],
   emoney: [
     'topup',
@@ -298,7 +312,8 @@ export const categoryKeywords: Record<string, string[]> = {
     'bill',
     'bills',
     'electricity',
-    'water',
+    // Utility water: Indonesian "air" / PDAM above. Bare English "water" is
+    // drinking water (fnb), as on "mineral water" on a receipt.
     'phone',
     'rent',
     'gas',
