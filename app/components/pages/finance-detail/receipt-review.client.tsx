@@ -203,12 +203,10 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
         />
       )}
       <FormProvider {...dateForm}>
-        <div className="w-44">
-          <DatePicker
-            name="date"
-            label={t('finances.form.date.label')}
-          />
-        </div>
+        <DatePicker
+          name="date"
+          label={t('finances.form.date.label')}
+        />
       </FormProvider>
       {dateIssue && (
         <p

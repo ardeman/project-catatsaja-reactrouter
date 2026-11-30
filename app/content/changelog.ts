@@ -30,8 +30,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'On the receipt check screen, clearer names show the printed wording underneath. Short fields (dates, times, day counts, decimal places) are sized to their value across finances, health and settings, instead of stretching full width.',
-          id: 'Di layar periksa struk, nama yang lebih jelas menampilkan teks tercetak di bawahnya. Kolom singkat (tanggal, waktu, jumlah hari, angka desimal) diseuaikan dengan isinya di keuangan, kesehatan, dan pengaturan, bukan melebar penuh.',
+          en: 'On the receipt check screen, clearer names show the printed wording underneath. Short fields stay compact when they sit beside another control (dates with time or sex, day counts, decimal places); a date alone on a row, like when adding an entry, stays full width so the form doesn’t leave a gap.',
+          id: 'Di layar periksa struk, nama yang lebih jelas menampilkan teks tercetak di bawahnya. Kolom singkat tetap rapat jika di samping kontrol lain (tanggal dengan waktu atau jenis kelamin, jumlah hari, angka desimal); tanggal yang sendirian di satu baris, seperti saat menambah entri, tetap penuh agar formulir tidak menyisakan ruang kosong.',
         },
       },
     ],
