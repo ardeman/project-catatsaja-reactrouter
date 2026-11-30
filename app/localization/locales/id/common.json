@@ -828,6 +828,7 @@
         "old": "Struk ini dari {{date}}, lebih dari sebulan lalu. Periksa tanggalnya."
       },
       "discount": "Diskon {{amount}}",
+      "billDiscountLine": "Diskon",
       "lineDiscount": "hemat {{amount}}",
       "chosenTotal_one": "Total {{count}} barang",
       "chosenTotal_other": "Total {{count}} barang",

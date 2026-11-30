@@ -89,9 +89,9 @@ describe('receipt date years', () => {
 })
 
 describe('normalize receipt', () => {
-  test('turns a discount listed as an item into the bill’s discount', () => {
+  test('turns a discount listed as a purchase into its own saving line', () => {
     // As Gemini read a 7-Eleven Thailand Meal Deal: the ส่วนลด line came
-    // back as a fifth item, so the lines were 104 against a total of 94.
+    // back as a +5 item (104 vs 94). It stays a separate line at −5.
     const fixed = normalizeReceipt(
       receipt({
         merchant: 'CP ALL, 7-Eleven',
@@ -139,15 +139,28 @@ describe('normalize receipt', () => {
       }),
     )
     assert.equal(fixed.date, '2026-11-30')
-    assert.equal(fixed.discount, 5)
-    assert.equal(fixed.items.length, 4)
-    assert.equal(
-      fixed.items.some((item) => /ส่วนลด|Meal Deal/i.test(item.description)),
-      false,
+    assert.equal(fixed.discount, 0)
+    assert.equal(fixed.items.length, 5)
+    const saving = fixed.items.find((item) =>
+      /ส่วนลด|Meal Deal/i.test(item.description),
     )
-    const { lines, isMismatch } = receiptMismatch(fixed, 2)
-    assert.equal(lines, 94)
-    assert.equal(isMismatch, false)
+    assert.equal(saving?.unitPrice, -5)
+    const lines = receiptLines(fixed, 2)
+    assert.deepEqual(
+      lines.map((line) => [line.description, line.amount]),
+      [
+        ['อาหารสไตล์ญี่ปุ่น', 20],
+        ['ข้าวผัดคะน้ากุ้ง', 49],
+        ['ข้าวขาวหุงสุก (อิ่มคุ้ม)', 15],
+        ['H น้ำแร่เซเว่นซีเลค', 15],
+        ['ส่วนลด Meal Deal +10', -5],
+      ],
+    )
+    assert.equal(
+      lines.reduce((sum, line) => sum + line.quantity * line.amount, 0),
+      94,
+    )
+    assert.equal(receiptMismatch(fixed, 2).isMismatch, false)
   })
 
   test('leaves items alone when the lines already match the total', () => {
@@ -247,7 +260,8 @@ describe('receipt lines', () => {
     ])
   })
 
-  test('spreads a discount on the whole bill over the items by price', () => {
+  test('keeps item prices and lists a whole-bill discount as its own line', () => {
+    // 30 + 2×5 = 40, then −4 → 36.
     const lines = receiptLines(
       receipt({
         items: [
@@ -260,8 +274,12 @@ describe('receipt lines', () => {
       2,
     )
     assert.deepEqual(
-      lines.map((line) => line.amount),
-      [27, 4.5],
+      lines.map((line) => [line.description, line.quantity, line.amount]),
+      [
+        ['Shirt', 1, 30],
+        ['Socks', 2, 5],
+        ['', 1, -4],
+      ],
     )
   })
 
@@ -293,7 +311,7 @@ describe('receipt lines', () => {
     )
   })
 
-  test('applies line discounts before spreading one on the whole bill', () => {
+  test('applies a line discount on its item, then a bill discount as its own line', () => {
     const lines = receiptLines(
       receipt({
         items: [
@@ -305,12 +323,13 @@ describe('receipt lines', () => {
       }),
       2,
     )
-    // 30 and 10 after the shirt's own discount; the bill's 4 is 10% of 40.
+    // Shirt 30 after its own 10 off; socks 10; bill −4 → 36.
     assert.deepEqual(
-      lines.map((line) => [line.amount, line.discount]),
+      lines.map((line) => [line.description, line.amount, line.discount]),
       [
-        [27, 13],
-        [4.5, 1],
+        ['Shirt', 30, 10],
+        ['Socks', 5, 0],
+        ['', -4, 4],
       ],
     )
   })
@@ -385,7 +404,8 @@ describe('receipt total', () => {
 })
 
 describe('lines against the total', () => {
-  test('rounding a spread discount still adds up to the total', () => {
+  test('a whole-bill discount line makes the items add up to the total', () => {
+    // 5×3500 + 4000 + 2×19900 = 61_300, then −4000 → 57_300.
     const lines = receiptLines(
       receipt({
         items: [
@@ -406,14 +426,15 @@ describe('lines against the total', () => {
     assert.deepEqual(
       lines.map((line) => [line.quantity, line.amount]),
       [
-        [5, 3272],
-        [1, 3738],
-        [2, 18_601],
+        [5, 3500],
+        [1, 4000],
+        [2, 19_900],
+        [1, -4000],
       ],
     )
   })
 
-  test('rounding a spread discount is no mismatch', () => {
+  test('a whole-bill discount is no mismatch', () => {
     // As Gemini read a real-looking receipt: the line discount on the milk
     // came back as a discount on the whole bill.
     const read = receipt({

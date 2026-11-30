@@ -37,8 +37,8 @@ export const releases: TRelease[] = [
       {
         kind: 'fixed',
         text: {
-          en: 'Scanning a Thai receipt no longer treats a whole-bill discount (such as a Meal Deal) as an extra item, so the item total matches what you paid. Buddhist Era years on those receipts (for example 30/11/69) are read as today’s calendar, not 1969.',
-          id: 'Memindai struk Thailand tidak lagi memperlakukan diskon seluruh belanja (seperti Meal Deal) sebagai item tambahan, sehingga total item cocok dengan yang dibayar. Tahun Era Buddha pada struk itu (misalnya 30/11/69) dibaca sebagai kalender sekarang, bukan 1969.',
+          en: 'Scanning a receipt keeps item prices as printed and lists a whole-bill discount (such as a Meal Deal) as its own saving line, so 20+49+15+15 − 5 reads as 99 − 5 = 94. Thai Buddhist Era years (for example 30/11/69) are read as today’s calendar, not 1969.',
+          id: 'Memindai struk menjaga harga barang seperti tercetak dan menampilkan diskon seluruh belanja (seperti Meal Deal) sebagai baris penghematan tersendiri, sehingga 20+49+15+15 − 5 terbaca 99 − 5 = 94. Tahun Era Buddha Thailand (misalnya 30/11/69) dibaca sebagai kalender sekarang, bukan 1969.',
         },
       },
     ],

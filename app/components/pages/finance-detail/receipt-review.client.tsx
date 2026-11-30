@@ -241,6 +241,8 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
               printed && printed !== entry.description.trim()
                 ? printed
                 : undefined
+            const lineTotal = entry.quantity * entry.amount
+            const isSaving = lineTotal < 0
             const content = (
               <>
                 <CategoryIcon
@@ -250,14 +252,18 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
                 <span className="grid min-w-0">
                   <span className="truncate text-sm font-medium">
                     {entry.description ||
-                      t(`finances.form.category.${entry.category}.label`)}
+                      t(
+                        isSaving
+                          ? 'finances.receipt.billDiscountLine'
+                          : `finances.form.category.${entry.category}.label`,
+                      )}
                   </span>
                   {printedSubtitle && (
                     <span className="truncate text-xs text-muted-foreground">
                       {printedSubtitle}
                     </span>
                   )}
-                  {(entry.quantity !== 1 || lineDiscount > 0) && (
+                  {!isSaving && (entry.quantity !== 1 || lineDiscount > 0) && (
                     <span className="truncate text-xs text-muted-foreground">
                       {[
                         entry.quantity === 1
@@ -274,8 +280,13 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
                     </span>
                   )}
                 </span>
-                <span className="text-sm font-medium text-expense tabular-nums">
-                  {money(entry.quantity * entry.amount, currency)}
+                <span
+                  className={cn(
+                    'text-sm font-medium tabular-nums',
+                    isSaving ? 'text-income' : 'text-expense',
+                  )}
+                >
+                  {money(lineTotal, currency, isSaving)}
                 </span>
               </>
             )
@@ -310,8 +321,13 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
                   count: chosen.length,
                 })}
               </span>
-              <span className="text-expense tabular-nums">
-                {money(chosenTotal, currency)}
+              <span
+                className={cn(
+                  'tabular-nums',
+                  chosenTotal < 0 ? 'text-income' : 'text-expense',
+                )}
+              >
+                {money(chosenTotal, currency, chosenTotal < 0)}
               </span>
             </li>
           )}

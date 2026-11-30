@@ -6,10 +6,11 @@
 type TReceiptLine = {
   description: string
   quantity: number
-  // The price of one, after discounts.
+  // The price of one after that line's own discount. A whole-bill discount
+  // is its own line with a negative amount (items stay at full price).
   amount: number
-  // How much less the line costs than its printed price (its own discount
-  // and its share of one on the whole bill), to show while checking.
+  // How much less the line costs than its printed price (a line discount,
+  // or the absolute value on a whole-bill discount line).
   discount: number
 }
 
@@ -156,51 +157,57 @@ export const receiptDate = (
     : { date: read }
 }
 
-// Its lines: items, each with its own discount taken off and a discount on
-// the whole bill spread over them by price, then charges such as tax. Lines
-// without a positive price are left out.
+// Its lines: purchased items (after each line's own discount only), then
+// savings that aren't tied to one item (a negative unit price, or the
+// bill's discount as its own negative line), then charges. Purchased
+// prices stay as printed so 20+49+15+15 − 5 reads as 99 − 5 = 94.
 export const receiptLines = (
   receipt: TReceipt,
   fractionDigits: number,
 ): TReceiptLine[] => {
-  const items = receipt.items
-    .map((item) => {
-      const quantity = isPositive(item.quantity) ? item.quantity : 1
-      const printed = quantity * item.unitPrice
-      const discount = isPositive(item.discount)
-        ? Math.min(item.discount, printed)
-        : 0
-      return {
+  const purchases: TReceiptLine[] = []
+  const savings: TReceiptLine[] = []
+  for (const item of receipt.items) {
+    const quantity = isPositive(item.quantity) ? item.quantity : 1
+    const printed = round(quantity * item.unitPrice, fractionDigits)
+    if (printed === 0 || !Number.isFinite(printed)) continue
+    // A discount kept as its own line (negative price).
+    if (printed < 0) {
+      savings.push({
         description: item.description.trim(),
-        quantity,
-        printed,
-        // What the line costs after its own discount.
-        cost: printed - discount,
-      }
+        quantity: 1,
+        amount: printed,
+        discount: -printed,
+      })
+      continue
+    }
+    const discount = isPositive(item.discount)
+      ? Math.min(item.discount, printed)
+      : 0
+    const cost = round(printed - discount, fractionDigits)
+    if (!isPositive(cost)) continue
+    purchases.push({
+      description: item.description.trim(),
+      quantity,
+      amount: round(cost / quantity, fractionDigits),
+      discount: round(discount, fractionDigits),
     })
-    .filter((item) => isPositive(item.cost))
-  const subtotal = items.reduce((sum, item) => sum + item.cost, 0)
+  }
+  const subtotal = purchases.reduce(
+    (sum, line) => sum + line.quantity * line.amount,
+    0,
+  )
   const billDiscount = isPositive(receipt.discount)
     ? Math.min(receipt.discount, subtotal)
     : 0
-  const factor = subtotal > 0 ? 1 - billDiscount / subtotal : 1
-  const discounted = items.map((item) => ({
-    ...item,
-    amount: round((item.cost * factor) / item.quantity, fractionDigits),
-  }))
-  // Rounding each price can leave the items a little off what was paid for
-  // them; the most expensive single item takes up the difference.
-  const leftover = round(
-    subtotal -
-      billDiscount -
-      discounted.reduce((sum, item) => sum + item.quantity * item.amount, 0),
-    fractionDigits,
-  )
-  const single = discounted
-    .filter((item) => item.quantity === 1)
-    .toSorted((a, b) => b.amount - a.amount)[0]
-  if (single && leftover !== 0)
-    single.amount = round(single.amount + leftover, fractionDigits)
+  if (billDiscount > 0) {
+    savings.push({
+      description: '',
+      quantity: 1,
+      amount: round(-billDiscount, fractionDigits),
+      discount: round(billDiscount, fractionDigits),
+    })
+  }
   const charges = receipt.charges
     .filter((charge) => isPositive(charge.amount))
     .map((charge) => ({
@@ -209,26 +216,21 @@ export const receiptLines = (
       amount: round(charge.amount, fractionDigits),
       discount: 0,
     }))
-  return [
-    ...discounted.map(({ description, quantity, amount, printed }) => ({
-      description,
-      quantity,
-      amount,
-      discount: round(printed - quantity * amount, fractionDigits),
-    })),
-    ...charges,
-  ].filter((line) => isPositive(line.amount))
+  return [...purchases, ...savings, ...charges]
 }
 
-// All the discounts on the receipt: on its lines and on the whole bill.
-export const receiptDiscount = (receipt: TReceipt, fractionDigits: number) =>
-  round(
-    receipt.items.reduce(
-      (sum, item) => sum + (isPositive(item.discount) ? item.discount : 0),
-      0,
-    ) + (isPositive(receipt.discount) ? receipt.discount : 0),
-    fractionDigits,
-  )
+// All the discounts on the receipt: on its lines, negative-priced saving
+// lines, and on the whole bill.
+export const receiptDiscount = (receipt: TReceipt, fractionDigits: number) => {
+  let sum = isPositive(receipt.discount) ? receipt.discount : 0
+  for (const item of receipt.items) {
+    const quantity = isPositive(item.quantity) ? item.quantity : 1
+    const printed = quantity * item.unitPrice
+    if (printed < 0) sum += -printed
+    if (isPositive(item.discount)) sum += item.discount
+  }
+  return round(sum, fractionDigits)
+}
 
 // What the receipt adds up to: its printed total, or the sum of its lines
 // when the total couldn't be read.
@@ -243,8 +245,7 @@ export const receiptTotal = (receipt: TReceipt, fractionDigits: number) =>
     fractionDigits,
   )
 
-// What the lines add up to, and whether that is too far from the total to
-// be rounding (a spread discount can be off by half a unit per item bought):
+// What the lines add up to, and whether that is too far from the total:
 // a misread line, or a charge left out, worth a look before adding.
 export const receiptMismatch = (receipt: TReceipt, fractionDigits: number) => {
   const lines = receiptLines(receipt, fractionDigits)
@@ -254,7 +255,8 @@ export const receiptMismatch = (receipt: TReceipt, fractionDigits: number) => {
   )
   const unit = 10 ** -fractionDigits
   const tolerance =
-    unit / 2 + lines.reduce((total, line) => total + line.quantity, 0) * unit
+    unit / 2 +
+    lines.reduce((total, line) => total + Math.abs(line.quantity), 0) * unit
   return {
     lines: sum,
     isMismatch:
@@ -267,37 +269,45 @@ const itemPrinted = (item: TReceipt['items'][number]) => {
   return quantity * item.unitPrice
 }
 
-// Moves Gemini's misread discount lines out of items and onto the bill's
-// discount when that makes the lines match the printed total.
+const itemLabel = (item: TReceipt['items'][number]) =>
+  `${item.description} ${item.name}`
+
+// Turns Gemini's misread discount lines (listed as positive purchases)
+// into their own negative-priced saving lines when that makes the lines
+// match the printed total — keeps the label, doesn't guess a product.
 const reclassifyDiscountItems = (receipt: TReceipt): TReceipt => {
   if (!isPositive(receipt.total)) return receipt
   // Two decimals covers THB and similar; IDR whole amounts still match.
   const digits = 2
   if (!receiptMismatch(receipt, digits).isMismatch) return receipt
   const candidates = receipt.items.flatMap((item, index) =>
-    DISCOUNT_LINE.test(`${item.description} ${item.name}`) &&
-    isPositive(itemPrinted(item))
+    DISCOUNT_LINE.test(itemLabel(item)) && isPositive(itemPrinted(item))
       ? [index]
       : [],
   )
   if (candidates.length === 0) return receipt
-  const tryMove = (indices: number[]) => {
-    const moved = indices.reduce(
-      (sum, index) => sum + itemPrinted(receipt.items[index]),
-      0,
-    )
+  const tryFlip = (indices: number[]) => {
+    const flipped = new Set(indices)
     const next: TReceipt = {
       ...receipt,
-      items: receipt.items.filter((_, index) => !indices.includes(index)),
-      discount: (isPositive(receipt.discount) ? receipt.discount : 0) + moved,
+      items: receipt.items.map((item, index) => {
+        if (!flipped.has(index)) return item
+        const value = Math.abs(itemPrinted(item))
+        return {
+          ...item,
+          quantity: 1,
+          unitPrice: -value,
+          discount: 0,
+        }
+      }),
     }
     return receiptMismatch(next, digits).isMismatch ? undefined : next
   }
   for (const index of candidates) {
-    const fixed = tryMove([index])
+    const fixed = tryFlip([index])
     if (fixed) return fixed
   }
-  return tryMove(candidates) ?? receipt
+  return tryFlip(candidates) ?? receipt
 }
 
 // Fixes what Gemini often misreads before the review: Buddhist Era dates

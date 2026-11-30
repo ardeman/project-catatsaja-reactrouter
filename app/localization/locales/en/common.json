@@ -828,6 +828,7 @@
         "old": "This receipt is from {{date}}, over a month ago. Check the date."
       },
       "discount": "Discount {{amount}}",
+      "billDiscountLine": "Discount",
       "lineDiscount": "{{amount}} off",
       "chosenTotal_one": "Total of {{count}} item",
       "chosenTotal_other": "Total of {{count}} items",
