@@ -7,6 +7,8 @@ import { describe, test } from 'node:test'
 
 import {
   hasReceiptNames,
+  normalizeReceipt,
+  normalizeReceiptDate,
   receiptDate,
   receiptDiscount,
   receiptLines,
@@ -60,6 +62,111 @@ const entriesFor = (read, mode, options = {}) => {
     ...options,
   })
 }
+
+describe('receipt date years', () => {
+  test('converts a Buddhist Era year to Gregorian', () => {
+    assert.equal(normalizeReceiptDate('2569-11-30', 'THB'), '2026-11-30')
+    assert.equal(normalizeReceiptDate('2569-11-30', 'IDR'), '2026-11-30')
+  })
+
+  test('on Thai Baht receipts, fixes a two-digit BE year misread as 19YY', () => {
+    // 30/11/69 on a 7-Eleven Thailand receipt → 2569 BE → 2026.
+    assert.equal(normalizeReceiptDate('1969-11-30', 'THB'), '2026-11-30')
+    assert.equal(normalizeReceiptDate('1969-11-30', 'IDR'), '1969-11-30')
+  })
+
+  test('on Thai Baht receipts, fixes a two-digit BE year misread as a future 20YY', () => {
+    const today = new Date('2026-11-30T12:00:00Z')
+    assert.equal(
+      normalizeReceiptDate('2069-11-30', 'THB', today),
+      '2026-11-30',
+    )
+    assert.equal(
+      normalizeReceiptDate('2026-11-30', 'THB', today),
+      '2026-11-30',
+    )
+  })
+})
+
+describe('normalize receipt', () => {
+  test('turns a discount listed as an item into the bill’s discount', () => {
+    // As Gemini read a 7-Eleven Thailand Meal Deal: the ส่วนลด line came
+    // back as a fifth item, so the lines were 104 against a total of 94.
+    const fixed = normalizeReceipt(
+      receipt({
+        merchant: 'CP ALL, 7-Eleven',
+        date: '1969-11-30',
+        currency: 'THB',
+        items: [
+          {
+            description: 'อาหารสไตล์ญี่ปุ่น',
+            name: 'Japanese seaweed salad',
+            quantity: 1,
+            unitPrice: 20,
+            discount: 0,
+          },
+          {
+            description: 'ข้าวผัดคะน้ากุ้ง',
+            name: 'Fried rice with Chinese kale and shrimp',
+            quantity: 1,
+            unitPrice: 49,
+            discount: 0,
+          },
+          {
+            description: 'ข้าวขาวหุงสุก (อิ่มคุ้ม)',
+            name: 'Cooked white rice',
+            quantity: 1,
+            unitPrice: 15,
+            discount: 0,
+          },
+          {
+            description: 'H น้ำแร่เซเว่นซีเลค',
+            name: '7-Select mineral water',
+            quantity: 1,
+            unitPrice: 15,
+            discount: 0,
+          },
+          {
+            description: 'ส่วนลด Meal Deal +10',
+            name: 'Meal Deal discount',
+            quantity: 1,
+            unitPrice: 5,
+            discount: 0,
+          },
+        ],
+        discount: 0,
+        total: 94,
+      }),
+    )
+    assert.equal(fixed.date, '2026-11-30')
+    assert.equal(fixed.discount, 5)
+    assert.equal(fixed.items.length, 4)
+    assert.equal(
+      fixed.items.some((item) => /ส่วนลด|Meal Deal/i.test(item.description)),
+      false,
+    )
+    const { lines, isMismatch } = receiptMismatch(fixed, 2)
+    assert.equal(lines, 94)
+    assert.equal(isMismatch, false)
+  })
+
+  test('leaves items alone when the lines already match the total', () => {
+    const read = receipt({
+      items: [
+        {
+          description: 'Discount chips',
+          name: '',
+          quantity: 1,
+          unitPrice: 10,
+          discount: 0,
+        },
+      ],
+      total: 10,
+    })
+    assert.deepEqual(normalizeReceipt(read).items, read.items)
+    assert.equal(normalizeReceipt(read).discount, 0)
+  })
+})
 
 describe('receipt dates', () => {
   const today = '2026-10-12'

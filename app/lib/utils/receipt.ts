@@ -94,6 +94,43 @@ const daysBetween = (from: string, to: string) =>
 // Older than this, a receipt's date is worth a second look.
 const OLD_AFTER_DAYS = 31
 
+// A line Gemini listed as an item that is really a discount or saving
+// (Thai "ส่วนลด", Meal Deal, voucher, and the like).
+const DISCOUNT_LINE =
+  /ส่วนลด|\bdiscounts?\b|\bdisc\.?\b|\bhemat\b|\bpotongan\b|\bpromo\b|\bvouchers?\b|\bsavings?\b|\bmeal\s*deal\b/i
+
+// Buddhist Era → Gregorian (Thai receipts print BE years).
+const fromBuddhistEra = (year: number) => year - 543
+
+// YYYY-MM-DD with a Buddhist Era year fixed when Gemini left it as BE
+// (25xx) or, on a Thai Baht receipt, as a two-digit BE year misread as
+// 19YY or a future 20YY.
+export const normalizeReceiptDate = (
+  date: string,
+  currency: string,
+  today = new Date(),
+) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date
+  const [yearText, month, day] = date.split('-', 3)
+  let year = Number(yearText)
+  if (year >= 2400 && year <= 2699) {
+    year = fromBuddhistEra(year)
+  } else if (currency.trim().toUpperCase() === 'THB') {
+    if (year >= 1900 && year <= 1999) {
+      // 69 on a Thai receipt → 2569 BE → 2026, misread as 1969.
+      year = fromBuddhistEra(2500 + (year % 100))
+    } else if (year >= 2000 && year <= 2099) {
+      // Same abbreviated BE, misread as 20YY (69 → 2069).
+      const asBe = fromBuddhistEra(2500 + (year % 100))
+      const todayText = today.toISOString().slice(0, 10)
+      const candidate = `${String(asBe).padStart(4, '0')}-${month}-${day}`
+      if (date > todayText && candidate <= todayText) year = asBe
+    }
+  }
+  const normalized = `${String(year).padStart(4, '0')}-${month}-${day}`
+  return isRealDay(normalized) ? normalized : date
+}
+
 export type TReceiptDateIssue =
   'missing' | 'unreadable' | 'future' | 'swapped' | 'old'
 
@@ -224,6 +261,52 @@ export const receiptMismatch = (receipt: TReceipt, fractionDigits: number) => {
       Math.abs(sum - receiptTotal(receipt, fractionDigits)) > tolerance,
   }
 }
+
+const itemPrinted = (item: TReceipt['items'][number]) => {
+  const quantity = isPositive(item.quantity) ? item.quantity : 1
+  return quantity * item.unitPrice
+}
+
+// Moves Gemini's misread discount lines out of items and onto the bill's
+// discount when that makes the lines match the printed total.
+const reclassifyDiscountItems = (receipt: TReceipt): TReceipt => {
+  if (!isPositive(receipt.total)) return receipt
+  // Two decimals covers THB and similar; IDR whole amounts still match.
+  const digits = 2
+  if (!receiptMismatch(receipt, digits).isMismatch) return receipt
+  const candidates = receipt.items.flatMap((item, index) =>
+    DISCOUNT_LINE.test(`${item.description} ${item.name}`) &&
+    isPositive(itemPrinted(item))
+      ? [index]
+      : [],
+  )
+  if (candidates.length === 0) return receipt
+  const tryMove = (indices: number[]) => {
+    const moved = indices.reduce(
+      (sum, index) => sum + itemPrinted(receipt.items[index]),
+      0,
+    )
+    const next: TReceipt = {
+      ...receipt,
+      items: receipt.items.filter((_, index) => !indices.includes(index)),
+      discount: (isPositive(receipt.discount) ? receipt.discount : 0) + moved,
+    }
+    return receiptMismatch(next, digits).isMismatch ? undefined : next
+  }
+  for (const index of candidates) {
+    const fixed = tryMove([index])
+    if (fixed) return fixed
+  }
+  return tryMove(candidates) ?? receipt
+}
+
+// Fixes what Gemini often misreads before the review: Buddhist Era dates
+// and discount lines listed as purchased items.
+export const normalizeReceipt = (receipt: TReceipt): TReceipt =>
+  reclassifyDiscountItems({
+    ...receipt,
+    date: normalizeReceiptDate(receipt.date, receipt.currency),
+  })
 
 // Expense entries for a receipt: one for its total (described by the
 // shop's name), or one per line. A line's category comes from its own
