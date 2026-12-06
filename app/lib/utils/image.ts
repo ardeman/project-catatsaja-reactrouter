@@ -1,3 +1,11 @@
+// What a photo picker may offer. `.heic` and `.heif` let a desktop dialog
+// show iPhone photos. `android/allowCamera` is not a real type: Chrome on
+// Android 14 and later opens its photo picker for an image-only accept and
+// leaves out the camera. A type it does not know makes it show the chooser
+// that includes the camera again.
+// https://issuetracker.google.com/issues/317289301
+export const imageFileAccept = 'image/*,.heic,.heif,android/allowCamera'
+
 // HEIC/HEIF photos (iPhone's default) can be read by Gemini as they are.
 const heicType = (file: Blob) => {
   const name = file instanceof File ? file.name.toLowerCase() : ''

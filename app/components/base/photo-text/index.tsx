@@ -7,6 +7,7 @@ import { Modal } from '~/components/base/modal'
 import { Label } from '~/components/ui/label'
 import { Textarea } from '~/components/ui/textarea'
 import { useReadPhotoText } from '~/lib/hooks/use-read-photo-text'
+import { imageFileAccept } from '~/lib/utils/image'
 
 import { TProperties } from './type'
 
@@ -59,7 +60,7 @@ export const PhotoText = (properties: TProperties) => {
       <input
         ref={fileInput}
         type="file"
-        accept="image/*,.heic,.heif"
+        accept={imageFileAccept}
         className="hidden"
         onChange={handleFile}
         aria-hidden="true"

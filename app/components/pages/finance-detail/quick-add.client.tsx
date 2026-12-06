@@ -32,6 +32,7 @@ import {
   summarize,
   today,
 } from '~/lib/utils/finance'
+import { imageFileAccept } from '~/lib/utils/image'
 import { typedToEntries } from '~/lib/utils/receipt'
 import { linkGoal } from '~/lib/utils/savings-goals'
 import { cn } from '~/lib/utils/shadcn'
@@ -179,7 +180,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
       <input
         ref={fileInput}
         type="file"
-        accept="image/*,.heic,.heif"
+        accept={imageFileAccept}
         className="hidden"
         onChange={handleFile}
         aria-hidden="true"

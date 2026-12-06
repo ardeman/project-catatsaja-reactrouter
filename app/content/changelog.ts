@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-06',
+    title: {
+      en: 'Camera when scanning a receipt on Android',
+      id: 'Kamera saat memindai struk di Android',
+    },
+    changes: [
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Scanning a receipt on Android can open the camera again, and so can reading text from a photo. You can still choose a photo already on the phone.',
+          id: 'Memindai struk di Android bisa membuka kamera lagi, begitu juga membaca teks dari foto. Foto yang sudah ada di ponsel tetap bisa dipilih.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-11-30',
     title: {
       en: 'Clearer names on scanned receipts',
