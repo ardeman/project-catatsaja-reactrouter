@@ -1,6 +1,7 @@
 import { TTime } from './common'
 
-// `config/app`, set from the Firebase console (README → Deployment).
+// `config/app`, set from the Firebase console, `pnpm maintenance`, or the
+// owner page (README → Deployment).
 export type TAppConfig = {
   // Shows the maintenance screen instead of the app while true.
   maintenance?: boolean

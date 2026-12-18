@@ -1,9 +1,11 @@
 import {
   CircleUser,
+  Crown,
   ExternalLink,
   Lock,
   LogOut,
   CircleQuestionMark,
+  Shield,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -22,6 +24,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { appName } from '~/lib/constants/metadata'
 import { useEncryptionSession } from '~/lib/hooks/use-encryption-session'
+import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { TMenu } from '~/lib/types/common'
 import { lockSession } from '~/lib/utils/encryption-session'
@@ -67,6 +70,7 @@ export const AccountMenu = (properties: TAccountMenuProperties) => {
   const { t } = useTranslation()
   const { data: userData } = useUserData()
   const encryption = useEncryptionSession()
+  const { data: staff } = useGetStaff()
   const guide = useStartScreenGuide()
   const label = t('navigation.userMenu')
 
@@ -132,6 +136,24 @@ export const AccountMenu = (properties: TAccountMenuProperties) => {
               menu={menu}
             />
           ))}
+        {staff && (
+          <MenuLink
+            menu={{
+              name: t('navigation.admin'),
+              href: '/admin',
+              icon: Shield,
+            }}
+          />
+        )}
+        {staff?.role === 'owner' && (
+          <MenuLink
+            menu={{
+              name: t('navigation.owner'),
+              href: '/owner',
+              icon: Crown,
+            }}
+          />
+        )}
         <InstallApp>
           {({ onClick, label, icon }) => (
             <DropdownMenuItem

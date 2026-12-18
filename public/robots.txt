@@ -5,5 +5,7 @@ Disallow: /tasks
 Disallow: /finances
 Disallow: /health
 Disallow: /settings
+Disallow: /admin
+Disallow: /owner
 
 Sitemap: https://catatsaja.ardeman.com/sitemap.xml

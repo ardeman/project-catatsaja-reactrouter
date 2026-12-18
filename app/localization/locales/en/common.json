@@ -29,7 +29,9 @@
       "collapse": "Collapse menu",
       "expand": "Expand menu"
     },
-    "health": "Health"
+    "health": "Health",
+    "admin": "Admin",
+    "owner": "Owner"
   },
   "form": {
     "save": "Save",
@@ -1086,13 +1088,13 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Last updated: 24 November 2026",
+    "updated": "Last updated: 19 December 2026",
     "collect": "When you create an account, we store your email address and display name. If you sign in with Google, we also store your Google profile photo. We store the notes, tasks, finance books, health logs and settings you create. A health log can hold sensitive details, such as periods, sex (and whether it was protected) and medicines; turn on end-to-end encryption to keep them unreadable to us.",
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
     "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser.",
     "encryption": "With end-to-end encryption (offered when you sign up, and available to everyone in Settings), the content of your notes, tasks, finance books and health logs is encrypted on your device before it is saved, with keys only you and the people you share with hold. We and Google can't read it. What the app needs to work stays readable: who an item belongs to, who it is shared with, when it changed, and how many months a finance book's entries span (never which months). If you lose both your passphrase and your recovery code, nobody can recover your encrypted data.",
     "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s Gemini (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; what you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
-    "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody can browse a list of users. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
+    "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They still cannot read the content of encrypted items. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
     "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, or a health reminder or medicine dose is due, our server (Google Cloud Functions) sends a notification to your devices and to the people a health log is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them). The text, such as an item's title or a medicine's name, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",
@@ -1408,6 +1410,103 @@
     "app": "Back to {{appName}}",
     "home": "Go to the home page"
   },
+  "staff": {
+    "admin": {
+      "description": "Find an account by email and manage Catat Saja Plus. Encrypted notes and the rest stay unreadable."
+    },
+    "owner": {
+      "description": "Accounts, maintenance, and who can help as an admin."
+    },
+    "lookup": {
+      "title": "Find an account",
+      "description": "Use the exact email they sign in with.",
+      "find": "Find"
+    },
+    "account": {
+      "created": "Joined",
+      "unknown": "Unknown",
+      "encryption": "Encryption",
+      "encrypted": "On",
+      "plain": "Off",
+      "plus": "Plus",
+      "plusUntil": "Until {{date}}",
+      "plusNone": "No Plus",
+      "role": "Site role"
+    },
+    "role": {
+      "owner": "Owner",
+      "admin": "Admin"
+    },
+    "plus": {
+      "grant": "Give Plus",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "endsOn": "Or set the end date",
+      "setEnd": "Set end date",
+      "revoke": "End Plus"
+    },
+    "deliveries": {
+      "title": "Plus orders",
+      "empty": "No Plus orders for this account.",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "paid": "Paid {{date}}"
+    },
+    "overview": {
+      "title": "Overview",
+      "description": "Counts from the account list. Item content is not included.",
+      "accounts": "Accounts",
+      "plus": "With Plus",
+      "maintenance": "Maintenance",
+      "maintenanceOn": "On",
+      "maintenanceOff": "Off",
+      "findAccount": "Find an account"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "description": "Email, name and Plus. Open Admin to change Plus for one person.",
+      "empty": "No accounts yet.",
+      "more": "Show more"
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "description": "Close the app while a deploy could break it. You stay in, so you can turn this off again.",
+      "onNow": "Maintenance is on.",
+      "offNow": "Maintenance is off.",
+      "message": "Message",
+      "until": "Expected end",
+      "minAppVersion": "Oldest app version allowed",
+      "turnOn": "Turn maintenance on",
+      "turnOff": "Turn maintenance off"
+    },
+    "admins": {
+      "title": "Admins",
+      "description": "An admin can find an account and set Plus. Only you can add or remove them.",
+      "add": "Add admin",
+      "remove": "Remove"
+    },
+    "audit": {
+      "title": "Recent actions",
+      "description": "Plus, maintenance and admin changes.",
+      "empty": "No actions yet.",
+      "actions": {
+        "plusgrant": "Gave Plus",
+        "plusrevoke": "Ended Plus",
+        "maintenanceon": "Turned maintenance on",
+        "maintenanceoff": "Turned maintenance off",
+        "adminadd": "Added an admin",
+        "adminremove": "Removed an admin"
+      }
+    },
+    "toast": {
+      "plusGranted": "Plus updated.",
+      "plusRevoked": "Plus ended.",
+      "maintenanceOn": "Maintenance is on.",
+      "maintenanceOff": "Maintenance is off.",
+      "adminAdded": "Admin added.",
+      "adminRemoved": "Admin removed."
+    }
+  },
   "errors": {
     "permissionDenied": "You don't have permission to do that.",
     "notFound": "It no longer exists.",
@@ -1441,7 +1540,10 @@
     "dictationEmpty": "No speech was heard. Try again a little closer to the microphone.",
     "microphone": "The microphone can’t be used. Allow microphone access for this site in your browser’s settings.",
     "dictationUnsupported": "This browser can’t record audio. Try a recent Chrome, Edge, Firefox or Safari.",
-    "photoEmpty": "Gemini found no text in this photo. Try a sharper photo, closer to the text."
+    "photoEmpty": "Gemini found no text in this photo. Try a sharper photo, closer to the text.",
+    "staffAccountMissing": "No account uses that email.",
+    "staffInvalid": "Check the details and try again.",
+    "staffOwnerStays": "The owner role can't be changed here."
   },
   "dictation": {
     "title": "Dictate",

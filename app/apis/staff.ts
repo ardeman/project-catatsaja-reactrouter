@@ -1,0 +1,49 @@
+import { httpsCallable } from 'firebase/functions'
+
+import { functions } from '~/lib/configs/functions'
+import {
+  TStaffAccount,
+  TStaffAccountPage,
+  TStaffLookup,
+  TStaffOverview,
+} from '~/lib/types/staff'
+
+const call = async <TRequest, TResponse>(name: string, data: TRequest) => {
+  if (!functions) throw new Error('staff/unavailable')
+  const result = await httpsCallable<TRequest, TResponse>(functions, name)(data)
+  return result.data
+}
+
+export const lookupStaffAccount = (email: string) =>
+  call<{ email: string }, TStaffLookup>('staffLookup', { email })
+
+export const listStaffAccounts = (cursor?: string) =>
+  call<{ cursor?: string }, TStaffAccountPage>(
+    'staffListAccounts',
+    cursor ? { cursor } : {},
+  )
+
+export const getStaffOverview = () =>
+  call<Record<string, never>, TStaffOverview>('staffOverview', {})
+
+export const setStaffPlus = (request: {
+  uid: string
+  months?: 1 | 3 | 12
+  endsAt?: string
+}) => call<typeof request, { account: TStaffAccount }>('staffSetPlus', request)
+
+export const revokeStaffPlus = (uid: string) =>
+  call<{ uid: string }, { account: TStaffAccount }>('staffRevokePlus', { uid })
+
+export const setStaffMaintenance = (request: {
+  maintenance: boolean
+  message?: string
+  until?: string | null
+  minAppVersion?: number | null
+}) => call<typeof request, { ok: true }>('staffSetMaintenance', request)
+
+export const setStaffAdmin = (email: string, isAdmin: boolean) =>
+  call<{ email: string; admin: boolean }, { ok: true }>('staffSetAdmin', {
+    email,
+    admin: isAdmin,
+  })

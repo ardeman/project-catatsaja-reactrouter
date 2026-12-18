@@ -34,6 +34,13 @@ export const releases: TRelease[] = [
           id: 'Memuat ulang halaman membuatmu tetap masuk.',
         },
       },
+      {
+        kind: 'new',
+        text: {
+          en: 'People who run Catat Saja have Admin and Owner pages: find an account, set Plus, and for the owner, see the account list, turn maintenance on or off, and name admins. Encrypted notes and the rest stay unreadable.',
+          id: 'Orang yang menjalankan Catat Saja punya halaman Admin dan Pemilik: mencari akun, mengatur Plus, dan untuk pemilik, melihat daftar akun, menyalakan atau mematikan perawatan, serta menunjuk admin. Catatan terenkripsi dan isi lainnya tetap tidak terbaca.',
+        },
+      },
     ],
   },
   {

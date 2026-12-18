@@ -21,6 +21,16 @@ import {
 } from './plus.js'
 import { invitationText, reminderText, TKind, TLang } from './text.js'
 
+export {
+  staffListAccounts,
+  staffLookup,
+  staffOverview,
+  staffRevokePlus,
+  staffSetAdmin,
+  staffSetMaintenance,
+  staffSetPlus,
+} from './staff.js'
+
 // Shared with Dahlunas: delivery HMAC and checkout-token HMAC. Set in
 // Secret Manager before deploying these functions.
 const deliverySecret = defineSecret('DAHLUNAS_DELIVERY_SECRET')

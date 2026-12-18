@@ -29,7 +29,9 @@
       "collapse": "Ciutkan menu",
       "expand": "Lebarkan menu"
     },
-    "health": "Kesehatan"
+    "health": "Kesehatan",
+    "admin": "Admin",
+    "owner": "Pemilik"
   },
   "form": {
     "save": "Simpan",
@@ -1086,13 +1088,13 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Terakhir diperbarui: 24 November 2026",
+    "updated": "Terakhir diperbarui: 19 Desember 2026",
     "collect": "Saat kamu membuat akun, kami menyimpan alamat email dan nama tampilanmu. Jika kamu masuk dengan Google, kami juga menyimpan foto profil Google-mu. Kami menyimpan catatan, tugas, buku keuangan, catatan kesehatan, dan pengaturan yang kamu buat. Catatan kesehatan bisa berisi hal yang sensitif, seperti menstruasi, hubungan seks (dan apakah memakai pengaman), serta obat; nyalakan enkripsi end-to-end agar kami tidak bisa membacanya.",
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu.",
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
     "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke Gemini milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
-    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Tidak ada yang bisa melihat daftar pengguna. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
+    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka tetap tidak bisa membaca isi item yang terenkripsi. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
     "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, atau pengingat kesehatan atau dosis obat jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka). Teksnya, seperti judul item atau nama obat, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
@@ -1408,6 +1410,103 @@
     "app": "Kembali ke {{appName}}",
     "home": "Ke halaman utama"
   },
+  "staff": {
+    "admin": {
+      "description": "Cari akun lewat email dan atur Catat Saja Plus. Catatan terenkripsi dan isi lainnya tetap tidak terbaca."
+    },
+    "owner": {
+      "description": "Akun, perawatan, dan siapa yang boleh membantu sebagai admin."
+    },
+    "lookup": {
+      "title": "Cari akun",
+      "description": "Pakai email yang persis dipakai untuk masuk.",
+      "find": "Cari"
+    },
+    "account": {
+      "created": "Bergabung",
+      "unknown": "Tidak diketahui",
+      "encryption": "Enkripsi",
+      "encrypted": "Nyala",
+      "plain": "Mati",
+      "plus": "Plus",
+      "plusUntil": "Sampai {{date}}",
+      "plusNone": "Tidak ada Plus",
+      "role": "Peran situs"
+    },
+    "role": {
+      "owner": "Pemilik",
+      "admin": "Admin"
+    },
+    "plus": {
+      "grant": "Beri Plus",
+      "months_one": "{{count}} bulan",
+      "months_other": "{{count}} bulan",
+      "endsOn": "Atau tentukan tanggal berakhir",
+      "setEnd": "Setel tanggal akhir",
+      "revoke": "Akhiri Plus"
+    },
+    "deliveries": {
+      "title": "Pesanan Plus",
+      "empty": "Belum ada pesanan Plus untuk akun ini.",
+      "months_one": "{{count}} bulan",
+      "months_other": "{{count}} bulan",
+      "paid": "Dibayar {{date}}"
+    },
+    "overview": {
+      "title": "Ringkasan",
+      "description": "Jumlah dari daftar akun. Isi item tidak termasuk.",
+      "accounts": "Akun",
+      "plus": "Punya Plus",
+      "maintenance": "Perawatan",
+      "maintenanceOn": "Nyala",
+      "maintenanceOff": "Mati",
+      "findAccount": "Cari akun"
+    },
+    "accounts": {
+      "title": "Akun",
+      "description": "Email, nama, dan Plus. Buka Admin untuk mengubah Plus seseorang.",
+      "empty": "Belum ada akun.",
+      "more": "Tampilkan lagi"
+    },
+    "maintenance": {
+      "title": "Perawatan",
+      "description": "Tutup aplikasi saat deploy bisa merusaknya. Kamu tetap masuk, jadi bisa mematikannya lagi.",
+      "onNow": "Mode perawatan sedang nyala.",
+      "offNow": "Mode perawatan sedang mati.",
+      "message": "Pesan",
+      "until": "Perkiraan selesai",
+      "minAppVersion": "Versi aplikasi tertua yang diizinkan",
+      "turnOn": "Nyalakan perawatan",
+      "turnOff": "Matikan perawatan"
+    },
+    "admins": {
+      "title": "Admin",
+      "description": "Admin bisa mencari akun dan mengatur Plus. Hanya kamu yang bisa menambah atau mencabut mereka.",
+      "add": "Tambah admin",
+      "remove": "Cabut"
+    },
+    "audit": {
+      "title": "Tindakan terbaru",
+      "description": "Perubahan Plus, perawatan, dan admin.",
+      "empty": "Belum ada tindakan.",
+      "actions": {
+        "plusgrant": "Memberi Plus",
+        "plusrevoke": "Mengakhiri Plus",
+        "maintenanceon": "Menyalakan perawatan",
+        "maintenanceoff": "Mematikan perawatan",
+        "adminadd": "Menambah admin",
+        "adminremove": "Mencabut admin"
+      }
+    },
+    "toast": {
+      "plusGranted": "Plus diperbarui.",
+      "plusRevoked": "Plus diakhiri.",
+      "maintenanceOn": "Mode perawatan dinyalakan.",
+      "maintenanceOff": "Mode perawatan dimatikan.",
+      "adminAdded": "Admin ditambahkan.",
+      "adminRemoved": "Admin dicabut."
+    }
+  },
   "errors": {
     "permissionDenied": "Kamu tidak punya izin untuk melakukan itu.",
     "notFound": "Data ini sudah tidak ada.",
@@ -1441,7 +1540,10 @@
     "dictationEmpty": "Tidak ada suara yang terdengar. Coba lagi lebih dekat ke mikrofon.",
     "microphone": "Mikrofon tidak bisa dipakai. Izinkan akses mikrofon untuk situs ini di pengaturan browser.",
     "dictationUnsupported": "Browser ini tidak bisa merekam suara. Coba Chrome, Edge, Firefox atau Safari versi terbaru.",
-    "photoEmpty": "Gemini tidak menemukan teks di foto ini. Coba foto yang lebih tajam dan lebih dekat ke teksnya."
+    "photoEmpty": "Gemini tidak menemukan teks di foto ini. Coba foto yang lebih tajam dan lebih dekat ke teksnya.",
+    "staffAccountMissing": "Tidak ada akun dengan email itu.",
+    "staffInvalid": "Periksa datanya lalu coba lagi.",
+    "staffOwnerStays": "Peran pemilik tidak bisa diubah di sini."
   },
   "dictation": {
     "title": "Dikte",

@@ -1,0 +1,53 @@
+export type TStaffRole = 'owner' | 'admin'
+
+// `staff/{uid}`: who may open the admin and owner pages.
+export type TStaffResponse = {
+  uid: string
+  role: TStaffRole
+  email: string
+  displayName: string
+}
+
+// An account as the staff pages show it: never item content.
+export type TStaffAccount = {
+  uid: string
+  email: string
+  displayName: string
+  photoURL: string
+  createdAt: string | null
+  encrypted: boolean
+  plan: 'plus' | null
+  planEndsAt: string | null
+  staffRole: TStaffRole | null
+}
+
+export type TStaffDelivery = {
+  orderId: string
+  months: number
+  paidAt: string
+  planEndsAt: string
+}
+
+export type TStaffLookup = {
+  account: TStaffAccount
+  deliveries: TStaffDelivery[]
+}
+
+export type TStaffAccountPage = {
+  accounts: TStaffAccount[]
+  nextCursor: string | null
+}
+
+export type TStaffOverview = {
+  accounts: number
+  plus: number
+  maintenance: boolean
+}
+
+export type TStaffAudit = {
+  id: string
+  action: string
+  actorEmail: string
+  targetEmail?: string
+  createdAt?: { seconds: number }
+}

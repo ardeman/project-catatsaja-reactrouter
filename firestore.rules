@@ -14,6 +14,19 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
+    // Site staff (`staff/{uid}`): `admin` looks up an account and sets Plus;
+    // `owner` also lists accounts, sets maintenance and names admins. The
+    // documents are written only by a Cloud Function or the bootstrap script.
+    function staffPath() {
+      return /databases/$(database)/documents/staff/$(request.auth.uid);
+    }
+
+    function isSiteOwner() {
+      return isAuthenticated()
+        && exists(staffPath())
+        && get(staffPath()).data.role == 'owner';
+    }
+
     function canRead(readers) {
       return readers.hasAny([request.auth.uid])
     }
@@ -266,11 +279,26 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
     }
 
-    // App-wide settings set from the Firebase console, such as maintenance
-    // mode (`config/app`): everyone reads them, even signed out, so the
-    // sign-in pages can show it too; the app never writes them.
+    // App-wide settings such as maintenance mode (`config/app`): everyone
+    // reads them, even signed out, so the sign-in pages can show it too.
+    // The app never writes them; the owner's Cloud Function does.
     match /config/{document} {
       allow read: if true;
+      allow write: if false;
+    }
+
+    // Who may open the admin and owner pages. A person reads their own
+    // entry, to know whether to show the menu; the owner lists them.
+    match /staff/{userId} {
+      allow get: if isAuthenticated()
+        && (request.auth.uid == userId || isSiteOwner());
+      allow list: if isSiteOwner();
+      allow write: if false;
+    }
+
+    // What staff did (Plus, maintenance, admins), written by the Functions.
+    match /staffAudit/{entryId} {
+      allow read: if isSiteOwner();
       allow write: if false;
     }
 

@@ -1,0 +1,333 @@
+import { getAuth } from 'firebase-admin/auth'
+import {
+  FieldPath,
+  FieldValue,
+  getFirestore,
+  Timestamp,
+} from 'firebase-admin/firestore'
+import {
+  CallableRequest,
+  HttpsError,
+  onCall,
+} from 'firebase-functions/v2/https'
+
+import { planEndsAtTimestamp } from './plus.js'
+
+// Site staff: admin looks up an account and sets Plus; owner also lists
+// accounts, sets maintenance and names admins. Every call checks `staff/{uid}`
+// on the server. Item content is never read.
+
+type TRole = 'owner' | 'admin'
+
+type TAccount = {
+  uid: string
+  email: string
+  displayName: string
+  photoURL: string
+  createdAt: string | null
+  encrypted: boolean
+  plan: 'plus' | null
+  planEndsAt: string | null
+  staffRole: TRole | null
+}
+
+const pageSize = 20
+const plusMonths = new Set([1, 3, 12])
+
+const database = () => getFirestore()
+
+const iso = (value: unknown) =>
+  value instanceof Timestamp ? value.toDate().toISOString() : null
+
+const asRecord = (data: unknown) =>
+  data !== null && typeof data === 'object'
+    ? (data as Record<string, unknown>)
+    : {}
+
+const asEmail = (value: unknown) => {
+  if (typeof value !== 'string') return
+  const email = value.trim().toLowerCase()
+  if (!email.includes('@') || email.length > 320) return
+  return email
+}
+
+const asUid = (value: unknown) =>
+  typeof value === 'string' && value.length > 0 && value.length <= 128
+    ? value
+    : undefined
+
+const requireAuth = (request: CallableRequest) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in required')
+  return request.auth
+}
+
+const staffRole = async (uid: string) => {
+  const snapshot = await database().doc(`staff/${uid}`).get()
+  const role = snapshot.get('role')
+  return role === 'owner' || role === 'admin' ? role : undefined
+}
+
+const requireStaff = async (request: CallableRequest) => {
+  const auth = requireAuth(request)
+  const role = await staffRole(auth.uid)
+  if (!role) throw new HttpsError('permission-denied', 'Staff only')
+  return { uid: auth.uid, email: String(auth.token.email ?? ''), role }
+}
+
+const requireOwner = async (request: CallableRequest) => {
+  const staff = await requireStaff(request)
+  if (staff.role !== 'owner')
+    throw new HttpsError('permission-denied', 'Owner only')
+  return staff
+}
+
+const uidForEmail = async (email: string) => {
+  const lookup = await database().doc(`userLookup/${email}`).get()
+  const fromLookup = lookup.get('uid')
+  if (typeof fromLookup === 'string' && fromLookup) return fromLookup
+  try {
+    const user = await getAuth().getUserByEmail(email)
+    return user.uid
+  } catch {
+    throw new HttpsError('not-found', 'No account uses that email')
+  }
+}
+
+const accountOf = async (uid: string): Promise<TAccount> => {
+  const [profile, staff] = await Promise.all([
+    database().doc(`users/${uid}`).get(),
+    database().doc(`staff/${uid}`).get(),
+  ])
+  if (!profile.exists) throw new HttpsError('not-found', 'Unknown account')
+  const role = staff.get('role')
+  return {
+    uid,
+    email: String(profile.get('email') ?? ''),
+    displayName: String(profile.get('displayName') ?? ''),
+    photoURL: String(profile.get('photoURL') ?? ''),
+    createdAt: iso(profile.get('createdAt')),
+    encrypted: typeof profile.get('publicKey') === 'string',
+    plan: profile.get('plan') === 'plus' ? 'plus' : null,
+    planEndsAt: iso(profile.get('planEndsAt')),
+    staffRole: role === 'owner' || role === 'admin' ? role : null,
+  }
+}
+
+const deliveriesOf = async (uid: string) => {
+  const snapshot = await database()
+    .collection('plusDeliveries')
+    .where('uid', '==', uid)
+    .orderBy('createdAt', 'desc')
+    .limit(10)
+    .get()
+  return snapshot.docs.map((document) => ({
+    orderId: document.id,
+    months: Number(document.get('months') ?? 0),
+    paidAt: String(document.get('paidAt') ?? ''),
+    planEndsAt: iso(document.get('planEndsAt')) ?? '',
+  }))
+}
+
+const writeAudit = async (
+  actor: { uid: string; email: string },
+  action: string,
+  detail: Record<string, unknown>,
+) => {
+  await database()
+    .collection('staffAudit')
+    .add({
+      action,
+      actor: actor.uid,
+      actorEmail: actor.email,
+      ...detail,
+      createdAt: FieldValue.serverTimestamp(),
+    })
+}
+
+export const staffLookup = onCall(async (request) => {
+  await requireStaff(request)
+  const email = asEmail(asRecord(request.data).email)
+  if (!email) throw new HttpsError('invalid-argument', 'Email required')
+  const uid = await uidForEmail(email)
+  const [account, deliveries] = await Promise.all([
+    accountOf(uid),
+    deliveriesOf(uid),
+  ])
+  return { account, deliveries }
+})
+
+export const staffListAccounts = onCall(async (request) => {
+  await requireOwner(request)
+  const cursor = asUid(asRecord(request.data).cursor)
+  let query = database()
+    .collection('users')
+    .orderBy(FieldPath.documentId())
+    .limit(pageSize + 1)
+  if (cursor) query = query.startAfter(cursor)
+  const snapshot = await query.get()
+  const documents = snapshot.docs.slice(0, pageSize)
+  const accounts = await Promise.all(
+    documents.map((document) => accountOf(document.id)),
+  )
+  return {
+    accounts,
+    nextCursor:
+      snapshot.docs.length > pageSize ? (documents.at(-1)?.id ?? null) : null,
+  }
+})
+
+export const staffOverview = onCall(async (request) => {
+  await requireOwner(request)
+  const [users, plus, config] = await Promise.all([
+    database().collection('users').count().get(),
+    database().collection('users').where('plan', '==', 'plus').count().get(),
+    database().doc('config/app').get(),
+  ])
+  return {
+    accounts: users.data().count,
+    plus: plus.data().count,
+    maintenance: config.get('maintenance') === true,
+  }
+})
+
+export const staffSetPlus = onCall(async (request) => {
+  const staff = await requireStaff(request)
+  const body = asRecord(request.data)
+  const uid = asUid(body.uid)
+  if (!uid) throw new HttpsError('invalid-argument', 'Account required')
+  const months = body.months
+  const endsAt = typeof body.endsAt === 'string' ? body.endsAt : undefined
+  if ((months === undefined) === (endsAt === undefined))
+    throw new HttpsError('invalid-argument', 'Give months or an end date')
+
+  const profile = database().doc(`users/${uid}`)
+  const snapshot = await profile.get()
+  if (!snapshot.exists) throw new HttpsError('not-found', 'Unknown account')
+
+  let planEndsAt: Timestamp
+  if (typeof months === 'number' && plusMonths.has(months)) {
+    planEndsAt = planEndsAtTimestamp(
+      new Date(),
+      snapshot.get('planEndsAt') as Timestamp | undefined,
+      months,
+    )
+  } else if (endsAt) {
+    const date = new Date(endsAt)
+    if (Number.isNaN(date.getTime()))
+      throw new HttpsError('invalid-argument', 'End date is not valid')
+    planEndsAt = Timestamp.fromDate(date)
+  } else {
+    throw new HttpsError('invalid-argument', 'Months must be 1, 3 or 12')
+  }
+
+  await profile.set({ plan: 'plus', planEndsAt }, { merge: true })
+  await writeAudit(staff, 'plus.grant', {
+    target: uid,
+    targetEmail: String(snapshot.get('email') ?? ''),
+    months: typeof months === 'number' ? months : null,
+    planEndsAt,
+  })
+  return { account: await accountOf(uid) }
+})
+
+export const staffRevokePlus = onCall(async (request) => {
+  const staff = await requireStaff(request)
+  const uid = asUid(asRecord(request.data).uid)
+  if (!uid) throw new HttpsError('invalid-argument', 'Account required')
+  const profile = database().doc(`users/${uid}`)
+  const snapshot = await profile.get()
+  if (!snapshot.exists) throw new HttpsError('not-found', 'Unknown account')
+  await profile.update({
+    plan: FieldValue.delete(),
+    planEndsAt: FieldValue.delete(),
+  })
+  await writeAudit(staff, 'plus.revoke', {
+    target: uid,
+    targetEmail: String(snapshot.get('email') ?? ''),
+  })
+  return { account: await accountOf(uid) }
+})
+
+export const staffSetMaintenance = onCall(async (request) => {
+  const staff = await requireOwner(request)
+  const body = asRecord(request.data)
+  if (typeof body.maintenance !== 'boolean')
+    throw new HttpsError('invalid-argument', 'Maintenance must be on or off')
+
+  const patch: Record<string, unknown> = { maintenance: body.maintenance }
+  if (body.message !== undefined) {
+    if (typeof body.message !== 'string' || body.message.length > 280)
+      throw new HttpsError('invalid-argument', 'Message is too long')
+    const message = body.message.trim()
+    patch.message = message || FieldValue.delete()
+  }
+  if (body.until !== undefined) {
+    if (body.until === null || body.until === '')
+      patch.until = FieldValue.delete()
+    else if (typeof body.until === 'string') {
+      const date = new Date(body.until)
+      if (Number.isNaN(date.getTime()))
+        throw new HttpsError('invalid-argument', 'Until is not a date')
+      patch.until = Timestamp.fromDate(date)
+    } else throw new HttpsError('invalid-argument', 'Until is not a date')
+  }
+  if (body.minAppVersion !== undefined) {
+    if (body.minAppVersion === null) patch.minAppVersion = FieldValue.delete()
+    else if (
+      typeof body.minAppVersion === 'number' &&
+      Number.isSafeInteger(body.minAppVersion) &&
+      body.minAppVersion >= 1
+    )
+      patch.minAppVersion = body.minAppVersion
+    else
+      throw new HttpsError('invalid-argument', 'Version must be a whole number')
+  }
+
+  await database().doc('config/app').set(patch, { merge: true })
+  await writeAudit(
+    staff,
+    body.maintenance ? 'maintenance.on' : 'maintenance.off',
+    {
+      message: typeof patch.message === 'string' ? patch.message : null,
+      minAppVersion:
+        typeof patch.minAppVersion === 'number' ? patch.minAppVersion : null,
+    },
+  )
+  return { ok: true }
+})
+
+export const staffSetAdmin = onCall(async (request) => {
+  const staff = await requireOwner(request)
+  const body = asRecord(request.data)
+  const email = asEmail(body.email)
+  if (!email) throw new HttpsError('invalid-argument', 'Email required')
+  if (typeof body.admin !== 'boolean')
+    throw new HttpsError('invalid-argument', 'Admin must be true or false')
+
+  const uid = await uidForEmail(email)
+  const current = await staffRole(uid)
+  if (current === 'owner')
+    throw new HttpsError('failed-precondition', 'The owner role stays')
+
+  if (body.admin) {
+    const account = await accountOf(uid)
+    await database()
+      .doc(`staff/${uid}`)
+      .set({
+        role: 'admin',
+        email: account.email || email,
+        displayName: account.displayName,
+        createdAt: FieldValue.serverTimestamp(),
+        createdBy: staff.uid,
+      })
+    await writeAudit(staff, 'admin.add', {
+      target: uid,
+      targetEmail: account.email || email,
+    })
+  } else if (current === 'admin') {
+    await database().doc(`staff/${uid}`).delete()
+    await writeAudit(staff, 'admin.remove', { target: uid, targetEmail: email })
+  }
+
+  return { ok: true }
+})

@@ -87,9 +87,7 @@ describe('users', () => {
 
   test('Plus delivery records are server-only', async () => {
     const path = 'plusDeliveries/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-    await assertFails(
-      as(OWNER).doc(path).set({ uid: OWNER, months: 1 }),
-    )
+    await assertFails(as(OWNER).doc(path).set({ uid: OWNER, months: 1 }))
     await seed(path, { uid: OWNER, months: 1 })
     await assertFails(as(OWNER).doc(path).get())
     await assertFails(as(OWNER).doc(path).delete())
@@ -276,6 +274,73 @@ describe('config', () => {
     await assertFails(as(OWNER).doc('config/app').update({ maintenance: true }))
     await assertFails(as().doc('config/app').set({ maintenance: true }))
     await assertFails(as(OWNER).doc('config/other').set({ maintenance: true }))
+  })
+
+  test('site staff still cannot write it from the app', async () => {
+    await seed('config/app', { maintenance: false })
+    await seed(`staff/${OWNER}`, { role: 'owner' })
+    await assertFails(as(OWNER).doc('config/app').update({ maintenance: true }))
+  })
+})
+
+describe('staff', () => {
+  const SITE_OWNER = OWNER
+  const SITE_ADMIN = WRITER
+
+  beforeEach(async () => {
+    await seed(`staff/${SITE_OWNER}`, {
+      role: 'owner',
+      email: `${SITE_OWNER}@example.com`,
+    })
+    await seed(`staff/${SITE_ADMIN}`, {
+      role: 'admin',
+      email: `${SITE_ADMIN}@example.com`,
+    })
+  })
+
+  test('a person reads their own staff entry, and a missing one', async () => {
+    await assertSucceeds(as(SITE_OWNER).doc(`staff/${SITE_OWNER}`).get())
+    await assertSucceeds(as(SITE_ADMIN).doc(`staff/${SITE_ADMIN}`).get())
+    await assertSucceeds(as(STRANGER).doc(`staff/${STRANGER}`).get())
+    await assertFails(as().doc(`staff/${SITE_OWNER}`).get())
+  })
+
+  test("nobody reads someone else's staff entry, except the owner listing them", async () => {
+    await assertFails(as(STRANGER).doc(`staff/${SITE_OWNER}`).get())
+    await assertFails(as(SITE_ADMIN).doc(`staff/${SITE_OWNER}`).get())
+    await assertSucceeds(as(SITE_OWNER).doc(`staff/${SITE_ADMIN}`).get())
+    await assertSucceeds(as(SITE_OWNER).collection('staff').get())
+    await assertFails(as(SITE_ADMIN).collection('staff').get())
+    await assertFails(as(STRANGER).collection('staff').get())
+  })
+
+  test('nobody writes staff from the app, including the owner', async () => {
+    await assertFails(
+      as(SITE_OWNER).doc(`staff/${STRANGER}`).set({ role: 'admin' }),
+    )
+    await assertFails(
+      as(SITE_ADMIN).doc(`staff/${SITE_ADMIN}`).update({ role: 'owner' }),
+    )
+    await assertFails(
+      as(STRANGER).doc(`staff/${STRANGER}`).set({ role: 'owner' }),
+    )
+    await assertFails(as(SITE_OWNER).doc(`staff/${SITE_ADMIN}`).delete())
+  })
+
+  test('only the owner reads the staff audit, and nobody writes it', async () => {
+    await seed('staffAudit/a1', { action: 'plus.grant', actor: SITE_OWNER })
+    await assertSucceeds(as(SITE_OWNER).doc('staffAudit/a1').get())
+    await assertSucceeds(as(SITE_OWNER).collection('staffAudit').get())
+    await assertFails(as(SITE_ADMIN).doc('staffAudit/a1').get())
+    await assertFails(as(STRANGER).collection('staffAudit').get())
+    await assertFails(
+      as(SITE_OWNER).doc('staffAudit/a2').set({ action: 'plus.grant' }),
+    )
+  })
+
+  test('site staff still cannot list profiles', async () => {
+    await assertFails(as(SITE_OWNER).collection('users').get())
+    await assertFails(as(SITE_ADMIN).collection('users').get())
   })
 })
 

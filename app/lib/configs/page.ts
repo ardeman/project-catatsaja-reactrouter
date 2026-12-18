@@ -4,6 +4,8 @@ export const protectedPages = new Set([
   '/finances',
   '/health',
   '/settings',
+  '/admin',
+  '/owner',
 ])
 
 export const authPages = new Set(['/', '/auth'])

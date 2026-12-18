@@ -1,9 +1,11 @@
 import {
   CircleUser,
+  Crown,
   ExternalLink,
   Lock,
   LogOut,
   CircleQuestionMark,
+  Shield,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +32,7 @@ import {
 } from '~/components/ui/drawer'
 import { appName } from '~/lib/constants/metadata'
 import { useEncryptionSession } from '~/lib/hooks/use-encryption-session'
+import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { TMenu } from '~/lib/types/common'
 import { lockSession } from '~/lib/utils/encryption-session'
@@ -49,6 +52,7 @@ export const AccountSheet = (properties: {
   const { t } = useTranslation()
   const { data: userData } = useUserData()
   const encryption = useEncryptionSession()
+  const { data: staff } = useGetStaff()
   const guide = useStartScreenGuide()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
@@ -144,6 +148,18 @@ export const AccountSheet = (properties: {
               className="grid gap-1"
             >
               {userMenus(t).map((menu) => menuLink(menu))}
+              {staff &&
+                menuLink({
+                  name: t('navigation.admin'),
+                  href: '/admin',
+                  icon: Shield,
+                })}
+              {staff?.role === 'owner' &&
+                menuLink({
+                  name: t('navigation.owner'),
+                  href: '/owner',
+                  icon: Crown,
+                })}
               <InstallApp>
                 {({ onClick, label: installLabel, icon }) => (
                   <Button

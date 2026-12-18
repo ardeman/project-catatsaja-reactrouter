@@ -4,8 +4,15 @@ import i18next from 'i18next'
 // Firebase error codes mapped to `errors.*` keys in common.json.
 const errorKeys: Record<string, string> = {
   'permission-denied': 'errors.permissionDenied',
+  'functions/permission-denied': 'errors.permissionDenied',
+  'functions/unauthenticated': 'errors.permissionDenied',
   'not-found': 'errors.notFound',
+  'functions/not-found': 'errors.staffAccountMissing',
+  'functions/invalid-argument': 'errors.staffInvalid',
+  'functions/failed-precondition': 'errors.staffOwnerStays',
   unavailable: 'errors.offline',
+  'functions/unavailable': 'errors.offline',
+  'functions/internal': 'errors.unknown',
   'deadline-exceeded': 'errors.offline',
   'auth/network-request-failed': 'errors.offline',
   'resource-exhausted': 'errors.tooManyRequests',
@@ -52,6 +59,7 @@ const errorKeys: Record<string, string> = {
   NotAllowedError: 'errors.passkeyCancelled',
   // Change password (thrown by the app itself).
   'password/wrong-current': 'errors.wrongCurrentPassword',
+  'staff/unavailable': 'errors.offline',
 }
 
 // Codes the app throws itself, as the error's message.
@@ -65,6 +73,7 @@ const appCodes = [
   'dictation/',
   'photo/',
   'password/',
+  'staff/',
 ]
 
 const codeOf = (error: unknown) => {
