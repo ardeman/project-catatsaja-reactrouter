@@ -137,6 +137,7 @@
       "linkGoogle": "Your Google account is now linked.",
       "emailVerify": "Check your email to verify your account.",
       "updateEmail": "Check your new email address to confirm the change.",
+      "changePassword": "Password changed.",
       "profileUpdated": "Profile updated.",
       "photoUpdated": "Profile photo updated."
     },
@@ -1008,7 +1009,7 @@
       "description": "Open Settings from the side menu, or from the account menu (your photo) on a phone.",
       "steps": [
         "General: your name and photo; light, dark or system theme; text size and language; the menu order and the page the app opens on.",
-        "Account: your email, linking Google, encryption and passkeys, and the AI features.",
+        "Account: your email, password, linking Google, encryption and passkeys, and the AI features.",
         "Currency: your currencies and their rates, and how amounts are written.",
         "Health: how health results are judged and shown."
       ]
@@ -1080,7 +1081,7 @@
     },
     "settings": {
       "title": "Settings",
-      "settings-sections": "Settings has four parts: General (name, theme, language, menu), Account (email, encryption, AI features), Currency and Health.",
+      "settings-sections": "Settings has four parts: General (name, theme, language, menu), Account (email, password, encryption, AI features), Currency and Health.",
       "account": "Settings and more are in your account menu. Choose Page guide there to see this again."
     }
   },
@@ -1145,6 +1146,18 @@
       "button": {
         "verify": "Verify email",
         "setPassword": "Set password"
+      }
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Change the password you sign in with. Your encryption passphrase is separate and stays the same.",
+      "googleOnly": "This account signs in with Google. Use Set password on the email card to add one.",
+      "form": {
+        "current": "Current password",
+        "next": "New password"
+      },
+      "validation": {
+        "sameAsCurrent": "Choose a password that is different from your current one."
       }
     },
     "google": {
@@ -1401,6 +1414,7 @@
     "offline": "Can't reach the server. Check your connection and try again.",
     "tooManyRequests": "Too many attempts. Wait a moment and try again.",
     "invalidCredential": "The email or password is incorrect.",
+    "wrongCurrentPassword": "The current password is incorrect.",
     "invalidEmail": "That email address is not valid.",
     "emailInUse": "An account with this email already exists. Sign in instead.",
     "weakPassword": "Choose a stronger password.",

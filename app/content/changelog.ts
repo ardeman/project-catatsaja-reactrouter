@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-19',
+    title: {
+      en: 'Change your password',
+      id: 'Ubah kata sandimu',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'You can change the password you sign in with in Settings → Account. Your encryption passphrase stays the same.',
+          id: 'Kamu bisa mengubah kata sandi untuk masuk di Pengaturan → Akun. Frasa sandi enkripsimu tetap sama.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-06',
     title: {
       en: 'Camera when scanning a receipt on Android',

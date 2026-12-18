@@ -50,6 +50,8 @@ const errorKeys: Record<string, string> = {
   'photo/empty': 'errors.photoEmpty',
   // A passkey prompt dismissed or timed out.
   NotAllowedError: 'errors.passkeyCancelled',
+  // Change password (thrown by the app itself).
+  'password/wrong-current': 'errors.wrongCurrentPassword',
 }
 
 // Codes the app throws itself, as the error's message.
@@ -62,6 +64,7 @@ const appCodes = [
   'task/',
   'dictation/',
   'photo/',
+  'password/',
 ]
 
 const codeOf = (error: unknown) => {

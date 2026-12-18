@@ -137,6 +137,7 @@
       "linkGoogle": "Akun Google-mu sudah terhubung.",
       "emailVerify": "Cek email-mu untuk memverifikasi akun.",
       "updateEmail": "Cek email barumu untuk mengonfirmasi perubahan.",
+      "changePassword": "Kata sandi diubah.",
       "profileUpdated": "Profil diperbarui.",
       "photoUpdated": "Foto profil diperbarui."
     },
@@ -1008,7 +1009,7 @@
       "description": "Buka Pengaturan dari menu samping, atau dari menu akun (fotomu) di ponsel.",
       "steps": [
         "Umum: nama dan foto; tema terang, gelap, atau sistem; ukuran teks dan bahasa; urutan menu dan halaman pembuka aplikasi.",
-        "Akun: email, menautkan Google, enkripsi dan passkey, serta fitur AI.",
+        "Akun: email, kata sandi, menautkan Google, enkripsi dan passkey, serta fitur AI.",
         "Mata uang: mata uang kamu dan kursnya, serta cara penulisan jumlah.",
         "Kesehatan: cara hasil kesehatan dinilai dan ditampilkan."
       ]
@@ -1080,7 +1081,7 @@
     },
     "settings": {
       "title": "Pengaturan",
-      "settings-sections": "Pengaturan punya empat bagian: Umum (nama, tema, bahasa, menu), Akun (email, enkripsi, fitur AI), Mata uang, dan Kesehatan.",
+      "settings-sections": "Pengaturan punya empat bagian: Umum (nama, tema, bahasa, menu), Akun (email, kata sandi, enkripsi, fitur AI), Mata uang, dan Kesehatan.",
       "account": "Pengaturan dan lainnya ada di menu akunmu. Pilih Panduan halaman di sana untuk melihat ini lagi."
     }
   },
@@ -1145,6 +1146,18 @@
       "button": {
         "verify": "Verifikasi email",
         "setPassword": "Atur kata sandi"
+      }
+    },
+    "password": {
+      "title": "Ubah kata sandi",
+      "description": "Ubah kata sandi untuk masuk. Frasa sandi enkripsimu terpisah dan tetap sama.",
+      "googleOnly": "Akun ini masuk dengan Google. Pakai Atur kata sandi di kartu email untuk menambahkannya.",
+      "form": {
+        "current": "Kata sandi saat ini",
+        "next": "Kata sandi baru"
+      },
+      "validation": {
+        "sameAsCurrent": "Pilih kata sandi yang berbeda dari yang sekarang."
       }
     },
     "google": {
@@ -1401,6 +1414,7 @@
     "offline": "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
     "tooManyRequests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
     "invalidCredential": "Email atau kata sandi salah.",
+    "wrongCurrentPassword": "Kata sandi saat ini salah.",
     "invalidEmail": "Alamat email tidak valid.",
     "emailInUse": "Akun dengan email ini sudah ada. Silakan masuk.",
     "weakPassword": "Pilih kata sandi yang lebih kuat.",

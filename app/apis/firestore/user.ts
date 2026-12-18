@@ -1,3 +1,4 @@
+import { FirebaseError } from 'firebase/app'
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
@@ -8,6 +9,7 @@ import {
   sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
+  updatePassword as updatePasswordAuth,
   updateProfile as updateProfileAuth,
   type User,
 } from 'firebase/auth'
@@ -320,6 +322,33 @@ export const reauthenticate = async (password?: string) => {
         user,
         EmailAuthProvider.credential(user.email ?? '', password),
       ))
+}
+
+// A new sign-in password, after checking the current one so someone holding
+// an unlocked device can't change it. The encryption passphrase is separate
+// and stays as it is.
+export const changePassword = async (
+  currentPassword: string,
+  newPassword: string,
+) => {
+  const user = auth?.currentUser
+  if (!user) throw new Error('No user is currently signed in.')
+  try {
+    await reauthenticate(currentPassword)
+  } catch (error: unknown) {
+    if (
+      error instanceof FirebaseError &&
+      [
+        'auth/invalid-credential',
+        'auth/wrong-password',
+        'auth/invalid-login-credentials',
+      ].includes(error.code)
+    ) {
+      throw new Error('password/wrong-current', { cause: error })
+    }
+    throw error
+  }
+  await updatePasswordAuth(user, newPassword)
 }
 
 export const register = async (userData: TSignUpRequest) => {
