@@ -6,11 +6,10 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore'
 
-import { firebase } from '~/lib/configs/app-check'
-import { useEmulators } from '~/lib/configs/firebase'
+import { firebase, useEmulators } from '~/lib/configs/firebase'
 
 // Kept apart from `firebase.ts` so the public pages, which only need to know
-// who is signed in, don't download Firestore (or App Check, imported first).
+// who is signed in, don't download Firestore.
 let firestore: Firestore | null = null
 
 if (firebase) {

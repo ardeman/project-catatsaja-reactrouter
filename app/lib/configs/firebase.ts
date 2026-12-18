@@ -2,6 +2,7 @@ import { FirebaseApp, initializeApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth, Auth } from 'firebase/auth'
 import i18next from 'i18next'
 
+import { startAppCheck } from '~/lib/configs/app-check'
 import { environment } from '~/lib/utils/environment'
 
 // Development against the local emulators: a `demo-` project id, which can
@@ -29,7 +30,9 @@ let auth: Auth | null = null
 if (typeof window !== 'undefined') {
   try {
     firebase = initializeApp(firebaseConfig)
-    // App Check starts in `app-check.ts`, with Firestore and AI Logic.
+    // Before Auth: restoring a session calls Authentication, which refuses
+    // the request without an App Check token and signs the person out.
+    if (!useEmulators) startAppCheck(firebase)
     auth = getAuth(firebase)
     // Firebase's emails (verification, password reset, email change) go out
     // in the app's language, not the console's template language.

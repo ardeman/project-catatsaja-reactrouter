@@ -4,8 +4,7 @@ import {
   getFunctions,
 } from 'firebase/functions'
 
-import { firebase } from '~/lib/configs/app-check'
-import { useEmulators } from '~/lib/configs/firebase'
+import { firebase, useEmulators } from '~/lib/configs/firebase'
 
 // Cloud Functions (asia-southeast2), used for prepaid Plus checkout tokens.
 let functions: Functions | null = null

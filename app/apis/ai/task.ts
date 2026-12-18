@@ -1,4 +1,4 @@
-import { firebase } from '~/lib/configs/app-check'
+import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TTaskHelper, TTaskHelperResult } from '~/lib/types/task'
 import { taskHelperSchema } from '~/lib/validations/task'

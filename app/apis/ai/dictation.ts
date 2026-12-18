@@ -1,4 +1,4 @@
-import { firebase } from '~/lib/configs/app-check'
+import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TDictationKind } from '~/lib/types/ai'
 import { dictationSchema } from '~/lib/validations/ai'

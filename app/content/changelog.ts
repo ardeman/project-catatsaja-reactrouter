@@ -27,6 +27,13 @@ export const releases: TRelease[] = [
           id: 'Kamu bisa mengubah kata sandi untuk masuk di Pengaturan → Akun. Frasa sandi enkripsimu tetap sama.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Refreshing the page keeps you signed in.',
+          id: 'Memuat ulang halaman membuatmu tetap masuk.',
+        },
+      },
     ],
   },
   {

@@ -1,4 +1,4 @@
-import { firebase } from '~/lib/configs/app-check'
+import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TReceipt } from '~/lib/types/finance'
 import { normalizeReceipt } from '~/lib/utils/receipt'
