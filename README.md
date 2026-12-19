@@ -36,7 +36,7 @@ Notes, tasks, finances, health logs, sharing, accounts and currency settings are
 - **Sharing:** find users by email and invite them with read or write access to a note or task; it joins their lists only once they accept (or decline); read-only is enforced by the database rules; copy a link; undo removing someone; shared items update in real time; a reader can remove a shared item from their own list.
 - **End-to-end encryption:** notes, tasks, books and health logs encrypted on the device (Web Crypto) so nobody else, including the database, can read them; a passphrase, a recovery code and optional passkey unlock; shared items sealed for each person; on for new accounts, opt-in in Settings → Account for existing ones, and can be turned off again; works alongside unencrypted accounts, sharing both ways.
 - **Accounts:** email and password sign-up with email verification, Google sign-in and linking, forgot password, change email, change password, display name, and the Google profile photo when signing in with Google.
-- **Admin and owner:** people named as staff find an account by email and set Plus. The owner also sees the account list, turns maintenance on or off, and names admins. Encrypted item content stays unreadable.
+- **Find account and manage site:** people named as staff find an account by email and set Plus. The owner also sees the account list, turns maintenance on or off, and names admins. Encrypted item content stays unreadable.
 - **Appearance:** light, dark or system theme, three text sizes, English or Bahasa Indonesia; previewed before saving and kept per user.
 - **Finances:** books (for a month, a trip, a project) of income and expense entries with categories, quantity and date; totals and balance in the book's currency; entries in other currencies keep the exchange rate used, so totals never shift; pin and share like notes.
 - **Gemini helpers** (Firebase AI Logic, opt-in after a one-time notice that can be taken back in Settings → Account; something is sent only when the person uses a feature, and the result is checked before anything changes):
@@ -227,7 +227,7 @@ pnpm maintenance off
 
 For a change to how data is stored, raise `appVersion` in the release and set `minAppVersion` to it when you turn maintenance off: maintenance alone lets a tab left open on the old app resume and write the old format.
 
-Open apps switch at once, without a reload; the public pages (landing, About, How to use and the rest) stay up. Deploy, check the app, then set `maintenance` to `false`. The owner can also do this from the Owner page, which calls a Cloud Function; the app still cannot write `config` (`firestore.rules`). Mark that account as owner once with `pnpm staff:owner --email you@example.com` after the rules and Functions that know `staff` are deployed.
+Open apps switch at once, without a reload; the public pages (landing, About, How to use and the rest) stay up. Deploy, check the app, then set `maintenance` to `false`. The owner can also do this from Manage site, which calls a Cloud Function; the app still cannot write `config` (`firestore.rules`). Mark that account as owner once with `pnpm staff:owner --email you@example.com` after the rules and Functions that know `staff` are deployed.
 
 ### Google Search Console
 

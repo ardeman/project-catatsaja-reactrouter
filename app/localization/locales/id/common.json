@@ -30,8 +30,8 @@
       "expand": "Lebarkan menu"
     },
     "health": "Kesehatan",
-    "admin": "Admin",
-    "owner": "Pemilik"
+    "admin": "Cari akun",
+    "owner": "Kelola situs"
   },
   "form": {
     "save": "Simpan",
@@ -1464,7 +1464,7 @@
     },
     "accounts": {
       "title": "Akun",
-      "description": "Email, nama, dan Plus. Buka Admin untuk mengubah Plus seseorang.",
+      "description": "Email, nama, dan Plus. Buka Cari akun untuk mengubah Plus seseorang.",
       "empty": "Belum ada akun.",
       "more": "Tampilkan lagi"
     },

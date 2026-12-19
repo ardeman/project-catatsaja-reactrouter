@@ -37,8 +37,8 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'People who run Catat Saja have Admin and Owner pages: find an account, set Plus, and for the owner, see the account list, turn maintenance on or off, and name admins. Encrypted notes and the rest stay unreadable.',
-          id: 'Orang yang menjalankan Catat Saja punya halaman Admin dan Pemilik: mencari akun, mengatur Plus, dan untuk pemilik, melihat daftar akun, menyalakan atau mematikan perawatan, serta menunjuk admin. Catatan terenkripsi dan isi lainnya tetap tidak terbaca.',
+          en: 'People who run Catat Saja have Find account and Manage site: look up an account, set Plus, and for the owner, see the account list, turn maintenance on or off, and name admins. Encrypted notes and the rest stay unreadable.',
+          id: 'Orang yang menjalankan Catat Saja punya Cari akun dan Kelola situs: mencari akun, mengatur Plus, dan untuk pemilik, melihat daftar akun, menyalakan atau mematikan perawatan, serta menunjuk admin. Catatan terenkripsi dan isi lainnya tetap tidak terbaca.',
         },
       },
     ],

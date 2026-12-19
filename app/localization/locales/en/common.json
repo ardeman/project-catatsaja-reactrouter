@@ -30,8 +30,8 @@
       "expand": "Expand menu"
     },
     "health": "Health",
-    "admin": "Admin",
-    "owner": "Owner"
+    "admin": "Find account",
+    "owner": "Manage site"
   },
   "form": {
     "save": "Save",
@@ -1464,7 +1464,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "description": "Email, name and Plus. Open Admin to change Plus for one person.",
+      "description": "Email, name and Plus. Open Find account to change Plus for one person.",
       "empty": "No accounts yet.",
       "more": "Show more"
     },
