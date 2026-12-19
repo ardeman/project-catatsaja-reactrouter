@@ -178,7 +178,19 @@ export const Card = (properties: TCardProperties) => {
             />
           </p>
         </div>
-        <CategoryBar segments={spending} />
+        {/* Above the link that covers the card, so pointing at the bar can
+            show the details. The link still opens the book. */}
+        <Link
+          to={`/finances/${finance.id}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="relative z-20 block outline-hidden"
+        >
+          <CategoryBar
+            segments={spending}
+            formatAmount={(total) => money(total, finance.currency)}
+          />
+        </Link>
         {latest.length > 0 && (
           <ul className="grid gap-1.5 text-sm">
             {latest.map((entry) => {

@@ -207,6 +207,7 @@ export const FinancePreview = ({ className }: TPreviewProperties) => {
             category,
             total: amount,
           }))}
+          formatAmount={rupiah}
         />
         <ul className="grid gap-1.5 text-sm">
           {entries.map(({ category, text, amount }) => (

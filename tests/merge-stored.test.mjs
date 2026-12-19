@@ -8,6 +8,7 @@ import { describe, test } from 'node:test'
 import {
   isSameJson,
   mergeById,
+  mergeOrderedById,
   mergeValue,
 } from '../app/lib/utils/merge-stored.ts'
 
@@ -99,6 +100,45 @@ describe('a list merged by id', () => {
   test('treats a missing list as empty', () => {
     assert.deepEqual(mergeById(undefined, [entry('a')], undefined), [
       entry('a'),
+    ])
+  })
+})
+
+describe('a list merged by id that keeps a new order', () => {
+  test('keeps an order set here when the stored list comes back unchanged', () => {
+    const base = [entry('a'), entry('b'), entry('c')]
+    const local = [entry('c'), entry('a'), entry('b')]
+    assert.deepEqual(mergeOrderedById(base, local, base), local)
+  })
+
+  test('keeps an order set here and a change made elsewhere', () => {
+    const base = [entry('a', 1), entry('b', 1)]
+    const local = [entry('b', 1), entry('a', 2)]
+    const remote = [entry('a', 1), entry('b', 5)]
+    assert.deepEqual(mergeOrderedById(base, local, remote), [
+      entry('b', 5),
+      entry('a', 2),
+    ])
+  })
+
+  test('leaves the stored order when the order was not changed here', () => {
+    const base = [entry('a'), entry('b')]
+    const local = [entry('a', 2), entry('b')]
+    const remote = [entry('b'), entry('a')]
+    assert.deepEqual(mergeOrderedById(base, local, remote), [
+      entry('b'),
+      entry('a', 2),
+    ])
+  })
+
+  test('still keeps an item added elsewhere', () => {
+    const base = [entry('a'), entry('b')]
+    const local = [entry('b'), entry('a')]
+    const remote = [entry('a'), entry('b'), entry('c')]
+    assert.deepEqual(mergeOrderedById(base, local, remote), [
+      entry('b'),
+      entry('a'),
+      entry('c'),
     ])
   })
 })

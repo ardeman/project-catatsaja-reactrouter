@@ -49,3 +49,32 @@ export const mergeById = <T extends { id: string }>(
   )
   return [...merged, ...added]
 }
+
+// Like `mergeById`, and a new order set here is kept when the stored list
+// comes back. `mergeById` follows the stored order, which would undo a
+// reorder whose items themselves did not change.
+export const mergeOrderedById = <T extends { id: string }>(
+  base: T[] = [],
+  local: T[] = [],
+  remote: T[] = [],
+): T[] => {
+  const merged = mergeById(base, local, remote)
+  const baseIds = new Set(base.map((item) => item.id))
+  const keptHere = local
+    .filter((item) => baseIds.has(item.id))
+    .map((item) => item.id)
+  const keptInBase = base
+    .filter((item) => keptHere.includes(item.id))
+    .map((item) => item.id)
+  if (keptHere.join('\0') === keptInBase.join('\0')) return merged
+  const rank = new Map(local.map((item, index) => [item.id, index]))
+  return merged.toSorted((a, b) => {
+    const left = rank.get(a.id)
+    const right = rank.get(b.id)
+    // Items added elsewhere stay after the ones ordered here, in the
+    // order they arrived.
+    if (left === undefined && right === undefined) return 0
+    if (left === undefined) return 1
+    return right === undefined ? -1 : left - right
+  })
+}

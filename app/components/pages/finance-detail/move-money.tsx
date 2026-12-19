@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowDownUp } from 'lucide-react'
 import { Dispatch, SetStateAction, useEffect } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/base/select'
+import { Button as IconButton } from '~/components/ui/button'
 import {
   FormControl,
   FormField,
@@ -33,6 +35,9 @@ type TProperties = {
   open: boolean
   setOpen: Dispatch<SetStateAction<boolean>>
   accounts: TFinanceAccount[]
+  // The account the menu was opened from. Left out, the first account is
+  // the source.
+  fromId?: string
   book: TFinanceCurrency
   onMove: (transfer: TTransfer) => void
 }
@@ -41,25 +46,40 @@ type TProperties = {
 // one balance goes down and the other up, and the book's totals stay as
 // they are.
 export const MoveMoney = (properties: TProperties) => {
-  const { open, setOpen, accounts, book, onMove } = properties
+  const { open, setOpen, accounts, fromId, book, onMove } = properties
   const { t } = useTranslation(['common', 'zod'])
   const money = useMoney()
 
-  const defaults = (): TTransferForm => ({
-    from: accounts[0]?.id ?? '',
-    to: accounts[1]?.id ?? '',
-    amount: '',
-  })
+  const defaults = (): TTransferForm => {
+    const from =
+      accounts.find((account) => account.id === fromId)?.id ??
+      accounts[0]?.id ??
+      ''
+    return {
+      from,
+      to: accounts.find((account) => account.id !== from)?.id ?? '',
+      amount: '',
+    }
+  }
   const formMethods = useForm<TTransferForm, unknown, TTransfer>({
     resolver: zodResolver(transferSchema(t)),
     defaultValues: defaults(),
   })
-  const { control, handleSubmit, reset } = formMethods
+  const { control, handleSubmit, reset, getValues, setValue, clearErrors } =
+    formMethods
+
+  // From and To trade places; the amount stays.
+  const swapAccounts = () => {
+    const { from, to } = getValues()
+    setValue('from', to)
+    setValue('to', from)
+    clearErrors(['from', 'to'])
+  }
 
   useEffect(() => {
     if (open) reset(defaults())
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when opened: the accounts change as their balances are typed
-  }, [open, reset])
+  }, [open, fromId, reset])
 
   const onSubmit = handleSubmit((transfer) => {
     onMove(transfer)
@@ -120,6 +140,17 @@ export const MoveMoney = (properties: TProperties) => {
           className="grid gap-4"
         >
           {accountSelect('from')}
+          <IconButton
+            type="button"
+            variant="outline"
+            size="icon"
+            className="-my-2 size-8 justify-self-center rounded-full"
+            aria-label={t('finances.accounts.move.swap')}
+            title={t('finances.accounts.move.swap')}
+            onClick={swapAccounts}
+          >
+            <ArrowDownUp className="size-4" />
+          </IconButton>
           {accountSelect('to')}
           <NumberInput
             name="amount"

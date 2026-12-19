@@ -23,6 +23,41 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'On Manage site, the account list opens on Default: Plus that ends latest, then the most usage, then the most recent sign-in. You can still choose another order.',
+          id: 'Di Kelola situs, daftar akun terbuka pada Default: Plus yang berakhir paling lama, lalu pemakaian terbanyak, lalu yang paling baru masuk. Kamu tetap bisa memilih urutan lain.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'The helpers that used to say Gemini now say AI: the button, the menus, the notices, help and the privacy policy.',
+          id: 'Bantuan yang dulu tertulis Gemini sekarang tertulis AI: tombolnya, menunya, pemberitahuannya, bantuan, dan kebijakan privasi.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Deleting something now always asks you to confirm first: an entry, a task item, a measurement, a reminder, a medicine, a budget, a goal, a group, a keyword, a recurring entry, someone’s access, or an admin. On a note, task list, book or health log, undo and redo in the bar cover those changes and deletions.',
+          id: 'Menghapus sesuatu sekarang selalu minta konfirmasi dulu: entri, item tugas, pengukuran, pengingat, obat, anggaran, target, kelompok, kata kunci, entri berulang, akses seseorang, atau admin. Di catatan, daftar tugas, buku, atau catatan kesehatan, urungkan dan ulangi di bilah mencakup perubahan dan penghapusan itu.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Each account in Your accounts has a menu. Choose Move money to send an amount to another account, Arrange to drag the accounts into a new order, or Remove account to delete one after you confirm. In Move money, Swap accounts switches From and To. The order stays with the book.',
+          id: 'Setiap akun di Akunmu punya menu. Pilih Pindahkan uang untuk mengirim sejumlah uang ke akun lain, Atur urutan untuk menyeret akun ke urutan baru, atau Hapus akun untuk menghapusnya setelah kamu konfirmasi. Di Pindahkan uang, Tukar akun menukar Dari dan Ke. Urutan itu tetap tersimpan di buku.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On a book card, point anywhere on the spending bar to see every category’s name, amount and share. The category nearest the pointer is highlighted, including the small ones.',
+          id: 'Di kartu buku, arahkan ke mana saja pada batang pengeluaran untuk melihat nama, jumlah, dan bagian setiap kategori. Kategori yang paling dekat dengan penunjuk disorot, termasuk yang kecil.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'On Manage site, each account in the list has a lock icon. Point at it to see whether encryption is on.',
           id: 'Di Kelola situs, setiap akun di daftar punya ikon gembok. Arahkan ke ikon itu untuk melihat apakah enkripsinya nyala.',
         },
@@ -163,8 +198,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'People who run Catat Saja can see how many notes, task lists, books and health logs an account owns, when it last signed in, and how many times it has used the Gemini features. The content of those items, and what was sent to Gemini, stays unreadable.',
-          id: 'Orang yang menjalankan Catat Saja bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, dan berapa kali akun itu memakai fitur Gemini. Isi item itu, dan apa yang dikirim ke Gemini, tetap tidak terbaca.',
+          en: 'People who run Catat Saja can see how many notes, task lists, books and health logs an account owns, when it last signed in, and how many times it has used the AI features. The content of those items, and what was sent to AI, stays unreadable.',
+          id: 'Orang yang menjalankan Catat Saja bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, dan berapa kali akun itu memakai fitur AI. Isi item itu, dan apa yang dikirim ke AI, tetap tidak terbaca.',
         },
       },
       {
@@ -209,8 +244,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'When you scan a receipt, Gemini can offer clearer product names in your language — rewording cryptic lines like “SUSU UHT 1L”, and translating when the receipt is in another language. You can switch back to the printed text before adding.',
-          id: 'Saat memindai struk, Gemini bisa menawarkan nama produk yang lebih jelas dalam bahasamu — mengubah baris singkat seperti “SUSU UHT 1L”, dan menerjemahkan jika struk berbahasa lain. Kamu bisa kembali ke teks tercetak sebelum menambahkannya.',
+          en: 'When you scan a receipt, AI can offer clearer product names in your language — rewording cryptic lines like “SUSU UHT 1L”, and translating when the receipt is in another language. You can switch back to the printed text before adding.',
+          id: 'Saat memindai struk, AI bisa menawarkan nama produk yang lebih jelas dalam bahasamu — mengubah baris singkat seperti “SUSU UHT 1L”, dan menerjemahkan jika struk berbahasa lain. Kamu bisa kembali ke teks tercetak sebelum menambahkannya.',
         },
       },
       {
@@ -338,15 +373,15 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'Add text from a photo: in a note or task list, open the Gemini menu and take or choose a photo of a page, a whiteboard or a handwritten list. Gemini writes out the text (or the list items) for you to check before it is added.',
-          id: 'Tambahkan teks dari foto: di catatan atau daftar tugas, buka menu Gemini lalu ambil atau pilih foto halaman, papan tulis atau daftar tulisan tangan. Gemini menuliskan teksnya (atau item daftarnya) untuk Anda periksa sebelum ditambahkan.',
+          en: 'Add text from a photo: in a note or task list, open the AI menu and take or choose a photo of a page, a whiteboard or a handwritten list. AI writes out the text (or the list items) for you to check before it is added.',
+          id: 'Tambahkan teks dari foto: di catatan atau daftar tugas, buka menu AI lalu ambil atau pilih foto halaman, papan tulis atau daftar tulisan tangan. AI menuliskan teksnya (atau item daftarnya) untuk Anda periksa sebelum ditambahkan.',
         },
       },
       {
         kind: 'improved',
         text: {
-          en: 'In a finance book, the Gemini button now opens a menu like in notes and tasks: choose Scan receipt to pick a photo straight away, or Type entries to write them out.',
-          id: 'Di buku keuangan, tombol Gemini kini membuka menu seperti di catatan dan tugas: pilih Pindai struk untuk langsung memilih foto, atau Ketik entri untuk menuliskannya.',
+          en: 'In a finance book, the AI button now opens a menu like in notes and tasks: choose Scan receipt to pick a photo straight away, or Type entries to write them out.',
+          id: 'Di buku keuangan, tombol AI kini membuka menu seperti di catatan dan tugas: pilih Pindai struk untuk langsung memilih foto, atau Ketik entri untuk menuliskannya.',
         },
       },
       {
@@ -489,8 +524,8 @@ export const releases: TRelease[] = [
       {
         kind: 'fixed',
         text: {
-          en: 'On a phone, the Gemini panel in a book scrolls on its own instead of moving the entries behind it, and its buttons no longer hide under the bottom tabs. Menus, dialogs and other panels that scroll keep the page behind them still too.',
-          id: 'Di ponsel, panel Gemini di buku kini bergulir sendiri tanpa ikut menggeser entri di belakangnya, dan tombolnya tidak lagi tertutup tab bawah. Menu, dialog, dan panel lain yang bergulir juga tidak lagi ikut menggeser halaman di belakangnya.',
+          en: 'On a phone, the AI panel in a book scrolls on its own instead of moving the entries behind it, and its buttons no longer hide under the bottom tabs. Menus, dialogs and other panels that scroll keep the page behind them still too.',
+          id: 'Di ponsel, panel AI di buku kini bergulir sendiri tanpa ikut menggeser entri di belakangnya, dan tombolnya tidak lagi tertutup tab bawah. Menu, dialog, dan panel lain yang bergulir juga tidak lagi ikut menggeser halaman di belakangnya.',
         },
       },
     ],
@@ -603,8 +638,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'When Gemini reaches its limit, it now says so, instead of the general "Too many attempts".',
-          id: 'Saat Gemini mencapai batasnya, kini muncul pesan tentang hal itu, bukan pesan umum "Terlalu banyak percobaan".',
+          en: 'When AI reaches its limit, it now says so, instead of the general "Too many attempts".',
+          id: 'Saat AI mencapai batasnya, kini muncul pesan tentang hal itu, bukan pesan umum "Terlalu banyak percobaan".',
         },
       },
       {
@@ -1255,8 +1290,8 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'In a task list, the Gemini menu can now make items from text you paste, such as a list copied from another note. It picks out the things to do and the title, and shows them for you to check before they are added.',
-          id: 'Di daftar tugas, menu Gemini kini bisa membuat item dari teks yang kamu tempel, misalnya daftar yang disalin dari catatan lain. Gemini memilih hal yang perlu dikerjakan dan judulnya, lalu menampilkannya untuk kamu periksa sebelum ditambahkan.',
+          en: 'In a task list, the AI menu can now make items from text you paste, such as a list copied from another note. It picks out the things to do and the title, and shows them for you to check before they are added.',
+          id: 'Di daftar tugas, menu AI kini bisa membuat item dari teks yang kamu tempel, misalnya daftar yang disalin dari catatan lain. AI memilih hal yang perlu dikerjakan dan judulnya, lalu menampilkannya untuk kamu periksa sebelum ditambahkan.',
         },
       },
     ],
@@ -1308,15 +1343,15 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'Dictate notes: choose Gemini, then Dictate, and speak in any language. You check the text before it is added to the note.',
-          id: 'Dikte catatan: pilih Gemini, lalu Dikte, dan bicaralah dalam bahasa apa pun. Kamu memeriksa teksnya sebelum ditambahkan ke catatan.',
+          en: 'Dictate notes: choose AI, then Dictate, and speak in any language. You check the text before it is added to the note.',
+          id: 'Dikte catatan: pilih AI, lalu Dikte, dan bicaralah dalam bahasa apa pun. Kamu memeriksa teksnya sebelum ditambahkan ke catatan.',
         },
       },
       {
         kind: 'new',
         text: {
-          en: 'Gemini in task lists: dictate items, break open items into steps, get suggestions for what is missing, or translate the list. You check the result before it changes the list, and can undo it.',
-          id: 'Gemini di daftar tugas: dikte item, pecah item yang belum selesai jadi langkah, dapatkan saran item yang terlewat, atau terjemahkan daftarnya. Kamu memeriksa hasilnya sebelum daftar diubah, dan bisa mengurungkannya.',
+          en: 'AI in task lists: dictate items, break open items into steps, get suggestions for what is missing, or translate the list. You check the result before it changes the list, and can undo it.',
+          id: 'AI di daftar tugas: dikte item, pecah item yang belum selesai jadi langkah, dapatkan saran item yang terlewat, atau terjemahkan daftarnya. Kamu memeriksa hasilnya sebelum daftar diubah, dan bisa mengurungkannya.',
         },
       },
       {
@@ -1350,8 +1385,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'While Gemini works on a note, a message at the bottom says what it is doing.',
-          id: 'Saat Gemini memproses catatan, pesan di bagian bawah menunjukkan apa yang sedang dikerjakan.',
+          en: 'While AI works on a note, a message at the bottom says what it is doing.',
+          id: 'Saat AI memproses catatan, pesan di bagian bawah menunjukkan apa yang sedang dikerjakan.',
         },
       },
       {
@@ -1436,8 +1471,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'Quick add and receipt scanning now share one Gemini button with the same sparkle icon as notes. Type or scan inside one card, then check the entries before adding them.',
-          id: 'Tambah cepat dan pindai struk kini ada dalam satu tombol Gemini dengan ikon bintang seperti di catatan. Ketik atau pindai dalam satu kartu, lalu periksa entri sebelum menambahkannya.',
+          en: 'Quick add and receipt scanning now share one AI button with the same sparkle icon as notes. Type or scan inside one card, then check the entries before adding them.',
+          id: 'Tambah cepat dan pindai struk kini ada dalam satu tombol AI dengan ikon bintang seperti di catatan. Ketik atau pindai dalam satu kartu, lalu periksa entri sebelum menambahkannya.',
         },
       },
       {
@@ -1692,8 +1727,8 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'How to use: a page that explains each feature and where to find it, from notes and tasks to finances, health, sharing, encryption and Gemini. Open it from the account menu or the links at the bottom of the page.',
-          id: 'Cara pakai: halaman yang menjelaskan setiap fitur dan tempat menemukannya, dari catatan dan tugas sampai keuangan, kesehatan, berbagi, enkripsi, dan Gemini. Buka dari menu akun atau tautan di bagian bawah halaman.',
+          en: 'How to use: a page that explains each feature and where to find it, from notes and tasks to finances, health, sharing, encryption and AI. Open it from the account menu or the links at the bottom of the page.',
+          id: 'Cara pakai: halaman yang menjelaskan setiap fitur dan tempat menemukannya, dari catatan dan tugas sampai keuangan, kesehatan, berbagi, enkripsi, dan AI. Buka dari menu akun atau tautan di bagian bawah halaman.',
         },
       },
       {
@@ -1715,15 +1750,15 @@ export const releases: TRelease[] = [
   {
     date: '2026-10-12',
     title: {
-      en: 'Gemini helpers, health reminders and growth to 19',
-      id: 'Bantuan Gemini, pengingat kesehatan, dan tumbuh kembang sampai 19 tahun',
+      en: 'AI helpers, health reminders and growth to 19',
+      id: 'Bantuan AI, pengingat kesehatan, dan tumbuh kembang sampai 19 tahun',
     },
     changes: [
       {
         kind: 'new',
         text: {
-          en: 'Undo and redo in the icon bar of notes, task lists, finance books and health logs, for everything in them (including Gemini’s changes). In notes, the Gemini menu has moved to the icon bar too.',
-          id: 'Urungkan dan ulangi di bilah ikon catatan, daftar tugas, buku keuangan, dan catatan kesehatan, untuk semua isinya (termasuk perubahan dari Gemini). Di catatan, menu Gemini kini juga ada di bilah ikon.',
+          en: 'Undo and redo in the icon bar of notes, task lists, finance books and health logs, for everything in them (including AI’s changes). In notes, the AI menu has moved to the icon bar too.',
+          id: 'Urungkan dan ulangi di bilah ikon catatan, daftar tugas, buku keuangan, dan catatan kesehatan, untuk semua isinya (termasuk perubahan dari AI). Di catatan, menu AI kini juga ada di bilah ikon.',
         },
       },
       {
@@ -1736,15 +1771,15 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'Quick add in finance books: type what you paid or received, like “lunch 45rb, parking 5rb yesterday, salary 8jt”, check the entries Gemini reads from it, and add the ones you want.',
-          id: 'Tambah cepat di buku keuangan: ketik apa yang kamu bayar atau terima, misalnya “makan siang 45rb, parkir 5rb kemarin, gaji 8jt”, periksa entri yang dibaca Gemini, lalu tambahkan yang kamu mau.',
+          en: 'Quick add in finance books: type what you paid or received, like “lunch 45rb, parking 5rb yesterday, salary 8jt”, check the entries AI reads from it, and add the ones you want.',
+          id: 'Tambah cepat di buku keuangan: ketik apa yang kamu bayar atau terima, misalnya “makan siang 45rb, parkir 5rb kemarin, gaji 8jt”, periksa entri yang dibaca AI, lalu tambahkan yang kamu mau.',
         },
       },
       {
         kind: 'new',
         text: {
-          en: 'Gemini helpers for notes: summarise, tidy up, translate between English and Indonesian, or turn a note into a task list. You see the result first, and changes can be undone.',
-          id: 'Bantuan Gemini untuk catatan: ringkas, rapikan, terjemahkan antara bahasa Inggris dan Indonesia, atau jadikan catatan daftar tugas. Hasilnya ditampilkan dulu, dan perubahannya bisa dibatalkan.',
+          en: 'AI helpers for notes: summarise, tidy up, translate between English and Indonesian, or turn a note into a task list. You see the result first, and changes can be undone.',
+          id: 'Bantuan AI untuk catatan: ringkas, rapikan, terjemahkan antara bahasa Inggris dan Indonesia, atau jadikan catatan daftar tugas. Hasilnya ditampilkan dulu, dan perubahannya bisa dibatalkan.',
         },
       },
       {
@@ -1757,8 +1792,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'You can take back your agreement to use Gemini in Settings → Account; you’ll be asked again before an AI feature next sends anything.',
-          id: 'Persetujuan memakai Gemini bisa dibatalkan di Pengaturan → Akun; kamu akan ditanya lagi sebelum fitur AI mengirim sesuatu.',
+          en: 'You can take back your agreement to use AI in Settings → Account; you’ll be asked again before an AI feature next sends anything.',
+          id: 'Persetujuan memakai AI bisa dibatalkan di Pengaturan → Akun; kamu akan ditanya lagi sebelum fitur AI mengirim sesuatu.',
         },
       },
       {
@@ -1798,8 +1833,8 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'Scan a receipt into a finance book: take or choose a photo, check what was read, and add it as one entry or one per item, choosing which items to keep. The photo is read by Google’s Gemini, and only when you choose one.',
-          id: 'Pindai struk ke buku keuangan: ambil atau pilih foto, periksa hasil bacaannya, lalu tambahkan sebagai satu entri atau per barang, dengan memilih barang mana yang disimpan. Foto dibaca oleh Gemini milik Google, dan hanya saat kamu memilihnya.',
+          en: 'Scan a receipt into a finance book: take or choose a photo, check what was read, and add it as one entry or one per item, choosing which items to keep. The photo is read by Google’s AI, and only when you choose one.',
+          id: 'Pindai struk ke buku keuangan: ambil atau pilih foto, periksa hasil bacaannya, lalu tambahkan sebagai satu entri atau per barang, dengan memilih barang mana yang disimpan. Foto dibaca oleh AI milik Google, dan hanya saat kamu memilihnya.',
         },
       },
       {

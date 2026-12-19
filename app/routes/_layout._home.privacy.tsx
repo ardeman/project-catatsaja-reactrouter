@@ -8,7 +8,7 @@ export const meta: MetaFunction = () =>
     { title: `Privacy policy · ${appName}` },
     {
       name: 'description',
-      content: `How ${appName} handles your data: what is stored, who can read it, end-to-end encryption and the optional Gemini helpers.`,
+      content: `How ${appName} handles your data: what is stored, who can read it, end-to-end encryption and the optional AI helpers.`,
     },
   ])
 

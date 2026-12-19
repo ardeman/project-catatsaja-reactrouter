@@ -200,7 +200,7 @@
       "description": "Write down ideas, plans or anything you want to remember."
     },
     "ai": {
-      "menu": "Gemini",
+      "menu": "AI",
       "working": "Working…",
       "applied": "Note changed. Undo it from the bar above if you need to.",
       "summarise": {
@@ -208,30 +208,30 @@
         "title": "Summary",
         "hint": "Added to the top of the note. You can undo it from the bar.",
         "apply": "Add to note",
-        "working": "Gemini is summarising your note…"
+        "working": "AI is summarising your note…"
       },
       "tidy": {
         "action": "Tidy up",
         "title": "Tidied note",
         "hint": "Replaces the note with this version. You can undo it from the bar.",
         "apply": "Replace note",
-        "working": "Gemini is tidying up your note…"
+        "working": "AI is tidying up your note…"
       },
       "translate": {
         "action": "Translate (English ↔ Indonesian)",
         "title": "Translated note",
         "hint": "Replaces the note with the translation. You can undo it from the bar.",
         "apply": "Replace note",
-        "working": "Gemini is translating your note…"
+        "working": "AI is translating your note…"
       },
       "checklist": {
         "action": "Turn into a checklist",
         "title": "New task list",
         "hint": "Creates a new task list; the note stays as it is.",
         "apply": "Create task list",
-        "working": "Gemini is making a checklist from your note…"
+        "working": "AI is making a checklist from your note…"
       },
-      "empty": "Write something for Gemini to work on",
+      "empty": "Write something for AI to work on",
       "dictate": "Dictate",
       "dictateHint": "Added to the end of the note. You can undo it from the bar.",
       "photo": "From a photo",
@@ -261,6 +261,7 @@
       "indent": "Make it a subtask",
       "outdent": "Make it a main item",
       "deleteCompleted": "Delete completed",
+      "completedItems": "completed items",
       "completedDeleted": "Deleted {{count}} completed items."
     },
     "toast": {
@@ -285,32 +286,32 @@
         "title": "Open items in steps",
         "hint": "Replaces the open items with these; done items stay. You can undo it from the bar.",
         "apply": "Replace open items",
-        "working": "Gemini is breaking your list into steps…"
+        "working": "AI is breaking your list into steps…"
       },
       "suggest": {
         "action": "Suggest more items",
         "title": "Suggested items",
         "hint": "Added to the end of the list. You can undo it from the bar.",
         "apply": "Add to list",
-        "working": "Gemini is thinking of more items…"
+        "working": "AI is thinking of more items…"
       },
       "translate": {
         "action": "Translate (English ↔ Indonesian)",
         "title": "Translated list",
         "hint": "Replaces the title and items with the translation; what is done stays done. You can undo it from the bar.",
         "apply": "Replace list",
-        "working": "Gemini is translating your list…"
+        "working": "AI is translating your list…"
       },
       "fromText": {
         "action": "Make items from pasted text",
         "pasteTitle": "Make items from text",
         "label": "Text to turn into items",
-        "pasteHint": "Paste text from another note or app. Gemini picks out the things to do and the list's title.",
+        "pasteHint": "Paste text from another note or app. AI picks out the things to do and the list's title.",
         "convert": "Make items",
         "title": "Items from your text",
         "hint": "Added to the end of the list, with the title if the list has none. You can undo it from the bar.",
         "apply": "Add to list",
-        "working": "Gemini is making items from your text…"
+        "working": "AI is making items from your text…"
       },
       "photo": "Items from a photo",
       "photoHint": "Each line becomes an item at the end of the list. You can undo it from the bar."
@@ -550,6 +551,10 @@
       },
       "add": "Add account",
       "remove": "Remove account",
+      "menu": "Actions for {{name}}",
+      "arrangeAction": "Arrange",
+      "arrangeDone": "Done",
+      "arrange": "Drag to arrange {{name}}",
       "total": "In your accounts",
       "difference": "Difference from the book",
       "hint": "Add what you actually have in each wallet or bank account to check it against the book.",
@@ -557,11 +562,11 @@
       "more": "Possibly unrecorded income.",
       "less": "Possibly unrecorded expenses.",
       "move": {
-        "button": "Move",
         "title": "Move money",
         "description": "Move money from one account to another, such as cash taken out or a top-up. Both balances change; the book's income and expenses don't.",
         "from": "From",
         "to": "To",
+        "swap": "Swap accounts",
         "amount": "Amount",
         "submit": "Move",
         "unnamed": "Account {{number}}",
@@ -844,19 +849,19 @@
       "chosenTotal_other": "Total of {{count}} items",
       "mismatch": "The items add up to {{lines}}, but the receipt says {{total}}. Check for a misread line.",
       "currencyUnknown": "The receipt is in {{code}}, which isn’t in your currencies, so the amounts are in {{book}}. Add {{code}} in Settings to record it as such.",
-      "check": "Gemini can misread receipts. Check the amounts and categories; you can change each entry after adding it.",
+      "check": "AI can misread receipts. Check the amounts and categories; you can change each entry after adding it.",
       "add_one": "Add {{count}} entry",
       "add_other": "Add {{count}} entries"
     },
     "quickAdd": {
-      "gemini": "Gemini",
+      "gemini": "AI",
       "methods": "Type expenses or income, or scan a receipt. Review the entries before adding them.",
       "type": "Type entries",
       "label": "What did you pay or receive?",
       "placeholder": "lunch 45rb, parking 5rb, groceries 230rb yesterday, salary 8jt",
-      "hint": "Write each thing with its amount, and a day if it wasn’t today. Gemini reads it into entries for you to check.",
+      "hint": "Write each thing with its amount, and a day if it wasn’t today. AI reads it into entries for you to check.",
       "read": "Read",
-      "check": "Gemini can misread. Check the amounts, dates and categories; you can change each entry after adding it.",
+      "check": "AI can misread. Check the amounts, dates and categories; you can change each entry after adding it.",
       "checkDate": "check the date",
       "edit": "Edit text"
     },
@@ -940,7 +945,7 @@
         "Leaving a note keeps it, even if you never pressed Save.",
         "Pin a note to the top of the list with the pin on its card. Give it a colour and a background emoji with Colour and emoji.",
         "In an open note, the icon bar archives it to tidy your list (it moves to Archived at the bottom, only for you), shares it, undoes or redoes changes, or deletes it. Deleting also offers Archive instead.",
-        "The Gemini menu can dictate, add text from a photo, summarise a note, tidy it up, translate it between English and Indonesian, or turn it into a new task list."
+        "The AI menu can dictate, add text from a photo, summarise a note, tidy it up, translate it between English and Indonesian, or turn it into a new task list."
       ]
     },
     "tasks": {
@@ -951,8 +956,8 @@
         "Paste several lines at once to add one item per line.",
         "Tap an item to edit it. Hold and drag the grip to reorder, or use Move up and Move down while editing. Indent an item to make it a subtask of the one above.",
         "Use Check all or Uncheck all for the whole list. Checked items move to Completed at the bottom. Uncheck a completed item to edit or move it again.",
-        "If you remove an item by mistake, undo it from the message that appears.",
-        "The Gemini menu can dictate items, read items from a photo, make items from pasted text, break the list into steps, suggest more items, or translate it.",
+        "Removing an item, or the completed ones, asks you to confirm first. If you remove one by mistake, undo it from the message that appears, or from the undo button in the bar.",
+        "The AI menu can dictate items, read items from a photo, make items from pasted text, break the list into steps, suggest more items, or translate it.",
         "Pin a list, give it a colour and emoji, or archive it the same way as a note."
       ]
     },
@@ -961,14 +966,14 @@
       "description": "Keep a book for a month, a trip or a project, with income, expenses and the balance.",
       "steps": [
         "On the Finances page, choose New book and pick the book's currency.",
-        "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000. The calculator in the icon bar works out amounts too.",
+        "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000. The calculator in the icon bar works out amounts too. Deleting an entry asks you to confirm first, and the book's undo and redo cover what you change or remove.",
         "Tick Repeat every month for salary, rent or bills. When one is due, the book asks you to add or skip it.",
         "Categories are suggested from your own past entries, worked out on your device. You can always change them.",
         "An entry can be in another currency: it keeps the rate you used, so the book's totals never shift. Set your currencies and rates in Settings → Currency.",
-        "Add Your accounts (wallets, bank accounts) to check them against the book's balance. Move money between accounts when you take cash out or top one up.",
+        "Add Your accounts (wallets, bank accounts) to check them against the book's balance. Open an account's menu to move money to another account, arrange the accounts, or remove one. Removing asks you to confirm first. In Move money, Swap accounts switches From and To. Moving money changes both balances; the book's income and expenses stay the same.",
         "Filter entries by type, category and period. Switch to Analysis for cash flow, the balance over time and spending by category, as charts or as a table, and compare with the period before or a year earlier.",
         "With Plus (yours, or the book owner's): groups of categories, budgets, savings goals and keywords. You can copy them from another book.",
-        "Open the Gemini menu and choose Scan receipt or Type entries. Scan receipt reads a photo into entries and can offer clearer product names in your language. Type entries turns typed text like \"lunch 45rb, salary 8jt yesterday\" into entries. You check them before they are added."
+        "Open the AI menu and choose Scan receipt or Type entries. Scan receipt reads a photo into entries and can offer clearer product names in your language. Type entries turns typed text like \"lunch 45rb, salary 8jt yesterday\" into entries. You check them before they are added."
       ]
     },
     "health": {
@@ -979,7 +984,7 @@
         "Each kind of measurement has its own tab. Overview shows the latest of each. Choose Add measurement to record weight and height (with BMI), blood sugar, uric acid, cholesterol, calories or a period.",
         "For a child, growth is compared with the WHO standards from birth to 19 years, with percentiles and the Kemenkes status.",
         "Results are shown against reference ranges, never as a diagnosis. Ask a doctor about anything that worries you.",
-        "Add reminder to be reminded to measure every few days or before an expected period. Log now on a due reminder opens the form to add that measurement.",
+        "Add reminder to be reminded to measure every few days or before an expected period. Log now on a due reminder opens the form to add that measurement. Deleting a measurement, a reminder or a medicine asks you to confirm first, and the log's undo and redo cover what you change or remove.",
         "Add medicine to keep a list of medicines and tick off each dose. Due reminders and doses show in the log, on its card, under the bell and on the Health menu.",
         "Turn on notifications in Settings → General to be alerted on time. On iPhone and iPad, notifications work in the installed app.",
         "Settings → Health chooses the adult BMI categories and the units results are shown in."
@@ -1000,7 +1005,7 @@
         "Choose Share in the icon bar, find someone by their email, and give them read-only or edit access. They get an invitation, and the item is added to their list once they accept.",
         "Something shared with you shows as an invitation at the top of your lists and under the bell: Accept to add it to your list, Decline, or Block to also stop that person inviting you (unblock them in Settings → Account).",
         "Changes show up for everyone straight away. People with read-only access can't change anything.",
-        "You can copy a link to the item, and undo removing someone.",
+        "You can copy a link to the item. Removing someone's access asks you to confirm first, and you can undo it from the dialog.",
         "Something shared with you can be taken off your own list with Remove from my list; it stays for everyone else."
       ]
     },
@@ -1015,13 +1020,13 @@
       ]
     },
     "gemini": {
-      "title": "Gemini helpers",
-      "description": "Optional helpers that use Google's Gemini: receipt scanning, quick add, dictation, reading text from a photo, and the note and task list helpers.",
+      "title": "AI helpers",
+      "description": "Optional helpers that use Google's AI: receipt scanning, quick add, dictation, reading text from a photo, and the note and task list helpers.",
       "steps": [
         "The first time you use one, a notice explains what is sent. Nothing is sent until you choose a photo, press a button or stop a recording.",
-        "You always see the result first, and nothing is added or changed until you accept it. Gemini's changes can be undone.",
+        "You always see the result first, and nothing is added or changed until you accept it. AI's changes can be undone.",
         "What you use a helper on is sent to Google, even for encrypted items, so leave out anything you'd rather keep private. The privacy policy has the details.",
-        "You can stop using Gemini at any time in Settings → Account → AI features."
+        "You can stop using AI at any time in Settings → Account → AI features."
       ]
     },
     "settings": {
@@ -1038,9 +1043,9 @@
       "email": "rina@example.com",
       "computer": "On a computer",
       "phone": "On a phone",
-      "noteGemini": "Gemini in a note",
-      "taskGemini": "Gemini in a task list",
-      "bookGemini": "Gemini in a book",
+      "noteGemini": "AI in a note",
+      "taskGemini": "AI in a task list",
+      "bookGemini": "AI in a book",
       "arrange": "Drag to reorder"
     }
   },
@@ -1061,7 +1066,7 @@
     "note": {
       "title": "Your note",
       "format": "Format opens a bar for bold text, headings and lists. Right-clicking the text works too.",
-      "ai": "Gemini can take dictation, summarise, tidy up or translate the note, or turn it into a task list. You see the result before anything changes.",
+      "ai": "AI can take dictation, summarise, tidy up or translate the note, or turn it into a task list. You see the result before anything changes.",
       "undo": "Undo and redo your changes.",
       "share": "Share the note with other people by their email, with read-only or edit access.",
       "delete": "Delete the note, or archive it instead to tidy your list."
@@ -1076,7 +1081,7 @@
       "title": "Your task list",
       "add-item": "Type an item and press Enter. Paste several lines to add one item per line.",
       "check-all": "Check or uncheck every item at once. Checked items move to Completed at the bottom.",
-      "ai": "Gemini can take dictation, break the list into steps, suggest more items or translate it. You see the result before anything changes.",
+      "ai": "AI can take dictation, break the list into steps, suggest more items or translate it. You see the result before anything changes.",
       "share": "Share the list with other people by their email, with read-only or edit access."
     },
     "finances": {
@@ -1088,7 +1093,7 @@
     "finance": {
       "title": "Your book",
       "add-entry": "Add each income or expense here. Amount fields accept sums such as 25000+12000.",
-      "quick-add": "Gemini reads a receipt photo into entries and can offer clearer product names in your language, or turns typed text like \"lunch 45rb\" into entries. You check them before they are added.",
+      "quick-add": "AI reads a receipt photo into entries and can offer clearer product names in your language, or turns typed text like \"lunch 45rb\" into entries. You check them before they are added.",
       "view": "Switch between the entries and the analysis: cash flow, balance and spending by category.",
       "share": "Share the book with other people by their email, with read-only or edit access."
     },
@@ -1117,8 +1122,8 @@
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
     "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser.",
     "encryption": "With end-to-end encryption (offered when you sign up, and available to everyone in Settings), the content of your notes, tasks, finance books and health logs is encrypted on your device before it is saved, with keys only you and the people you share with hold. We and Google can't read it. What the app needs to work stays readable: who an item belongs to, who it is shared with, when it changed, and how many months a finance book's entries span (never which months). If you lose both your passphrase and your recovery code, nobody can recover your encrypted data.",
-    "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s Gemini (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
-    "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the Gemini features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to Gemini. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
+    "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s AI (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
+    "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
     "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, or a health reminder or medicine dose is due, our server (Google Cloud Functions) sends a notification to your devices and to the people a health log is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them). The text, such as an item's title or a medicine's name, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",
@@ -1410,8 +1415,8 @@
     },
     "ai": {
       "title": "AI features",
-      "description": "Scanning receipts, quick add, dictation, reading text from a photo, note helpers and task list helpers use Google’s Gemini. Only what you use them on is sent, and only when you do.",
-      "agreed": "You’ve agreed to send content to Gemini when you use an AI feature.",
+      "description": "Scanning receipts, quick add, dictation, reading text from a photo, note helpers and task list helpers use Google’s AI. Only what you use them on is sent, and only when you do.",
+      "agreed": "You’ve agreed to send content to AI when you use an AI feature.",
       "notAgreed": "You’ll be asked before an AI feature first sends anything.",
       "withdraw": "Take back my agreement"
     },
@@ -1549,7 +1554,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "description": "Name, email, Plus, encryption, and how many items they own. Open a person to change their Plus.",
+      "description": "Name, email, Plus, encryption, and how many items they own. Open a person to change their Plus. Default puts Plus that ends latest first, then the most usage, then the most recent sign-in.",
       "encryptionOn": "Encryption on",
       "encryptionOff": "Encryption off",
       "empty": "No accounts yet.",
@@ -1557,6 +1562,7 @@
       "sort": "Sort",
       "pageSize": "Per load",
       "sorts": {
+        "priority": "Default",
         "newest": "Newest first",
         "oldest": "Oldest first",
         "name": "Name A to Z",
@@ -1629,39 +1635,39 @@
     "encryptionLocked": "Unlock this device to change encrypted items",
     "encryptionNotSetUp": "Encryption isn't set up for this account",
     "aiUnavailable": "The receipt reader isn’t available right now. Try again later.",
-    "aiLimit": "Gemini has reached its limit for now. Try again later.",
+    "aiLimit": "AI has reached its limit for now. Try again later.",
     "receiptUnreadable": "This receipt couldn’t be read. Try a sharper, well-lit photo of the whole receipt.",
     "receiptEmpty": "No receipt was found in this photo.",
     "imageUnreadable": "This image can’t be opened. Try a JPEG or PNG photo.",
     "typedUnreadable": "That couldn’t be read. Try writing each thing with its amount, like “lunch 45rb, parking 5rb”.",
     "typedEmpty": "No amounts were found. Write each thing with its amount, like “lunch 45rb”.",
-    "noteUnreadable": "Gemini’s answer couldn’t be used. Try again.",
+    "noteUnreadable": "AI’s answer couldn’t be used. Try again.",
     "dictationEmpty": "No speech was heard. Try again a little closer to the microphone.",
     "microphone": "The microphone can’t be used. Allow microphone access for this site in your browser’s settings.",
     "dictationUnsupported": "This browser can’t record audio. Try a recent Chrome, Edge, Firefox or Safari.",
-    "photoEmpty": "Gemini found no text in this photo. Try a sharper photo, closer to the text.",
+    "photoEmpty": "AI found no text in this photo. Try a sharper photo, closer to the text.",
     "staffAccountMissing": "No account uses that email.",
     "staffInvalid": "Check the details and try again.",
     "staffOwnerStays": "The owner role can't be changed here."
   },
   "dictation": {
     "title": "Dictate",
-    "description": "Speak in any language. When you stop, Gemini writes down what you said for you to check.",
+    "description": "Speak in any language. When you stop, AI writes down what you said for you to check.",
     "start": "Start recording",
     "stop": "Stop recording",
     "ready": "Press the microphone to start (up to 5 minutes).",
     "recording": "Recording… {{time}} of {{max}}",
-    "working": "Gemini is writing down what you said…",
+    "working": "AI is writing down what you said…",
     "transcript": "What you said",
     "again": "Record again",
     "insert": "Insert"
   },
   "photoText": {
     "title": "Text from a photo",
-    "description": "Take or choose a photo of a page, a whiteboard or a handwritten list. Gemini writes out the text for you to check.",
+    "description": "Take or choose a photo of a page, a whiteboard or a handwritten list. AI writes out the text for you to check.",
     "choose": "Take or choose a photo",
     "ready": "Printed or handwritten, in any language.",
-    "working": "Gemini is reading the photo…",
+    "working": "AI is reading the photo…",
     "result": "Text in the photo",
     "again": "Another photo",
     "insert": "Insert"
@@ -2317,8 +2323,8 @@
   },
   "ai": {
     "notice": {
-      "title": "Use Gemini?",
-      "send": "What you use it on (a receipt or other photo, text you type or paste, a voice recording, a note or a task list) is sent to Google’s Gemini to read, write down or rewrite it. Google may keep it and use it to improve its services, so leave out anything you don’t want to share.",
+      "title": "Use AI?",
+      "send": "What you use it on (a receipt or other photo, text you type or paste, a voice recording, a note or a task list) is sent to Google’s AI to read, write down or rewrite it. Google may keep it and use it to improve its services, so leave out anything you don’t want to share.",
       "encryption": "This happens even for end-to-end encrypted items: that content leaves your device, while what you save is encrypted as usual. Catat Saja doesn’t keep what is sent.",
       "check": "Nothing is sent until you use one of these features, and you check the result before anything is added or changed. You can take this back in Settings → Account.",
       "confirm": "Continue"
@@ -2435,7 +2441,7 @@
           "Keywords, to total the entries whose description has them",
           "Copying these from another book",
           "Visual styles for the signed-in app",
-          "Later: more Gemini uses, health reports as PDF, finance exports and yearly reports, and a family plan"
+          "Later: more AI uses, health reports as PDF, finance exports and yearly reports, and a family plan"
         ]
       },
       "free": {
@@ -2444,7 +2450,7 @@
           "Notes, tasks, finance books and health logs, as many as you like",
           "Sharing, and end-to-end encryption",
           "Finance analysis: charts, categories, comparisons and accounts",
-          "Gemini helpers, within a limit",
+          "AI helpers, within a limit",
           "Default, with light, dark or system theme, text size and language",
           "Seeing a book's groups, budgets, goals and keywords someone with Plus added"
         ]

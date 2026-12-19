@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { DatePicker } from '~/components/base/date-picker'
 import { Input } from '~/components/base/input'
 import { NumberInput } from '~/components/base/number-input'
@@ -233,6 +235,7 @@ export const HealthEntryForm = ({
   onClose,
 }: TProperties) => {
   const { t } = useTranslation(['common', 'zod'])
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const formMethods = useForm<THealthEntryFormValues>({
     resolver: zodResolver(healthEntrySchema(t, kind)),
     defaultValues: { ...toValues(kind, entry, units), ...defaults },
@@ -430,10 +433,7 @@ export const HealthEntryForm = ({
                 type="button"
                 variant="ghost"
                 className="text-destructive-text"
-                onClick={() => {
-                  onDelete(entry.id)
-                  onClose()
-                }}
+                onClick={() => setIsConfirmingDelete(true)}
               >
                 {t('health.form.delete')}
               </Button>
@@ -451,6 +451,18 @@ export const HealthEntryForm = ({
           </div>
         </form>
       </FormProvider>
+      {entry && (
+        <ConfirmDelete
+          open={isConfirmingDelete}
+          setOpen={setIsConfirmingDelete}
+          item={t(`health.kinds.${kind}`)}
+          confirmLabel={t('health.form.delete')}
+          onConfirm={() => {
+            onDelete(entry.id)
+            onClose()
+          }}
+        />
+      )}
     </section>
   )
 }

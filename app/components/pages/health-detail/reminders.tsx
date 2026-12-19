@@ -4,6 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/base/button'
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import {
   Select,
   SelectContent,
@@ -109,6 +110,8 @@ export const Reminders = (properties: TRemindersProperties) => {
   const { log, isOwner, isReadOnly, showPeriod, onChange, onOpen } = properties
   const { t, i18n } = useTranslation()
   const reminders = log.reminders ?? []
+  const [removingId, setRemovingId] = useState<string>()
+  const removing = reminders.find((reminder) => reminder.id === removingId)
   const now = today()
   const nextPeriodStart = periodStats(log.content, now)?.nextStart
   const due = dueReminders({
@@ -320,11 +323,7 @@ export const Reminders = (properties: TRemindersProperties) => {
                     size="icon"
                     aria-label={t('health.reminders.remove')}
                     title={t('health.reminders.remove')}
-                    onClick={() =>
-                      onChange(
-                        reminders.filter((item) => item.id !== reminder.id),
-                      )
-                    }
+                    onClick={() => setRemovingId(reminder.id)}
                   >
                     <Trash2 className="size-4" />
                   </UIButton>
@@ -428,6 +427,20 @@ export const Reminders = (properties: TRemindersProperties) => {
           </div>
         </div>
       )}
+      <ConfirmDelete
+        open={removingId !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function' ? next(removingId !== undefined) : next
+          if (!isOpen) setRemovingId(undefined)
+        }}
+        item={removing ? kindLabel(removing.kind) : ''}
+        confirmLabel={t('health.reminders.remove')}
+        onConfirm={() => {
+          if (!removingId) return
+          onChange(reminders.filter((item) => item.id !== removingId))
+        }}
+      />
     </section>
   )
 }

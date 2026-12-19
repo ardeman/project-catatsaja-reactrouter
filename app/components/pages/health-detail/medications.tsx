@@ -2,6 +2,7 @@ import { Check, History, Pencil, Pill, Plus, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { Button as UIButton } from '~/components/ui/button'
 import { useClock } from '~/lib/hooks/use-clock'
 import { THealthDose, THealthMedication } from '~/lib/types/health'
@@ -33,6 +34,8 @@ export const Medications = (properties: TMedicationsProperties) => {
   const doses = log.doseLog ?? []
   // A medicine's id, 'new' for one being added.
   const [editing, setEditing] = useState<string>()
+  const [removing, setRemoving] = useState<THealthMedication>()
+  const [clearing, setClearing] = useState<THealthDose>()
   const [historyOf, setHistoryOf] = useState<string>()
 
   const active = medications.filter(
@@ -158,7 +161,7 @@ export const Medications = (properties: TMedicationsProperties) => {
                     className="size-7"
                     aria-label={t('health.medications.unmark')}
                     title={t('health.medications.unmark')}
-                    onClick={() => mark(medication, dose.date, dose.time)}
+                    onClick={() => setClearing(dose)}
                   >
                     <Undo2 className="size-3.5" />
                   </UIButton>
@@ -298,7 +301,7 @@ export const Medications = (properties: TMedicationsProperties) => {
                 size="icon"
                 aria-label={t('health.medications.remove')}
                 title={t('health.medications.remove')}
-                onClick={() => handleRemove(medication)}
+                onClick={() => setRemoving(medication)}
               >
                 <Trash2 className="size-4" />
               </UIButton>
@@ -419,6 +422,36 @@ export const Medications = (properties: TMedicationsProperties) => {
           </ul>
         </details>
       )}
+      <ConfirmDelete
+        open={removing !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function' ? next(removing !== undefined) : next
+          if (!isOpen) setRemoving(undefined)
+        }}
+        item={removing?.name ?? ''}
+        confirmLabel={t('health.medications.remove')}
+        onConfirm={() => {
+          if (removing) handleRemove(removing)
+        }}
+      />
+      <ConfirmDelete
+        open={clearing !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function' ? next(clearing !== undefined) : next
+          if (!isOpen) setClearing(undefined)
+        }}
+        item={clearing ? `${dayLabel(clearing.date)} ${clearing.time}` : ''}
+        confirmLabel={t('health.medications.unmark')}
+        onConfirm={() => {
+          if (!clearing) return
+          const medication = medications.find(
+            (item) => item.id === clearing.medicationId,
+          )
+          if (medication) mark(medication, clearing.date, clearing.time)
+        }}
+      />
     </section>
   )
 }

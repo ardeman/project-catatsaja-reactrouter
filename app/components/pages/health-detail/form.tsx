@@ -332,11 +332,9 @@ export const Form = (properties: TFormProperties) => {
   }
 
   const handleDeleteEntry = (id: string) => {
-    setValue(
-      'content',
-      getValues('content').filter((item) => item.id !== id),
-      { shouldDirty: true },
-    )
+    const content = getValues('content').filter((item) => item.id !== id)
+    setValue('content', content, { shouldDirty: true })
+    undoHistory.checkpoint(JSON.stringify({ ...current, content }))
   }
 
   // Sections, kept in the address so Back and reloading keep them. Period

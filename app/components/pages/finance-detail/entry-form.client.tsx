@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/base/button'
 import { CategoryIcon } from '~/components/base/category-icon'
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { DatePicker } from '~/components/base/date-picker'
 import { Input } from '~/components/base/input'
 import { NumberInput } from '~/components/base/number-input'
@@ -123,6 +124,7 @@ export const EntryForm = (properties: TEntryFormProperties) => {
   const [savedCount, setSavedCount] = useState(0)
   // "Repeat every month", for this new entry only.
   const [isRepeating, setIsRepeating] = useState(false)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   // Bumped after each reset: reset() drops the inputs' references until the
   // next render, so focusing has to wait for that render.
   const [focusRequest, setFocusRequest] = useState(0)
@@ -638,10 +640,7 @@ export const EntryForm = (properties: TEntryFormProperties) => {
               <Button
                 variant="ghost"
                 className="text-destructive hover:text-destructive"
-                onClick={() => {
-                  onDelete(entry.id)
-                  onClose()
-                }}
+                onClick={() => setIsConfirmingDelete(true)}
               >
                 {t('finances.entry.delete')}
               </Button>
@@ -664,6 +663,21 @@ export const EntryForm = (properties: TEntryFormProperties) => {
         currencies={currencies}
         onAdded={handleCurrencyAdded}
       />
+      {isEditing && (
+        <ConfirmDelete
+          open={isConfirmingDelete}
+          setOpen={setIsConfirmingDelete}
+          item={
+            entry.description.trim() ||
+            t(`finances.form.category.${entry.category}.label`)
+          }
+          confirmLabel={t('finances.entry.delete')}
+          onConfirm={() => {
+            onDelete(entry.id)
+            onClose()
+          }}
+        />
+      )}
     </section>
   )
 }

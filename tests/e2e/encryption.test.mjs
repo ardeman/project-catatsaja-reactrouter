@@ -133,6 +133,11 @@ describe('end-to-end encryption', () => {
       .getByRole('dialog')
       .getByRole('button', { name: `Remove ${BUDI}` })
       .click()
+    await ana.page
+      .getByRole('dialog')
+      .filter({ hasText: 'Delete this' })
+      .getByRole('button', { name: 'Delete', exact: true })
+      .click()
     await ana.page.waitForTimeout(2500)
     await ana.page.keyboard.press('Escape')
     const before = stored

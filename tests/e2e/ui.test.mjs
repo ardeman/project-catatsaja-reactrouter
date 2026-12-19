@@ -291,6 +291,10 @@ for (const encrypted of [false, true]) {
     await page
       .getByRole('button', { name: 'Delete completed', exact: true })
       .click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete completed', exact: true })
+      .click()
     assert.equal(await page.getByRole('checkbox').count(), 4)
     await page.getByRole('button', { name: 'Undo', exact: true }).last().click()
     await page.getByRole('heading', { name: 'Completed (1 of 5)' }).waitFor()
@@ -826,6 +830,10 @@ test('undo and redo in task lists, finance books and health logs', async () => {
     await undo()
     assert.equal(await name.inputValue(), 'Rara')
     await page.getByRole('button', { name: 'Remove reminder' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Remove reminder' })
+      .click()
     await pause()
     await undo()
     await shows(page, 'Every 7 days')

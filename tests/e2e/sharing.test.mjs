@@ -450,6 +450,11 @@ describe('sharing and finance storage', () => {
       .getByRole('dialog')
       .getByRole('button', { name: 'Remove mira@example.com' })
       .click()
+    await lina.page
+      .getByRole('dialog')
+      .filter({ hasText: 'Delete this' })
+      .getByRole('button', { name: 'Delete', exact: true })
+      .click()
     await lina.page.waitForTimeout(3000)
     await lina.page.keyboard.press('Escape')
     months = await monthsOf(bookId)

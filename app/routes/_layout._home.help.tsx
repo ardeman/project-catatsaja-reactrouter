@@ -8,7 +8,7 @@ export const meta: MetaFunction = () =>
     { title: `How to use · ${appName}` },
     {
       name: 'description',
-      content: `How to use ${appName}: notes, tasks, finances, health logs, medicines, sharing, encryption and the Gemini helpers.`,
+      content: `How to use ${appName}: notes, tasks, finances, health logs, medicines, sharing, encryption and the AI helpers.`,
     },
   ])
 

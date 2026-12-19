@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { Input } from '~/components/base/input'
 import {
   Select,
@@ -47,6 +48,9 @@ export const Share = (properties: TPermissions) => {
   const [copied, setCopied] = useState(false)
   const [removed, setRemoved] = useState<
     { uid: string; email: string; permission: 'read' | 'write' } | undefined
+  >()
+  const [removingAccess, setRemovingAccess] = useState<
+    THandleDeletePermission | undefined
   >()
   // An encrypted item, and the person hasn't turned encryption on: asked in
   // the dialog (a modal dialog blocks toasts outside it).
@@ -290,7 +294,7 @@ export const Share = (properties: TPermissions) => {
             displayName={displayName}
             uid={uid}
             email={email}
-            handleDeletePermission={handleDeletePermission}
+            handleDeletePermission={setRemovingAccess}
             handleSetPermission={handleSetPermission}
           />
         ))}
@@ -307,7 +311,7 @@ export const Share = (properties: TPermissions) => {
               photoURL={user.photoURL || ''}
               displayName={user.displayName || ''}
               email={user.email || ''}
-              handleDeletePermission={handleDeletePermission}
+              handleDeletePermission={setRemovingAccess}
               handleSetPermission={handleSetPermission}
             />
           )
@@ -357,6 +361,21 @@ export const Share = (properties: TPermissions) => {
           </div>
         )}
       </form>
+      <ConfirmDelete
+        open={removingAccess !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function'
+              ? next(removingAccess !== undefined)
+              : next
+          if (!isOpen) setRemovingAccess(undefined)
+        }}
+        item={removingAccess?.email ?? ''}
+        confirmLabel={t('actions.delete')}
+        onConfirm={() => {
+          if (removingAccess) handleDeletePermission(removingAccess)
+        }}
+      />
     </FormProvider>
   )
 }

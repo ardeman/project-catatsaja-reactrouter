@@ -43,6 +43,7 @@ const legacyPageSize = 5
 const pageSizes = new Set([5, 10, 20, 50])
 const plusMonths = new Set([1, 3, 12])
 const accountSorts = [
+  'priority',
   'newest',
   'oldest',
   'name',
@@ -216,18 +217,11 @@ const pageByRecentSignIn = async (
   return pageSorted(uids, cursor, seen, pageSize)
 }
 
-// Active Plus first, the latest end at the top. Expired Plus and no Plus
-// follow, still by end date when there is one.
-const pageByPlus = async (
-  cursor: string | undefined,
-  seen: Set<string> | undefined,
-  pageSize: number,
-) => {
+const plusEnds = async () => {
   const snapshot = await database()
     .collection('users')
     .select('plan', 'planEndsAt')
     .get()
-  const now = Date.now()
   const ends = new Map<string, number>()
   for (const document of snapshot.docs) {
     const value = document.get('planEndsAt')
@@ -238,14 +232,37 @@ const pageByPlus = async (
         : 0,
     )
   }
-  const uids = snapshot.docs.map((document) => document.id)
-  uids.sort((left, right) => {
+  return {
+    uids: snapshot.docs.map((document) => document.id),
+    ends,
+  }
+}
+
+// Active Plus first, the latest end at the top. 0 when the Plus rank is equal,
+// so a caller can continue with another key.
+const comparePlus = (ends: Map<string, number>, now: number) => {
+  return (left: string, right: string) => {
     const leftAt = ends.get(left) ?? 0
     const rightAt = ends.get(right) ?? 0
     const isLeftActive = leftAt > now
     const isRightActive = rightAt > now
     if (isLeftActive !== isRightActive) return isLeftActive ? -1 : 1
-    return leftAt === rightAt ? left.localeCompare(right) : rightAt - leftAt
+    return rightAt - leftAt
+  }
+}
+
+// Active Plus first, the latest end at the top. Expired Plus and no Plus
+// follow, still by end date when there is one.
+const pageByPlus = async (
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  const { uids, ends } = await plusEnds()
+  const byPlus = comparePlus(ends, Date.now())
+  uids.sort((left, right) => {
+    const delta = byPlus(left, right)
+    return delta === 0 ? left.localeCompare(right) : delta
   })
   return pageSorted(uids, cursor, seen, pageSize)
 }
@@ -261,13 +278,7 @@ const usageScore = async (uid: string) => {
   return notes + tasks + finances + healthLogs + (Number(ai.get('total')) || 0)
 }
 
-const pageByUsage = async (
-  cursor: string | undefined,
-  seen: Set<string> | undefined,
-  pageSize: number,
-) => {
-  const snapshot = await database().collection('users').select().get()
-  const uids = snapshot.docs.map((document) => document.id)
+const usageScores = async (uids: string[]) => {
   const scores = new Map<string, number>()
   for (let index = 0; index < uids.length; index += 20) {
     const batch = uids.slice(index, index + 20)
@@ -276,7 +287,39 @@ const pageByUsage = async (
     )
     for (const [uid, score] of rows) scores.set(uid, score)
   }
-  uids.sort(byScore(scores))
+  return scores
+}
+
+const pageByUsage = async (
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  const snapshot = await database().collection('users').select().get()
+  const uids = snapshot.docs.map((document) => document.id)
+  uids.sort(byScore(await usageScores(uids)))
+  return pageSorted(uids, cursor, seen, pageSize)
+}
+
+// Default list: Plus that ends latest, then the most usage, then the most
+// recent sign-in.
+const pageByPriority = async (
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  const { uids, ends } = await plusEnds()
+  const byPlus = comparePlus(ends, Date.now())
+  const scores = await usageScores(uids)
+  const signed = await lastSignIns(uids)
+  uids.sort((left, right) => {
+    const plus = byPlus(left, right)
+    if (plus !== 0) return plus
+    const usage = (scores.get(right) ?? 0) - (scores.get(left) ?? 0)
+    if (usage !== 0) return usage
+    const recent = (signed.get(right) ?? 0) - (signed.get(left) ?? 0)
+    return recent === 0 ? left.localeCompare(right) : recent
+  })
   return pageSorted(uids, cursor, seen, pageSize)
 }
 
@@ -411,13 +454,15 @@ export const staffListAccounts = onCall(async (request) => {
   const seen = asSeen(body.seen)
   const pageSize = asPageSize(body.limit)
   const page =
-    sort === 'recent'
-      ? await pageByRecentSignIn(cursor, seen, pageSize)
-      : sort === 'plus'
-        ? await pageByPlus(cursor, seen, pageSize)
-        : sort === 'usage'
-          ? await pageByUsage(cursor, seen, pageSize)
-          : await pageByField(sort, cursor, seen, pageSize)
+    sort === 'priority'
+      ? await pageByPriority(cursor, seen, pageSize)
+      : sort === 'recent'
+        ? await pageByRecentSignIn(cursor, seen, pageSize)
+        : sort === 'plus'
+          ? await pageByPlus(cursor, seen, pageSize)
+          : sort === 'usage'
+            ? await pageByUsage(cursor, seen, pageSize)
+            : await pageByField(sort, cursor, seen, pageSize)
   const accounts = await Promise.all(page.uids.map((uid) => accountOf(uid)))
   return { accounts, nextCursor: page.nextCursor }
 })

@@ -8,17 +8,20 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { useGetStaffMembers } from '~/lib/hooks/use-get-staff-members'
 import { useSetStaffAdmin } from '~/lib/hooks/use-set-staff-admin'
+import { TStaffResponse } from '~/lib/types/staff'
 
 export const Admins = () => {
   const { t } = useTranslation()
   const { data: members } = useGetStaffMembers(true)
   const { mutate, isPending } = useSetStaffAdmin()
   const [email, setEmail] = useState('')
+  const [removing, setRemoving] = useState<TStaffResponse>()
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -82,7 +85,7 @@ export const Admins = () => {
                   type="button"
                   variant="outline"
                   disabled={isPending}
-                  onClick={() => void mutate(member.email, false)}
+                  onClick={() => setRemoving(member)}
                 >
                   {t('staff.admins.remove')}
                 </Button>
@@ -91,6 +94,19 @@ export const Admins = () => {
           ))}
         </ul>
       </CardContent>
+      <ConfirmDelete
+        open={removing !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function' ? next(removing !== undefined) : next
+          if (!isOpen) setRemoving(undefined)
+        }}
+        item={removing?.email ?? ''}
+        confirmLabel={t('staff.admins.remove')}
+        onConfirm={() => {
+          if (removing) void mutate(removing.email, false)
+        }}
+      />
     </Card>
   )
 }

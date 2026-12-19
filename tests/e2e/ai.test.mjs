@@ -240,9 +240,9 @@ describe('AI features and reminders', () => {
       await page.getByRole('button', { name: 'Scan receipt' }).count(),
       0,
     )
-    await page.getByRole('button', { name: 'Gemini', exact: true }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Scan receipt' }).click()
-    await shows(page, 'Use Gemini?')
+    await shows(page, 'Use AI?')
     const chooser = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Continue' }).click()
     await (await chooser).setFiles(receiptPhoto)
@@ -282,7 +282,7 @@ describe('AI features and reminders', () => {
 
   test('quick add reads typed text into entries to check', async () => {
     const { page } = device
-    await page.getByRole('button', { name: 'Gemini', exact: true }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Type entries' }).click()
     await page.locator('textarea[name=text]').fill('makan siang 45rb, gaji 8jt')
     await page.getByRole('button', { name: 'Read', exact: true }).click()
@@ -305,6 +305,10 @@ describe('AI features and reminders', () => {
     await other.page.goto(bookUrl)
     await other.page.getByText('Makan siang').click({ timeout: 30_000 })
     await other.page.getByRole('button', { name: 'Delete entry' }).click()
+    await other.page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete entry' })
+      .click()
     await other.page.getByText('Makan siang').waitFor({ state: 'hidden' })
     await other.page.waitForTimeout(3000)
 
@@ -333,9 +337,9 @@ describe('AI features and reminders', () => {
     assert.ok(
       await page.getByRole('button', { name: 'Undo', exact: true }).isEnabled(),
     )
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Tidy up' }).click()
-    await shows(page, 'Gemini is tidying up your note…')
+    await shows(page, 'AI is tidying up your note…')
     await shows(page, 'Tidied note')
     await page.getByRole('button', { name: 'Replace note' }).click()
     await shows(page, 'Buy milk and bread.')
@@ -364,7 +368,7 @@ describe('AI features and reminders', () => {
       await page.getByRole('button', { name: 'Redo', exact: true }).isEnabled(),
     )
 
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Turn into a checklist' }).click()
     await page.getByRole('button', { name: 'Create task list' }).click()
     await page.waitForURL(/\/tasks\/(?!create)/, { timeout: 30_000 })
@@ -379,7 +383,7 @@ describe('AI features and reminders', () => {
     await createNote(page, 'Errands')
     await page.waitForTimeout(2000)
     // Dictating works on an empty note; the other helpers wait for text.
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     assert.ok(
       await page.getByRole('menuitem', { name: 'Tidy up' }).isDisabled(),
     )
@@ -406,7 +410,7 @@ describe('AI features and reminders', () => {
     assert.equal(stored, undefined, 'the note stays encrypted')
 
     // Text from a photo is checked, then added after what was there.
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'From a photo' }).click()
     const chooser = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Take or choose a photo' }).click()
@@ -425,7 +429,7 @@ describe('AI features and reminders', () => {
     const item = (text) => page.getByRole('button', { name: text, exact: true })
     // Pasted text fills an empty list, title included.
     await page.goto(`${APP}/tasks/create`)
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page
       .getByRole('menuitem', { name: 'Make items from pasted text' })
       .click()
@@ -458,7 +462,7 @@ describe('AI features and reminders', () => {
       .click()
     await page.waitForTimeout(1500)
 
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Break into steps' }).click()
     await shows(page, 'Open items in steps')
     assert.equal(calls.at(-1), 'Break down the open items of this task list')
@@ -475,7 +479,7 @@ describe('AI features and reminders', () => {
     await page.getByRole('button', { name: 'Redo', exact: true }).click()
     await item('Book the venue').waitFor()
 
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page
       .getByRole('menuitem', { name: 'Translate (English ↔ Indonesian)' })
       .click()
@@ -500,7 +504,7 @@ describe('AI features and reminders', () => {
       false,
     )
 
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Dictate items' }).click()
     await page.getByRole('button', { name: 'Start recording' }).click()
     await shows(page, 'Recording…')
@@ -516,7 +520,7 @@ describe('AI features and reminders', () => {
     await item('Post the letter').waitFor({ timeout: 30_000 })
     assert.ok(await item('Buy stamps').isVisible())
 
-    await page.getByRole('button', { name: 'Gemini' }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Items from a photo' }).click()
     const chooser = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Take or choose a photo' }).click()
@@ -552,9 +556,9 @@ describe('AI features and reminders', () => {
       await page.getByRole('button', { name: 'Scan receipt' }).count(),
       0,
     )
-    await page.getByRole('button', { name: 'Gemini', exact: true }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Scan receipt' }).click()
-    await shows(page, 'Use Gemini?')
+    await shows(page, 'Use AI?')
     assert.equal(calls.length, sent, 'nothing sent before agreeing')
   })
 
@@ -709,7 +713,7 @@ describe('AI features and reminders', () => {
   test('signing out clears drafts and the offline copy on this device', async () => {
     const { page } = device
     await page.goto(bookUrl)
-    await page.getByRole('button', { name: 'Gemini', exact: true }).click()
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Type entries' }).click()
     await page.locator('textarea[name=text]').fill('kopi 20rb')
     await page.waitForTimeout(500)

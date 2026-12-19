@@ -76,7 +76,11 @@ import {
 } from '~/lib/utils/finance'
 import { knownEntries } from '~/lib/utils/finance-analysis'
 import { normalizeKeywords } from '~/lib/utils/keywords'
-import { isSameJson, mergeById } from '~/lib/utils/merge-stored'
+import {
+  isSameJson,
+  mergeById,
+  mergeOrderedById,
+} from '~/lib/utils/merge-stored'
 import {
   formatExchangeRate,
   getDateLabel,
@@ -211,7 +215,7 @@ export const Form = (properties: TFormProperties) => {
     stored,
     merge: {
       content: mergeById,
-      accounts: mergeById,
+      accounts: mergeOrderedById,
       categoryGroups: mergeById,
       budgets: mergeById,
       goals: mergeById,
@@ -693,11 +697,9 @@ export const Form = (properties: TFormProperties) => {
   }
 
   const handleDeleteEntry = (id: string) => {
-    setValue(
-      'content',
-      getValues('content').filter((item) => item.id !== id),
-      { shouldDirty: true },
-    )
+    const content = getValues('content').filter((item) => item.id !== id)
+    setValue('content', content, { shouldDirty: true })
+    undoHistory.checkpoint({ ...current, content })
   }
 
   const dayFormatter = useMemo(

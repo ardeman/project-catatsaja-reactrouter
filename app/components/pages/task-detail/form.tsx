@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router'
 import { Action } from '~/components/base/action'
 import { CardStyleLayer } from '~/components/base/card-style'
 import { Checkbox } from '~/components/base/checkbox'
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { SaveStatus, TSaveStatus } from '~/components/base/save-status'
 import { useScreenGuide } from '~/components/base/screen-guide'
 import { Textarea } from '~/components/base/textarea'
@@ -152,6 +153,8 @@ export const Form = (properties: TFormProperties) => {
     : ''
   const { data: userData } = useUserData()
   const [selectedEdit, setSelectedEdit] = useState<number>()
+  const [removingIndex, setRemovingIndex] = useState<number>()
+  const [isDeletingCompleted, setIsDeletingCompleted] = useState(false)
   const [dragPreview, setDragPreview] = useState<TDragPreview>()
   const [isCreatingTask, setIsCreatingTask] = useState(false)
   const formElement = useRef<HTMLFormElement>(null)
@@ -376,6 +379,10 @@ export const Form = (properties: TFormProperties) => {
     setSelectedEdit(undefined)
     remove(removed)
     arrange(settleItems(getValues('content')))
+    history.checkpoint({
+      title: getValues('title'),
+      content: toStoredContent(getValues('content')),
+    })
     if (items.every((item) => item.item.trim().length === 0)) return
     toast({
       description: t('toast.itemDeleted', { item: items[0].item }),
@@ -401,6 +408,10 @@ export const Form = (properties: TFormProperties) => {
     }))
     setSelectedEdit(undefined)
     remove(doneIndexes)
+    history.checkpoint({
+      title: getValues('title'),
+      content: toStoredContent(getValues('content')),
+    })
     toast({
       description: t('tasks.form.completedDeleted', {
         count: doneIndexes.length,
@@ -762,7 +773,7 @@ export const Form = (properties: TFormProperties) => {
             type="button"
             aria-label={t('actions.deleteItem')}
             title={t('actions.deleteItem')}
-            onClick={() => handleRemoveItem(index)}
+            onClick={() => setRemovingIndex(index)}
           >
             <Trash />
           </Button>
@@ -934,7 +945,7 @@ export const Form = (properties: TFormProperties) => {
                     aria-label={t('actions.deleteItem')}
                     title={t('actions.deleteItem')}
                     onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => handleRemoveItem(index)}
+                    onClick={() => setRemovingIndex(index)}
                   >
                     <Trash />
                   </Button>
@@ -1087,7 +1098,7 @@ export const Form = (properties: TFormProperties) => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={handleDeleteCompleted}
+                    onClick={() => setIsDeletingCompleted(true)}
                   >
                     <Trash />
                     {t('tasks.form.deleteCompleted')}
@@ -1109,6 +1120,33 @@ export const Form = (properties: TFormProperties) => {
         <span>{dateWithPermission}</span>
         <SaveStatus status={saveStatus} />
       </span>
+      <ConfirmDelete
+        open={removingIndex !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function'
+              ? next(removingIndex !== undefined)
+              : next
+          if (!isOpen) setRemovingIndex(undefined)
+        }}
+        item={
+          removingIndex === undefined
+            ? ''
+            : getValues(`content.${removingIndex}.item`).trim() ||
+              t('tasks.form.item.label')
+        }
+        confirmLabel={t('actions.deleteItem')}
+        onConfirm={() => {
+          if (removingIndex !== undefined) handleRemoveItem(removingIndex)
+        }}
+      />
+      <ConfirmDelete
+        open={isDeletingCompleted}
+        setOpen={setIsDeletingCompleted}
+        item={t('tasks.form.completedItems')}
+        confirmLabel={t('tasks.form.deleteCompleted')}
+        onConfirm={handleDeleteCompleted}
+      />
     </FormProvider>
   )
 }

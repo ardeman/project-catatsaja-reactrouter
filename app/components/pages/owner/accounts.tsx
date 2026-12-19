@@ -39,6 +39,7 @@ import {
 import { cn } from '~/lib/utils/shadcn'
 
 const sorts: TStaffAccountSort[] = [
+  'priority',
   'newest',
   'oldest',
   'name',
@@ -101,7 +102,7 @@ export const Accounts = () => {
   const { accounts, nextCursor, loaded, mutate, isPending } =
     useListStaffAccounts()
   const [now] = useState(() => Date.now())
-  const [sort, setSort] = useState<TStaffAccountSort>('newest')
+  const [sort, setSort] = useState<TStaffAccountSort>('priority')
   const [pageSize, setPageSize] =
     useState<TStaffAccountPageSize>(defaultPageSize)
 
@@ -121,7 +122,7 @@ export const Accounts = () => {
       </CardHeader>
       <CardContent className="grid gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="grid min-w-0 flex-1 gap-1.5 sm:max-w-72">
+          <div className="grid min-w-0 flex-1 gap-1.5">
             <Label htmlFor="staff-accounts-sort">
               {t('staff.accounts.sort')}
             </Label>
@@ -135,7 +136,7 @@ export const Accounts = () => {
             >
               <SelectTrigger
                 id="staff-accounts-sort"
-                className="w-full"
+                className="w-full min-w-0 overflow-hidden"
               >
                 <SelectValue />
               </SelectTrigger>

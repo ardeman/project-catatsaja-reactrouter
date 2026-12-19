@@ -1,8 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, X } from 'lucide-react'
+import { useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
+import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { DatePicker } from '~/components/base/date-picker'
 import { Input } from '~/components/base/input'
 import {
@@ -84,6 +86,7 @@ export const MedicationForm = ({
     formState: { errors },
   } = formMethods
   const [times, course] = useWatch({ control, name: ['times', 'course'] })
+  const [removingTime, setRemovingTime] = useState<number>()
 
   const save = (values: TMedicationFormValues, stopped?: string) => {
     const times = [
@@ -172,15 +175,7 @@ export const MedicationForm = ({
                       className="size-8"
                       aria-label={t('health.medications.form.removeTime')}
                       title={t('health.medications.form.removeTime')}
-                      onClick={() =>
-                        setValue(
-                          'times',
-                          getValues('times').filter(
-                            (__, place) => place !== index,
-                          ),
-                          { shouldDirty: true },
-                        )
-                      }
+                      onClick={() => setRemovingTime(index)}
                     >
                       <X className="size-4" />
                     </Button>
@@ -316,6 +311,28 @@ export const MedicationForm = ({
           </div>
         </form>
       </FormProvider>
+      <ConfirmDelete
+        open={removingTime !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function' ? next(removingTime !== undefined) : next
+          if (!isOpen) setRemovingTime(undefined)
+        }}
+        item={
+          removingTime === undefined
+            ? ''
+            : (times[removingTime] ?? t('health.medications.form.times'))
+        }
+        confirmLabel={t('health.medications.form.removeTime')}
+        onConfirm={() => {
+          if (removingTime === undefined) return
+          setValue(
+            'times',
+            getValues('times').filter((__, place) => place !== removingTime),
+            { shouldDirty: true },
+          )
+        }}
+      />
     </section>
   )
 }

@@ -200,7 +200,7 @@
       "description": "Tulis ide, rencana, atau apa saja yang ingin kamu ingat."
     },
     "ai": {
-      "menu": "Gemini",
+      "menu": "AI",
       "working": "Memproses…",
       "applied": "Catatan diubah. Urungkan dari bilah di atas jika perlu.",
       "summarise": {
@@ -208,30 +208,30 @@
         "title": "Ringkasan",
         "hint": "Ditambahkan di awal catatan. Bisa diurungkan dari bilah di atas.",
         "apply": "Tambahkan ke catatan",
-        "working": "Gemini sedang meringkas catatanmu…"
+        "working": "AI sedang meringkas catatanmu…"
       },
       "tidy": {
         "action": "Rapikan",
         "title": "Catatan yang dirapikan",
         "hint": "Mengganti catatan dengan versi ini. Bisa diurungkan dari bilah di atas.",
         "apply": "Ganti catatan",
-        "working": "Gemini sedang merapikan catatanmu…"
+        "working": "AI sedang merapikan catatanmu…"
       },
       "translate": {
         "action": "Terjemahkan (Inggris ↔ Indonesia)",
         "title": "Catatan terjemahan",
         "hint": "Mengganti catatan dengan terjemahannya. Bisa diurungkan dari bilah di atas.",
         "apply": "Ganti catatan",
-        "working": "Gemini sedang menerjemahkan catatanmu…"
+        "working": "AI sedang menerjemahkan catatanmu…"
       },
       "checklist": {
         "action": "Jadikan daftar tugas",
         "title": "Daftar tugas baru",
         "hint": "Membuat daftar tugas baru; catatan tetap seperti semula.",
         "apply": "Buat daftar tugas",
-        "working": "Gemini sedang membuat daftar tugas dari catatanmu…"
+        "working": "AI sedang membuat daftar tugas dari catatanmu…"
       },
-      "empty": "Tulis sesuatu dulu untuk diproses Gemini",
+      "empty": "Tulis sesuatu dulu untuk diproses AI",
       "dictate": "Dikte",
       "dictateHint": "Ditambahkan di akhir catatan. Kamu bisa mengurungkannya dari bilah.",
       "photo": "Dari foto",
@@ -261,6 +261,7 @@
       "indent": "Jadikan subtugas",
       "outdent": "Jadikan item utama",
       "deleteCompleted": "Hapus yang selesai",
+      "completedItems": "item yang selesai",
       "completedDeleted": "{{count}} item yang selesai dihapus."
     },
     "toast": {
@@ -285,32 +286,32 @@
         "title": "Item terbuka per langkah",
         "hint": "Mengganti item yang belum selesai dengan ini; item yang selesai tetap. Bisa diurungkan dari bilah di atas.",
         "apply": "Ganti item terbuka",
-        "working": "Gemini sedang memecah daftarmu jadi langkah…"
+        "working": "AI sedang memecah daftarmu jadi langkah…"
       },
       "suggest": {
         "action": "Sarankan item lain",
         "title": "Saran item",
         "hint": "Ditambahkan di akhir daftar. Bisa diurungkan dari bilah di atas.",
         "apply": "Tambahkan ke daftar",
-        "working": "Gemini sedang mencari item lain…"
+        "working": "AI sedang mencari item lain…"
       },
       "translate": {
         "action": "Terjemahkan (Inggris ↔ Indonesia)",
         "title": "Daftar terjemahan",
         "hint": "Mengganti judul dan item dengan terjemahannya; yang sudah selesai tetap selesai. Bisa diurungkan dari bilah di atas.",
         "apply": "Ganti daftar",
-        "working": "Gemini sedang menerjemahkan daftarmu…"
+        "working": "AI sedang menerjemahkan daftarmu…"
       },
       "fromText": {
         "action": "Buat item dari teks tempelan",
         "pasteTitle": "Buat item dari teks",
         "label": "Teks yang diubah jadi item",
-        "pasteHint": "Tempel teks dari catatan atau aplikasi lain. Gemini memilih hal yang perlu dikerjakan dan judul daftarnya.",
+        "pasteHint": "Tempel teks dari catatan atau aplikasi lain. AI memilih hal yang perlu dikerjakan dan judul daftarnya.",
         "convert": "Buat item",
         "title": "Item dari teksmu",
         "hint": "Ditambahkan di akhir daftar, beserta judulnya jika daftar belum punya judul. Bisa diurungkan dari bilah di atas.",
         "apply": "Tambahkan ke daftar",
-        "working": "Gemini sedang membuat item dari teksmu…"
+        "working": "AI sedang membuat item dari teksmu…"
       },
       "photo": "Item dari foto",
       "photoHint": "Setiap baris menjadi item di akhir daftar. Kamu bisa mengurungkannya dari bilah."
@@ -550,6 +551,10 @@
       },
       "add": "Tambah akun",
       "remove": "Hapus akun",
+      "menu": "Tindakan untuk {{name}}",
+      "arrangeAction": "Atur urutan",
+      "arrangeDone": "Selesai",
+      "arrange": "Seret untuk mengurutkan {{name}}",
       "total": "Di akunmu",
       "difference": "Selisih dengan buku",
       "hint": "Tambahkan jumlah uang yang benar-benar ada di tiap dompet atau rekening bank untuk dicocokkan dengan buku.",
@@ -557,11 +562,11 @@
       "more": "Mungkin ada pemasukan yang belum dicatat.",
       "less": "Mungkin ada pengeluaran yang belum dicatat.",
       "move": {
-        "button": "Pindahkan",
         "title": "Pindahkan uang",
         "description": "Pindahkan uang dari satu akun ke akun lain, misalnya tarik tunai atau isi saldo. Kedua saldo berubah; pemasukan dan pengeluaran buku tidak.",
         "from": "Dari",
         "to": "Ke",
+        "swap": "Tukar akun",
         "amount": "Jumlah",
         "submit": "Pindahkan",
         "unnamed": "Akun {{number}}",
@@ -844,19 +849,19 @@
       "chosenTotal_other": "Total {{count}} barang",
       "mismatch": "Jumlah barang {{lines}}, tetapi struk menulis {{total}}. Periksa apakah ada baris yang salah terbaca.",
       "currencyUnknown": "Struk ini dalam {{code}}, yang tidak ada di mata uangmu, jadi jumlahnya dicatat dalam {{book}}. Tambahkan {{code}} di Pengaturan untuk mencatatnya dalam mata uang itu.",
-      "check": "Gemini bisa salah membaca struk. Periksa jumlah dan kategorinya; setiap entri bisa diubah setelah ditambahkan.",
+      "check": "AI bisa salah membaca struk. Periksa jumlah dan kategorinya; setiap entri bisa diubah setelah ditambahkan.",
       "add_one": "Tambah {{count}} entri",
       "add_other": "Tambah {{count}} entri"
     },
     "quickAdd": {
-      "gemini": "Gemini",
+      "gemini": "AI",
       "methods": "Ketik pengeluaran atau pemasukan, atau pindai struk. Periksa entri sebelum menambahkannya.",
       "type": "Ketik entri",
       "label": "Apa yang kamu bayar atau terima?",
       "placeholder": "makan siang 45rb, parkir 5rb, belanja 230rb kemarin, gaji 8jt",
-      "hint": "Tulis setiap hal dengan jumlahnya, dan harinya jika bukan hari ini. Gemini membacanya menjadi entri untuk kamu periksa.",
+      "hint": "Tulis setiap hal dengan jumlahnya, dan harinya jika bukan hari ini. AI membacanya menjadi entri untuk kamu periksa.",
       "read": "Baca",
-      "check": "Gemini bisa salah baca. Periksa jumlah, tanggal, dan kategorinya; setiap entri bisa diubah setelah ditambahkan.",
+      "check": "AI bisa salah baca. Periksa jumlah, tanggal, dan kategorinya; setiap entri bisa diubah setelah ditambahkan.",
       "checkDate": "periksa tanggalnya",
       "edit": "Ubah teks"
     },
@@ -940,7 +945,7 @@
         "Catatan tetap tersimpan saat kamu meninggalkannya, meskipun tidak menekan Simpan.",
         "Sematkan catatan di atas daftar dengan pin di kartunya. Beri warna dan emoji latar dengan Warna dan emoji.",
         "Di catatan yang terbuka, bilah ikon mengarsipkannya agar daftarmu rapi (pindah ke Arsip di bawah, hanya untukmu), membagikannya, mengurungkan atau mengulangi perubahan, atau menghapusnya. Saat menghapus, kamu juga bisa memilih Arsipkan saja.",
-        "Menu Gemini bisa mendikte, menambahkan teks dari foto, meringkas catatan, merapikannya, menerjemahkannya antara bahasa Inggris dan Indonesia, atau mengubahnya menjadi daftar tugas baru."
+        "Menu AI bisa mendikte, menambahkan teks dari foto, meringkas catatan, merapikannya, menerjemahkannya antara bahasa Inggris dan Indonesia, atau mengubahnya menjadi daftar tugas baru."
       ]
     },
     "tasks": {
@@ -951,8 +956,8 @@
         "Tempel beberapa baris sekaligus untuk menambahkan satu item per baris.",
         "Ketuk item untuk mengubahnya. Tekan lama lalu seret pegangannya untuk mengatur urutan, atau gunakan Pindah ke atas dan Pindah ke bawah saat mengedit. Inden item untuk menjadikannya subtugas dari item di atasnya.",
         "Gunakan Centang semua atau Hapus semua centang untuk seluruh daftar. Item yang dicentang pindah ke Selesai di bagian bawah. Hapus centang item yang selesai untuk mengedit atau memindahkannya lagi.",
-        "Jika tidak sengaja menghapus item, urungkan dari pesan yang muncul.",
-        "Menu Gemini bisa mendikte item, membaca item dari foto, membuat item dari teks tempelan, memecah daftar menjadi langkah, menyarankan item lain, atau menerjemahkannya.",
+        "Menghapus item, atau yang sudah selesai, selalu minta konfirmasi dulu. Jika tidak sengaja menghapus, urungkan dari pesan yang muncul, atau dari tombol urungkan di bilah.",
+        "Menu AI bisa mendikte item, membaca item dari foto, membuat item dari teks tempelan, memecah daftar menjadi langkah, menyarankan item lain, atau menerjemahkannya.",
         "Sematkan daftar, beri warna dan emoji, atau arsipkan dengan cara yang sama seperti catatan."
       ]
     },
@@ -961,14 +966,14 @@
       "description": "Buat buku untuk sebulan, perjalanan, atau proyek, berisi pemasukan, pengeluaran, dan saldonya.",
       "steps": [
         "Di halaman Keuangan, pilih Buku baru dan tentukan mata uang buku.",
-        "Pilih Tambah entri untuk setiap pemasukan atau pengeluaran: deskripsi, jumlah, kuantitas, kategori, dan tanggal. Kolom jumlah menerima hitungan seperti 25000+12000. Kalkulator di bilah ikon juga bisa menghitung jumlah.",
+        "Pilih Tambah entri untuk setiap pemasukan atau pengeluaran: deskripsi, jumlah, kuantitas, kategori, dan tanggal. Kolom jumlah menerima hitungan seperti 25000+12000. Kalkulator di bilah ikon juga bisa menghitung jumlah. Menghapus entri selalu minta konfirmasi dulu, dan urungkan serta ulangi di buku mencakup yang kamu ubah atau hapus.",
         "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, buku meminta kamu menambah atau melewatinya.",
         "Kategori disarankan dari entri kamu sebelumnya, dihitung di perangkatmu. Kamu selalu bisa mengubahnya.",
         "Entri bisa memakai mata uang lain: kursnya ikut tersimpan, jadi total buku tidak berubah. Atur mata uang dan kurs di Pengaturan → Mata uang.",
-        "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku. Pindahkan uang antar akun saat mengambil tunai atau mengisi saldo.",
+        "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku. Buka menu sebuah akun untuk memindahkan uang ke akun lain, mengatur urutan, atau menghapusnya. Menghapus selalu minta konfirmasi dulu. Di Pindahkan uang, Tukar akun menukar Dari dan Ke. Memindahkan uang mengubah kedua saldo; pemasukan dan pengeluaran buku tetap sama.",
         "Saring entri menurut jenis, kategori, dan periode. Beralih ke Analisis untuk arus kas, saldo dari waktu ke waktu, dan pengeluaran per kategori, dalam bentuk grafik atau tabel, lalu bandingkan dengan periode sebelumnya atau setahun sebelumnya.",
         "Dengan Plus (punyamu, atau milik pemilik buku): kelompok kategori, anggaran, target tabungan, dan kata kunci. Kamu bisa menyalinnya dari buku lain.",
-        "Buka menu Gemini lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu. Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Kamu memeriksanya sebelum ditambahkan."
+        "Buka menu AI lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu. Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Kamu memeriksanya sebelum ditambahkan."
       ]
     },
     "health": {
@@ -979,7 +984,7 @@
         "Setiap jenis pengukuran punya tabnya sendiri. Ringkasan menampilkan yang terbaru dari masing-masing. Pilih Tambah pengukuran untuk mencatat berat dan tinggi badan (dengan IMT), gula darah, asam urat, kolesterol, kalori, atau haid.",
         "Untuk anak, tumbuh kembang dibandingkan dengan standar WHO dari lahir sampai 19 tahun, dengan persentil dan status Kemenkes.",
         "Hasil ditampilkan terhadap rentang rujukan, bukan sebagai diagnosis. Tanyakan ke dokter jika ada yang membuatmu khawatir.",
-        "Tambah pengingat untuk diingatkan mengukur setiap beberapa hari atau sebelum haid yang diperkirakan. Catat sekarang pada pengingat yang jatuh tempo membuka formulir untuk menambah pengukuran itu.",
+        "Tambah pengingat untuk diingatkan mengukur setiap beberapa hari atau sebelum haid yang diperkirakan. Catat sekarang pada pengingat yang jatuh tempo membuka formulir untuk menambah pengukuran itu. Menghapus pengukuran, pengingat, atau obat selalu minta konfirmasi dulu, dan urungkan serta ulangi di catatan mencakup yang kamu ubah atau hapus.",
         "Tambah obat untuk menyimpan daftar obat dan mencentang setiap dosis. Pengingat dan dosis yang jatuh tempo tampil di catatan, di kartunya, di lonceng, dan di menu Kesehatan.",
         "Nyalakan notifikasi di Pengaturan → Umum agar diingatkan tepat waktu. Di iPhone dan iPad, notifikasi bekerja di aplikasi yang terpasang.",
         "Pengaturan → Kesehatan menentukan kategori IMT dewasa dan satuan yang dipakai untuk hasil."
@@ -1000,7 +1005,7 @@
         "Pilih Bagikan di bilah ikon, cari seseorang dengan emailnya, lalu beri akses hanya baca atau bisa mengubah. Mereka mendapat undangan, dan item masuk ke daftar mereka setelah diterima.",
         "Item yang dibagikan kepadamu muncul sebagai undangan di bagian atas daftarmu dan di lonceng: Terima untuk menambahkannya ke daftarmu, Tolak, atau Blokir agar orang itu juga tidak bisa mengundangmu lagi (buka blokir di Pengaturan → Akun).",
         "Perubahan langsung terlihat oleh semua orang. Orang dengan akses hanya baca tidak bisa mengubah apa pun.",
-        "Kamu bisa menyalin tautan ke item, dan mengurungkan saat menghapus seseorang.",
+        "Kamu bisa menyalin tautan ke item. Menghapus akses seseorang selalu minta konfirmasi dulu, dan kamu bisa mengurungkannya dari dialog itu.",
         "Item yang dibagikan kepadamu bisa dihapus dari daftarmu sendiri dengan Hapus dari daftar saya; item tetap ada untuk yang lain."
       ]
     },
@@ -1015,13 +1020,13 @@
       ]
     },
     "gemini": {
-      "title": "Bantuan Gemini",
-      "description": "Bantuan opsional yang memakai Gemini dari Google: pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas.",
+      "title": "Bantuan AI",
+      "description": "Bantuan opsional yang memakai AI dari Google: pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas.",
       "steps": [
         "Saat pertama kali memakainya, pemberitahuan menjelaskan apa yang dikirim. Tidak ada yang dikirim sampai kamu memilih foto, menekan tombol, atau menghentikan rekaman.",
-        "Kamu selalu melihat hasilnya dulu, dan tidak ada yang ditambahkan atau diubah sampai kamu menyetujuinya. Perubahan dari Gemini bisa diurungkan.",
-        "Yang kamu proses dengan bantuan Gemini dikirim ke Google, termasuk dari item terenkripsi, jadi jangan sertakan yang ingin kamu rahasiakan. Kebijakan privasi menjelaskan ini.",
-        "Kamu bisa berhenti memakai Gemini kapan saja di Pengaturan → Akun → Fitur AI."
+        "Kamu selalu melihat hasilnya dulu, dan tidak ada yang ditambahkan atau diubah sampai kamu menyetujuinya. Perubahan dari AI bisa diurungkan.",
+        "Yang kamu proses dengan bantuan AI dikirim ke Google, termasuk dari item terenkripsi, jadi jangan sertakan yang ingin kamu rahasiakan. Kebijakan privasi menjelaskan ini.",
+        "Kamu bisa berhenti memakai AI kapan saja di Pengaturan → Akun → Fitur AI."
       ]
     },
     "settings": {
@@ -1038,9 +1043,9 @@
       "email": "rina@example.com",
       "computer": "Di komputer",
       "phone": "Di ponsel",
-      "noteGemini": "Gemini di catatan",
-      "taskGemini": "Gemini di daftar tugas",
-      "bookGemini": "Gemini di buku",
+      "noteGemini": "AI di catatan",
+      "taskGemini": "AI di daftar tugas",
+      "bookGemini": "AI di buku",
       "arrange": "Seret untuk mengurutkan"
     }
   },
@@ -1061,7 +1066,7 @@
     "note": {
       "title": "Catatanmu",
       "format": "Format membuka bilah untuk teks tebal, judul, dan daftar. Klik kanan pada teks juga bisa.",
-      "ai": "Gemini bisa mendikte, meringkas, merapikan, atau menerjemahkan catatan, atau mengubahnya menjadi daftar tugas. Kamu melihat hasilnya sebelum ada yang berubah.",
+      "ai": "AI bisa mendikte, meringkas, merapikan, atau menerjemahkan catatan, atau mengubahnya menjadi daftar tugas. Kamu melihat hasilnya sebelum ada yang berubah.",
       "undo": "Urungkan dan ulangi perubahanmu.",
       "share": "Bagikan catatan ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah.",
       "delete": "Hapus catatan, atau arsipkan saja agar daftarmu rapi."
@@ -1076,7 +1081,7 @@
       "title": "Daftar tugasmu",
       "add-item": "Ketik item lalu tekan Enter. Tempel beberapa baris untuk menambah satu item per baris.",
       "check-all": "Centang atau hapus centang semua item sekaligus. Item yang dicentang pindah ke Selesai di bawah.",
-      "ai": "Gemini bisa mendikte, memecah daftar menjadi langkah, menyarankan item lain, atau menerjemahkannya. Kamu melihat hasilnya sebelum ada yang berubah.",
+      "ai": "AI bisa mendikte, memecah daftar menjadi langkah, menyarankan item lain, atau menerjemahkannya. Kamu melihat hasilnya sebelum ada yang berubah.",
       "share": "Bagikan daftar ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah."
     },
     "finances": {
@@ -1088,7 +1093,7 @@
     "finance": {
       "title": "Bukumu",
       "add-entry": "Tambahkan setiap pemasukan atau pengeluaran di sini. Kolom jumlah menerima penjumlahan seperti 25000+12000.",
-      "quick-add": "Gemini membaca foto struk menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu, atau mengubah teks seperti \"makan siang 45rb\" menjadi entri. Kamu memeriksanya sebelum ditambahkan.",
+      "quick-add": "AI membaca foto struk menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu, atau mengubah teks seperti \"makan siang 45rb\" menjadi entri. Kamu memeriksanya sebelum ditambahkan.",
       "view": "Beralih antara entri dan analisis: arus kas, saldo, dan pengeluaran per kategori.",
       "share": "Bagikan buku ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah."
     },
@@ -1117,8 +1122,8 @@
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu.",
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
-    "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke Gemini milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
-    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur Gemini, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke Gemini. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
+    "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke AI milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
+    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
     "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, atau pengingat kesehatan atau dosis obat jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka). Teksnya, seperti judul item atau nama obat, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
@@ -1410,8 +1415,8 @@
     },
     "ai": {
       "title": "Fitur AI",
-      "description": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas memakai Gemini milik Google. Hanya yang kamu proses yang dikirim, dan hanya saat kamu memakainya.",
-      "agreed": "Kamu sudah setuju mengirim isi ke Gemini saat memakai fitur AI.",
+      "description": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas memakai AI milik Google. Hanya yang kamu proses yang dikirim, dan hanya saat kamu memakainya.",
+      "agreed": "Kamu sudah setuju mengirim isi ke AI saat memakai fitur AI.",
       "notAgreed": "Kamu akan ditanya sebelum fitur AI pertama kali mengirim sesuatu.",
       "withdraw": "Batalkan persetujuan"
     },
@@ -1549,7 +1554,7 @@
     },
     "accounts": {
       "title": "Akun",
-      "description": "Nama, email, Plus, enkripsi, dan berapa item yang mereka miliki. Buka seseorang untuk mengubah Plus-nya.",
+      "description": "Nama, email, Plus, enkripsi, dan berapa item yang mereka miliki. Buka seseorang untuk mengubah Plus-nya. Default menaruh Plus yang berakhir paling lama di atas, lalu pemakaian terbanyak, lalu yang paling baru masuk.",
       "encryptionOn": "Enkripsi nyala",
       "encryptionOff": "Enkripsi mati",
       "empty": "Belum ada akun.",
@@ -1557,6 +1562,7 @@
       "sort": "Urutkan",
       "pageSize": "Per muat",
       "sorts": {
+        "priority": "Default",
         "newest": "Terbaru dulu",
         "oldest": "Terlama dulu",
         "name": "Nama A ke Z",
@@ -1629,39 +1635,39 @@
     "encryptionLocked": "Buka perangkat ini untuk mengubah item terenkripsi",
     "encryptionNotSetUp": "Enkripsi belum diatur untuk akun ini",
     "aiUnavailable": "Pembaca struk sedang tidak tersedia. Coba lagi nanti.",
-    "aiLimit": "Gemini sudah mencapai batasnya untuk saat ini. Coba lagi nanti.",
+    "aiLimit": "AI sudah mencapai batasnya untuk saat ini. Coba lagi nanti.",
     "receiptUnreadable": "Struk ini tidak terbaca. Coba foto seluruh struk yang lebih tajam dan terang.",
     "receiptEmpty": "Tidak ada struk di foto ini.",
     "imageUnreadable": "Gambar ini tidak bisa dibuka. Coba foto JPEG atau PNG.",
     "typedUnreadable": "Teksnya tidak terbaca. Tulis setiap hal dengan jumlahnya, misalnya “makan siang 45rb, parkir 5rb”.",
     "typedEmpty": "Tidak ada jumlah yang ditemukan. Tulis setiap hal dengan jumlahnya, misalnya “makan siang 45rb”.",
-    "noteUnreadable": "Jawaban Gemini tidak bisa dipakai. Coba lagi.",
+    "noteUnreadable": "Jawaban AI tidak bisa dipakai. Coba lagi.",
     "dictationEmpty": "Tidak ada suara yang terdengar. Coba lagi lebih dekat ke mikrofon.",
     "microphone": "Mikrofon tidak bisa dipakai. Izinkan akses mikrofon untuk situs ini di pengaturan browser.",
     "dictationUnsupported": "Browser ini tidak bisa merekam suara. Coba Chrome, Edge, Firefox atau Safari versi terbaru.",
-    "photoEmpty": "Gemini tidak menemukan teks di foto ini. Coba foto yang lebih tajam dan lebih dekat ke teksnya.",
+    "photoEmpty": "AI tidak menemukan teks di foto ini. Coba foto yang lebih tajam dan lebih dekat ke teksnya.",
     "staffAccountMissing": "Tidak ada akun dengan email itu.",
     "staffInvalid": "Periksa datanya lalu coba lagi.",
     "staffOwnerStays": "Peran pemilik tidak bisa diubah di sini."
   },
   "dictation": {
     "title": "Dikte",
-    "description": "Bicaralah dalam bahasa apa pun. Saat kamu berhenti, Gemini menuliskan ucapanmu untuk kamu periksa.",
+    "description": "Bicaralah dalam bahasa apa pun. Saat kamu berhenti, AI menuliskan ucapanmu untuk kamu periksa.",
     "start": "Mulai merekam",
     "stop": "Berhenti merekam",
     "ready": "Tekan mikrofon untuk mulai (hingga 5 menit).",
     "recording": "Merekam… {{time}} dari {{max}}",
-    "working": "Gemini sedang menuliskan ucapanmu…",
+    "working": "AI sedang menuliskan ucapanmu…",
     "transcript": "Ucapanmu",
     "again": "Rekam ulang",
     "insert": "Sisipkan"
   },
   "photoText": {
     "title": "Teks dari foto",
-    "description": "Ambil atau pilih foto halaman, papan tulis atau daftar tulisan tangan. Gemini menuliskan teksnya untuk kamu periksa.",
+    "description": "Ambil atau pilih foto halaman, papan tulis atau daftar tulisan tangan. AI menuliskan teksnya untuk kamu periksa.",
     "choose": "Ambil atau pilih foto",
     "ready": "Cetak atau tulisan tangan, dalam bahasa apa pun.",
-    "working": "Gemini sedang membaca foto…",
+    "working": "AI sedang membaca foto…",
     "result": "Teks di foto",
     "again": "Foto lain",
     "insert": "Sisipkan"
@@ -2317,8 +2323,8 @@
   },
   "ai": {
     "notice": {
-      "title": "Pakai Gemini?",
-      "send": "Yang kamu proses (foto struk atau foto lain, teks yang kamu ketik atau tempel, rekaman suara, catatan, atau daftar tugas) dikirim ke Gemini milik Google untuk dibaca, dituliskan, atau ditulis ulang. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya, jadi jangan sertakan hal yang tidak ingin kamu bagikan.",
+      "title": "Pakai AI?",
+      "send": "Yang kamu proses (foto struk atau foto lain, teks yang kamu ketik atau tempel, rekaman suara, catatan, atau daftar tugas) dikirim ke AI milik Google untuk dibaca, dituliskan, atau ditulis ulang. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya, jadi jangan sertakan hal yang tidak ingin kamu bagikan.",
       "encryption": "Ini berlaku juga untuk item yang terenkripsi end-to-end: isinya keluar dari perangkatmu, sedangkan yang kamu simpan tetap dienkripsi seperti biasa. Catat Saja tidak menyimpan apa yang dikirim.",
       "check": "Tidak ada yang dikirim sampai kamu memakai salah satu fitur ini, dan kamu memeriksa hasilnya sebelum ada yang ditambahkan atau diubah. Persetujuan ini bisa dibatalkan di Pengaturan → Akun.",
       "confirm": "Lanjutkan"
@@ -2435,7 +2441,7 @@
           "Kata kunci, untuk menjumlahkan catatan yang keterangannya memuatnya",
           "Menyalin semua itu dari buku lain",
           "Gaya tampilan untuk aplikasi setelah masuk",
-          "Nanti: lebih banyak pemakaian Gemini, laporan kesehatan dalam PDF, ekspor dan laporan keuangan tahunan, serta paket keluarga"
+          "Nanti: lebih banyak pemakaian AI, laporan kesehatan dalam PDF, ekspor dan laporan keuangan tahunan, serta paket keluarga"
         ]
       },
       "free": {
@@ -2444,7 +2450,7 @@
           "Catatan, tugas, buku keuangan, dan log kesehatan, sebanyak yang kamu mau",
           "Berbagi, dan enkripsi end-to-end",
           "Analisis keuangan: grafik, kategori, perbandingan, dan akun",
-          "Bantuan Gemini, dalam batas tertentu",
+          "Bantuan AI, dalam batas tertentu",
           "Default, dengan tema terang, gelap, atau sistem, ukuran teks, dan bahasa",
           "Melihat grup, anggaran, target, dan kata kunci buku yang ditambahkan orang dengan Plus"
         ]

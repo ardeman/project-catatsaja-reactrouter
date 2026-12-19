@@ -1,10 +1,11 @@
-import { ArrowLeftRight, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { Difference, differenceClassName } from '~/components/base/difference'
 import { Input } from '~/components/base/input'
+import { Modal } from '~/components/base/modal'
 import { NumberInput } from '~/components/base/number-input'
 import {
   Tooltip,
@@ -22,7 +23,9 @@ import {
 } from '~/lib/utils/finance'
 import { cn } from '~/lib/utils/shadcn'
 
+import { AccountMenu } from './account-menu'
 import { MoveMoney } from './move-money'
+import { ReorderHandle, TAccountDrag } from './reorder-handle'
 
 type TProperties = {
   book: TFinanceCurrency
@@ -43,6 +46,38 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
   const [addedId, setAddedId] = useState<string>()
   const [isDifferenceHintOpen, setIsDifferenceHintOpen] = useState(false)
   const [isMoveOpen, setIsMoveOpen] = useState(false)
+  // The account whose menu opened Move money, so that account is the source.
+  const [moveFrom, setMoveFrom] = useState<string>()
+  const [isArranging, setIsArranging] = useState(false)
+  const [removing, setRemoving] = useState<{ id: string; name: string }>()
+  const [dragPreview, setDragPreview] = useState<TAccountDrag>()
+  const arrangeFocus = useRef<string>(undefined)
+  const canArrange = !isReadOnly && accounts.length > 1
+  const arranging = canArrange && isArranging
+  useEffect(() => {
+    if (!arranging) return
+    const id = arrangeFocus.current
+    arrangeFocus.current = undefined
+    // The menu puts focus back on its button as it closes. Move it to the
+    // grip after that, so the arrow keys can arrange straight away.
+    const frame = id
+      ? requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(
+              `[data-account-handle="${CSS.escape(id)}"]`,
+            )
+            ?.focus(),
+        )
+      : undefined
+    const stop = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsArranging(false)
+    }
+    addEventListener('keydown', stop)
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      removeEventListener('keydown', stop)
+    }
+  }, [arranging])
 
   if (isReadOnly && accounts.length === 0) return null
 
@@ -64,32 +99,56 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
   }
 
   const handleRemove = (id: string) => {
-    setValue(
-      'accounts',
-      (getValues('accounts') ?? []).filter((account) => account.id !== id),
-      { shouldDirty: true },
+    const next = (getValues('accounts') ?? []).filter(
+      (account) => account.id !== id,
     )
+    setValue('accounts', next, { shouldDirty: true })
+    if (next.length < 2) setIsArranging(false)
   }
+
+  const handleMove = (from: number, to: number) => {
+    const next = [...(getValues('accounts') ?? [])]
+    if (
+      from === to ||
+      from < 0 ||
+      to < 0 ||
+      from >= next.length ||
+      to >= next.length
+    )
+      return
+    const [account] = next.splice(from, 1)
+    next.splice(to, 0, account)
+    setValue('accounts', next, { shouldDirty: true })
+  }
+
+  const drop =
+    dragPreview && dragPreview.source !== dragPreview.target
+      ? {
+          index: dragPreview.target,
+          side:
+            dragPreview.source < dragPreview.target
+              ? ('after' as const)
+              : ('before' as const),
+        }
+      : undefined
 
   return (
     <TooltipProvider>
-      <div className="grid gap-2 border-t pt-3">
+      <div className="grid grid-cols-1 gap-2 border-t pt-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs text-muted-foreground">
             {t('finances.accounts.title')}
           </h2>
           {!isReadOnly && (
             <div className="-my-1 -mr-2 flex items-center">
-              {accounts.length > 1 && (
+              {arranging && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="gap-1"
-                  onClick={() => setIsMoveOpen(true)}
+                  onClick={() => setIsArranging(false)}
                 >
-                  <ArrowLeftRight className="size-3.5" />
-                  {t('finances.accounts.move.button')}
+                  {t('finances.accounts.arrangeDone')}
                 </Button>
               )}
               <Tooltip
@@ -116,58 +175,119 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
 
         {accounts.length > 0 && (
           <>
-            <ul className="grid gap-1.5">
-              {accounts.map((account, index) => (
-                <li
-                  key={account.id}
-                  className="motion-enter grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto] items-start gap-1.5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] [&_input]:h-8 [&_input]:text-sm"
-                >
-                  <Input<TFinanceForm>
-                    name={`accounts.${index}.name`}
-                    label={t('finances.accounts.name.label')}
-                    labelClassName="sr-only"
-                    // The hidden label must not push the input down.
-                    className="[&>:not([hidden])~:not([hidden])]:mt-0"
-                    placeholder={t('finances.accounts.name.placeholder')}
-                    readOnly={isReadOnly}
-                    autoComplete="off"
-                    autoFocus={account.id === addedId} // eslint-disable-line jsx-a11y/no-autofocus -- the row just added
-                  />
-                  <NumberInput
-                    name={`accounts.${index}.balance`}
-                    allowMath
-                    fractionDigits={book.maximumFractionDigits}
-                    accessibleLabel={t('finances.accounts.balance.label')}
-                    placeholder="0"
-                    disabled={isReadOnly}
-                    className="[&_input]:text-right [&_input]:tabular-nums"
-                  />
-                  {!isReadOnly && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      aria-label={t('finances.accounts.remove')}
-                      title={t('finances.accounts.remove')}
-                      onClick={() => handleRemove(account.id)}
-                    >
-                      <X className="size-4" />
-                    </Button>
-                  )}
-                </li>
-              ))}
+            <ul className="grid min-w-0 gap-1.5">
+              {accounts.map((account, index) => {
+                const isDragging = dragPreview?.source === index
+                const dropSide = drop?.index === index ? drop.side : undefined
+                return (
+                  <li
+                    key={account.id}
+                    data-account-index={index}
+                    data-account-dragging={isDragging || undefined}
+                    data-account-drop={dropSide}
+                    className={cn(
+                      'motion-enter relative grid min-w-0 items-start gap-1.5 [&_input]:h-8 [&_input]:min-w-0 [&_input]:text-sm [&>*]:min-w-0',
+                      arranging
+                        ? 'grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[auto_minmax(0,1.35fr)_minmax(6.25rem,0.65fr)]'
+                        : isReadOnly
+                          ? 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,1.35fr)_minmax(6.25rem,0.65fr)]'
+                          : 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto] xl:grid-cols-[minmax(0,1.35fr)_minmax(6.25rem,0.65fr)_auto]',
+                      isDragging && 'opacity-50',
+                      dropSide && 'bg-primary/5',
+                    )}
+                  >
+                    {dropSide && (
+                      <span
+                        aria-hidden="true"
+                        data-account-drop-marker
+                        className={cn(
+                          'pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded-full bg-primary before:absolute before:-top-0.5 before:left-0 before:size-1.5 before:rounded-full before:bg-primary',
+                          dropSide === 'before' ? '-top-0.5' : '-bottom-0.5',
+                        )}
+                      />
+                    )}
+                    {arranging && (
+                      <ReorderHandle
+                        index={index}
+                        count={accounts.length}
+                        accountId={account.id}
+                        name={
+                          account.name ||
+                          t('finances.accounts.move.unnamed', {
+                            number: index + 1,
+                          })
+                        }
+                        onMove={(target) => handleMove(index, target)}
+                        onPreview={setDragPreview}
+                      />
+                    )}
+                    <Input<TFinanceForm>
+                      name={`accounts.${index}.name`}
+                      label={t('finances.accounts.name.label')}
+                      labelClassName="sr-only"
+                      // The hidden label must not push the input down.
+                      className="[&>:not([hidden])~:not([hidden])]:mt-0"
+                      placeholder={t('finances.accounts.name.placeholder')}
+                      readOnly={isReadOnly}
+                      autoComplete="off"
+                      autoFocus={account.id === addedId} // eslint-disable-line jsx-a11y/no-autofocus -- the row just added
+                    />
+                    <NumberInput
+                      name={`accounts.${index}.balance`}
+                      allowMath
+                      fractionDigits={book.maximumFractionDigits}
+                      accessibleLabel={t('finances.accounts.balance.label')}
+                      placeholder="0"
+                      disabled={isReadOnly}
+                      className="[&_input]:text-right [&_input]:tabular-nums"
+                    />
+                    {!isReadOnly && !arranging && (
+                      <AccountMenu
+                        name={
+                          account.name ||
+                          t('finances.accounts.move.unnamed', {
+                            number: index + 1,
+                          })
+                        }
+                        canMove={accounts.length > 1}
+                        canArrange={canArrange}
+                        onMove={() => {
+                          setMoveFrom(account.id)
+                          setIsMoveOpen(true)
+                        }}
+                        onArrange={() => {
+                          arrangeFocus.current = account.id
+                          setIsArranging(true)
+                        }}
+                        onRemove={() =>
+                          setRemoving({
+                            id: account.id,
+                            name:
+                              account.name ||
+                              t('finances.accounts.move.unnamed', {
+                                number: index + 1,
+                              }),
+                          })
+                        }
+                      />
+                    )}
+                  </li>
+                )
+              })}
             </ul>
 
             {/* The same columns as the rows above (without the remove
               button), so totals line up under the balances. Amounts stay
               on one line; their column widens only when one doesn't fit
               (large text on a phone). In the narrow side column of wide
-              screens, names and balances share the width evenly. */}
+              screens, the name gets more of the width than the balance. */}
             <dl
               className={cn(
-                'grid grid-cols-[minmax(0,3fr)_minmax(max-content,2fr)] items-center gap-x-1.5 gap-y-1 xl:grid-cols-[minmax(0,1fr)_minmax(max-content,1fr)]',
-                !isReadOnly && 'pr-9.5',
+                'grid min-w-0 grid-cols-[minmax(0,3fr)_minmax(max-content,2fr)] items-center gap-x-1.5 gap-y-1 xl:grid-cols-[minmax(0,1.35fr)_minmax(max-content,0.65fr)]',
+                // Line up with the name and balance columns, past the grip
+                // while arranging and past the account menu otherwise.
+                arranging && 'pl-9.5',
+                !isReadOnly && !arranging && 'pr-3.5',
               )}
             >
               <dt className="text-xs text-muted-foreground">
@@ -221,10 +341,36 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
         )}
       </div>
       {!isReadOnly && (
+        <Modal
+          open={removing !== undefined}
+          setOpen={(next) => {
+            const isOpen =
+              typeof next === 'function' ? next(removing !== undefined) : next
+            if (!isOpen) setRemoving(undefined)
+          }}
+          title={
+            <Trans
+              i18nKey="form.delete"
+              values={{ item: removing?.name }}
+              components={{ span: <span className="text-primary" /> }}
+            />
+          }
+          handleConfirm={() => {
+            if (removing) handleRemove(removing.id)
+            setRemoving(undefined)
+          }}
+          confirmLabel={t('finances.accounts.remove')}
+          variant="destructive"
+        >
+          {removing?.name}
+        </Modal>
+      )}
+      {!isReadOnly && (
         <MoveMoney
           open={isMoveOpen}
           setOpen={setIsMoveOpen}
           accounts={accounts}
+          fromId={moveFrom}
           book={book}
           onMove={(transfer) =>
             setValue(
