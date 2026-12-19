@@ -1162,11 +1162,11 @@
         },
         "style": {
           "selector": "Gaya",
-          "plus": "Gaya selain tampilan saat ini memerlukan Catat Saja Plus. Kamu bisa melihat pratinjau semuanya.",
+          "plus": "Gaya selain Default memerlukan Catat Saja Plus. Kamu bisa melihat pratinjau semuanya.",
           "previewing": "Pratinjau {{name}}",
           "keep": "Pakai gaya ini",
-          "back": "Kembali ke tampilan saat ini",
-          "default": "Tampilan saat ini",
+          "back": "Kembali ke Default",
+          "default": "Default",
           "claymorphism": "Claymorphism",
           "cybercore": "Cybercore",
           "neo-brutalism": "Neo-Brutalism",
@@ -2419,7 +2419,7 @@
           "Berbagi, dan enkripsi end-to-end",
           "Analisis keuangan: grafik, kategori, perbandingan, dan akun",
           "Bantuan Gemini, dalam batas tertentu",
-          "Tampilan saat ini, dengan tema terang, gelap, atau sistem, ukuran teks, dan bahasa",
+          "Default, dengan tema terang, gelap, atau sistem, ukuran teks, dan bahasa",
           "Melihat grup, anggaran, target, dan kata kunci buku yang ditambahkan orang dengan Plus"
         ]
       },

@@ -1,11 +1,13 @@
+import { Check } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { looks, lookSwatches, TLook } from '~/lib/constants/looks'
+import { looks, TLook } from '~/lib/constants/looks'
 import { loadLookPickerFonts } from '~/lib/utils/look'
 import { cn } from '~/lib/utils/shadcn'
 
-// The style swatches: each option wears that look's colours, type and corners.
+// Each option is that look's card, so the sample matches the card after the
+// style is applied. data-style scopes the look to the sample.
 export const LookPicker = ({
   value,
   onChange,
@@ -23,10 +25,9 @@ export const LookPicker = ({
     <div
       role="radiogroup"
       aria-label={t('settings.appearance.form.style.selector')}
-      className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-1 sm:grid-cols-3"
+      className="grid max-h-96 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-2 sm:grid-cols-3"
     >
       {looks.map((look) => {
-        const swatch = lookSwatches[look]
         const isSelected = value === look
         return (
           <button
@@ -36,31 +37,34 @@ export const LookPicker = ({
             aria-checked={isSelected}
             onClick={() => onChange(look)}
             className={cn(
-              'flex min-h-16 flex-col items-start gap-1.5 border px-2 py-2 text-left text-sm transition-shadow hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-              isSelected && 'ring-2 ring-ring',
+              'relative rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+              isSelected &&
+                'ring-2 ring-ring ring-offset-2 ring-offset-background',
             )}
-            style={{
-              borderRadius: swatch.radius,
-              fontFamily: swatch.font,
-              background: swatch.background,
-              color: swatch.foreground,
-              borderColor: swatch.accent,
-            }}
           >
+            {isSelected && (
+              <span
+                aria-hidden
+                className="absolute top-1.5 right-1.5 z-10 rounded-full bg-primary p-0.5 text-primary-foreground"
+              >
+                <Check className="size-3" />
+              </span>
+            )}
             <span
-              aria-hidden
-              className="inline-flex h-8 items-center px-3 text-xs font-semibold"
-              style={{
-                borderRadius: swatch.radius,
-                background: swatch.button,
-                color: swatch.buttonForeground,
-                fontFamily: swatch.font,
-              }}
+              data-style={look}
+              className="block"
             >
-              Aa
-            </span>
-            <span className="leading-tight font-medium">
-              {t(`settings.appearance.form.style.${look}`)}
+              <span className="look-option-card glass-surface">
+                <span
+                  aria-hidden
+                  className="look-option-mark inline-flex h-7 items-center px-2.5 text-xs font-medium shadow-sm"
+                >
+                  Aa
+                </span>
+                <span className="look-option-name text-sm">
+                  {t(`settings.appearance.form.style.${look}`)}
+                </span>
+              </span>
             </span>
           </button>
         )

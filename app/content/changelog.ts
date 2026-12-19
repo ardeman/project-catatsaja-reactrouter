@@ -23,6 +23,27 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'Each style in Settings → Appearance is drawn as that style’s card, and the Aa sample is drawn as that style’s button, so you can see the look before you pick it.',
+          id: 'Setiap gaya di Pengaturan → Tampilan digambar sebagai kartu gaya itu, dan contoh Aa digambar sebagai tombol gaya itu, jadi kamu bisa melihat tampilannya sebelum memilih.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'The free style is labelled Default.',
+          id: 'Gaya gratis diberi label Default.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'The style you are using has a check mark, like the other appearance choices.',
+          id: 'Gaya yang sedang dipakai punya tanda centang, sama seperti pilihan tampilan lainnya.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'Settings cards keep their explanations behind an info button, so the cards are shorter. Tap or hover the button to read them.',
           id: 'Kartu Pengaturan menyimpan keterangannya di tombol info, jadi kartunya lebih pendek. Ketuk atau arahkan kursor ke tombol itu untuk membacanya.',
         },

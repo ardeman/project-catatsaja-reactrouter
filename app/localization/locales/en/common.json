@@ -1162,11 +1162,11 @@
         },
         "style": {
           "selector": "Style",
-          "plus": "Styles other than the current look need Catat Saja Plus. You can preview any of them.",
+          "plus": "Styles other than Default need Catat Saja Plus. You can preview any of them.",
           "previewing": "Previewing {{name}}",
           "keep": "Keep this look",
-          "back": "Back to current look",
-          "default": "Current look",
+          "back": "Back to Default",
+          "default": "Default",
           "claymorphism": "Claymorphism",
           "cybercore": "Cybercore",
           "neo-brutalism": "Neo-Brutalism",
@@ -2419,7 +2419,7 @@
           "Sharing, and end-to-end encryption",
           "Finance analysis: charts, categories, comparisons and accounts",
           "Gemini helpers, within a limit",
-          "The current look, with light, dark or system theme, text size and language",
+          "Default, with light, dark or system theme, text size and language",
           "Seeing a book's groups, budgets, goals and keywords someone with Plus added"
         ]
       },
