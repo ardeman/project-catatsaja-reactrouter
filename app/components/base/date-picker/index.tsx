@@ -25,6 +25,7 @@ import {
 } from '~/components/ui/popover'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { dateFormats, parseDateInput } from '~/lib/utils/date-input'
+import { readWeekStart, weekStartsOn } from '~/lib/utils/week-start'
 
 import { DateInput } from './date-input'
 
@@ -97,6 +98,9 @@ export const DatePicker = (properties: TProperties) => {
       ? userData.dateFormat
       : 'DD-MM-YYYY'
   const locale = i18n.language === 'id' ? indonesian : enUS
+  const weekStart = weekStartsOn(
+    readWeekStart(userData?.weekStartsOn, i18n.language),
+  )
 
   return (
     <FormField
@@ -180,6 +184,7 @@ export const DatePicker = (properties: TProperties) => {
                 <Calendar
                   mode="single"
                   locale={locale}
+                  weekStartsOn={weekStart}
                   // Month and year chosen directly (a birth date is decades
                   // back), as well as stepped with the arrows.
                   captionLayout="dropdown"

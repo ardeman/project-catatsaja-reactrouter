@@ -7,3 +7,5 @@ export type TDateFormat =
   | 'YYYY/MM/DD'
   | 'DD MMM YYYY'
   | 'DD MMMM YYYY'
+
+export type TWeekStart = 'sunday' | 'monday'

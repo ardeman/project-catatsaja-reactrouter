@@ -1450,10 +1450,14 @@
       }
     },
     "dateFormat": {
-      "title": "Date format",
-      "description": "Choose how dates are displayed and typed. Separators are added automatically. English and Indonesian month names are accepted.",
+      "title": "Dates",
+      "description": "Choose how dates are displayed and typed, and which day a calendar week starts on. Separators are added automatically. English and Indonesian month names are accepted.",
+      "format": "Date format",
+      "weekStart": "First day of the week",
       "toast": {
-        "updated": "Date format updated."
+        "format": "Date format updated.",
+        "week": "First day of the week updated.",
+        "both": "Date format and first day of the week updated."
       }
     }
   },
@@ -1495,7 +1499,6 @@
         "books": "Books",
         "health": "Health logs",
         "aiThisMonth": "AI this month",
-        "aiEarlier": "Earlier AI",
         "aiTotal": "AI in total"
       },
       "notes_one": "{{count}} note",
@@ -1508,8 +1511,6 @@
       "health_other": "{{count}} health logs",
       "aiThisMonth_one": "{{count}} AI use this month",
       "aiThisMonth_other": "{{count}} AI uses this month",
-      "aiEarlier_one": "{{count}} earlier AI use",
-      "aiEarlier_other": "{{count}} earlier AI uses",
       "aiTotal_one": "{{count}} AI use in total",
       "aiTotal_other": "{{count}} AI uses in total",
       "lastSignIn": "Last signed in {{date}}",
@@ -1525,6 +1526,7 @@
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",
       "endsOn": "Or set the end date",
+      "time": "Time",
       "setEnd": "Set end date",
       "revoke": "End Plus"
     },
@@ -1551,12 +1553,15 @@
       "empty": "No accounts yet.",
       "more": "Show more",
       "sort": "Sort",
+      "pageSize": "Per load",
       "sorts": {
         "newest": "Newest first",
         "oldest": "Oldest first",
         "name": "Name A to Z",
         "email": "Email A to Z",
-        "recent": "Recently signed in"
+        "recent": "Recently signed in",
+        "plus": "Plus ends latest",
+        "usage": "Most usage first"
       }
     },
     "maintenance": {

@@ -23,6 +23,48 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'On Manage site and Find account, usage details show AI this month and AI in total.',
+          id: 'Di Kelola situs dan Cari akun, rincian pemakaian menampilkan AI bulan ini dan AI seluruhnya.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Calendars can start the week on Sunday or Monday. Choose it in Settings, next to the date format.',
+          id: 'Kalender bisa dimulai dari hari Minggu atau Senin. Pilih di Pengaturan, di samping format tanggal.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Manage site, the account list can be sorted by Plus, with the latest end first, and by usage, with the most first.',
+          id: 'Di Kelola situs, daftar akun bisa diurutkan menurut Plus, yang berakhir paling lama di atas, dan menurut pemakaian, yang terbanyak di atas.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Health log times, medicine times, reminder times and a Plus end date use the same date and time fields as the rest of the app.',
+          id: 'Jam catatan kesehatan, jam obat, jam pengingat, dan tanggal akhir Plus memakai kolom tanggal dan jam yang sama dengan bagian lain aplikasi.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'On Manage site, loading more accounts no longer repeats or skips someone when a last sign-in, name or email changes in between, or when someone joins.',
+          id: 'Di Kelola situs, memuat akun berikutnya tidak lagi mengulang atau melewatkan seseorang kalau terakhir masuk, nama, atau email berubah di antaranya, atau kalau ada yang baru bergabung.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Manage site, the account list starts with 10 people. Next to the sort, you can choose 10, 20 or 50 per load.',
+          id: 'Di Kelola situs, daftar akun mulai dengan 10 orang. Di samping urutan, kamu bisa memilih 10, 20, atau 50 per muat.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'On Find account and Manage site, an account’s usage is one bar. Each count has its own colour, and pointing at the bar shows the numbers.',
           id: 'Di Cari akun dan Kelola situs, pemakaian sebuah akun tampil sebagai satu batang. Setiap jumlah punya warnanya sendiri, dan mengarahkan ke batang itu menampilkan angkanya.',
         },

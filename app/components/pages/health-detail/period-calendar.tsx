@@ -8,6 +8,7 @@ import { Segmented } from '~/components/base/segmented'
 import { Calendar } from '~/components/ui/calendar'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Label } from '~/components/ui/label'
+import { useUserData } from '~/lib/hooks/use-get-user'
 import { THealthEntryOf } from '~/lib/types/health'
 import {
   cycleCalendar,
@@ -18,6 +19,7 @@ import {
 } from '~/lib/utils/cycle-calendar'
 import { periodStats } from '~/lib/utils/health'
 import { cn } from '~/lib/utils/shadcn'
+import { readWeekStart, weekStartsOn } from '~/lib/utils/week-start'
 
 import { HealthEntryForm } from './entry-form'
 import { listenForMonthSwipe, slideMonth } from './month-motion.client'
@@ -103,6 +105,7 @@ export const PeriodCalendar = ({
   onDeleteEntry,
 }: TProperties) => {
   const { t, i18n } = useTranslation()
+  const { data: userData } = useUserData()
   const [month, setMonth] = useState(() => new Date())
   const [selected, setSelected] = useState<Date>()
   const [isEnd, setIsEnd] = useState(false)
@@ -180,6 +183,9 @@ export const PeriodCalendar = ({
     fixedWeeks: true,
     components: { Chevron: MonthChevron },
     locale: i18n.language === 'id' ? indonesian : enUS,
+    weekStartsOn: weekStartsOn(
+      readWeekStart(userData?.weekStartsOn, i18n.language),
+    ),
     modifiers,
     modifiersClassNames: { ...cycleDayClassName, ...intimacyDayClassName },
     labels: {

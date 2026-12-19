@@ -1450,10 +1450,14 @@
       }
     },
     "dateFormat": {
-      "title": "Format tanggal",
-      "description": "Pilih cara tanggal ditampilkan dan diketik. Pemisah ditambahkan otomatis. Nama bulan dalam bahasa Inggris dan Indonesia diterima.",
+      "title": "Tanggal",
+      "description": "Pilih cara tanggal ditampilkan dan diketik, serta hari apa minggu di kalender dimulai. Pemisah ditambahkan otomatis. Nama bulan dalam bahasa Inggris dan Indonesia diterima.",
+      "format": "Format tanggal",
+      "weekStart": "Hari pertama minggu",
       "toast": {
-        "updated": "Format tanggal diperbarui."
+        "format": "Format tanggal diperbarui.",
+        "week": "Hari pertama minggu diperbarui.",
+        "both": "Format tanggal dan hari pertama minggu diperbarui."
       }
     }
   },
@@ -1495,7 +1499,6 @@
         "books": "Buku",
         "health": "Catatan kesehatan",
         "aiThisMonth": "AI bulan ini",
-        "aiEarlier": "AI sebelumnya",
         "aiTotal": "AI seluruhnya"
       },
       "notes_one": "{{count}} catatan",
@@ -1508,8 +1511,6 @@
       "health_other": "{{count}} catatan kesehatan",
       "aiThisMonth_one": "{{count}} pemakaian AI bulan ini",
       "aiThisMonth_other": "{{count}} pemakaian AI bulan ini",
-      "aiEarlier_one": "{{count}} pemakaian AI sebelumnya",
-      "aiEarlier_other": "{{count}} pemakaian AI sebelumnya",
       "aiTotal_one": "{{count}} pemakaian AI seluruhnya",
       "aiTotal_other": "{{count}} pemakaian AI seluruhnya",
       "lastSignIn": "Terakhir masuk {{date}}",
@@ -1525,6 +1526,7 @@
       "months_one": "{{count}} bulan",
       "months_other": "{{count}} bulan",
       "endsOn": "Atau tentukan tanggal berakhir",
+      "time": "Jam",
       "setEnd": "Setel tanggal akhir",
       "revoke": "Akhiri Plus"
     },
@@ -1551,12 +1553,15 @@
       "empty": "Belum ada akun.",
       "more": "Tampilkan lagi",
       "sort": "Urutkan",
+      "pageSize": "Per muat",
       "sorts": {
         "newest": "Terbaru dulu",
         "oldest": "Terlama dulu",
         "name": "Nama A ke Z",
         "email": "Email A ke Z",
-        "recent": "Baru saja masuk"
+        "recent": "Baru saja masuk",
+        "plus": "Plus berakhir paling lama",
+        "usage": "Pemakaian terbanyak"
       }
     },
     "maintenance": {

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/base/button'
@@ -9,13 +10,20 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { DatePicker } from '~/components/base/date-picker'
 import { StaffUsage } from '~/components/base/staff-usage'
-import { Input } from '~/components/ui/input'
-import { Label } from '~/components/ui/label'
+import { TimePicker } from '~/components/base/time-picker'
 import { useSetStaffPlus } from '~/lib/hooks/use-set-staff-plus'
 import { TStaffAccount, TStaffDelivery } from '~/lib/types/staff'
+import { parseDateInput } from '~/lib/utils/date-input'
+import { parseTimeInput } from '~/lib/utils/time-input'
 
 const months = [1, 3, 12] as const
+
+type TEndsForm = {
+  endsDate: string
+  endsTime: string
+}
 
 const formatWhen = (value: string | null, language: string) =>
   value
@@ -25,6 +33,19 @@ const formatWhen = (value: string | null, language: string) =>
       }).format(new Date(value))
     : undefined
 
+const endsIso = (date: string, time: string) => {
+  if (
+    !date ||
+    !time ||
+    parseDateInput(date, 'YYYY-MM-DD') !== date ||
+    parseTimeInput(time) !== time
+  )
+    return
+  const stamp = new Date(`${date}T${time}`)
+  if (Number.isNaN(stamp.getTime())) return
+  return stamp.toISOString()
+}
+
 export const Account = (properties: {
   account: TStaffAccount
   deliveries: TStaffDelivery[]
@@ -33,8 +54,15 @@ export const Account = (properties: {
   const { account, deliveries, onAccount } = properties
   const { t, i18n } = useTranslation()
   const { grant, revoke, isPending } = useSetStaffPlus()
-  const [endsAt, setEndsAt] = useState('')
   const [now] = useState(() => Date.now())
+  const endsFormElement = useRef<HTMLFormElement>(null)
+  const endsForm = useForm<TEndsForm>({
+    defaultValues: { endsDate: '', endsTime: '' },
+  })
+  const [endsDate, endsTime] = useWatch({
+    control: endsForm.control,
+    name: ['endsDate', 'endsTime'],
+  })
   const language = i18n.language
   const plusUntil = formatWhen(account.planEndsAt, language)
   const created = formatWhen(account.createdAt, language)
@@ -45,6 +73,20 @@ export const Account = (properties: {
 
   const apply = (next: TStaffAccount | undefined) => {
     if (next) onAccount(next)
+  }
+
+  const setEnd = () => {
+    if (endsFormElement.current && !endsFormElement.current.reportValidity())
+      return
+    const endsAt = endsIso(
+      endsForm.getValues('endsDate'),
+      endsForm.getValues('endsTime'),
+    )
+    if (!endsAt) return
+    void grant({ uid: account.uid, endsAt }).then((next) => {
+      apply(next)
+      if (next) endsForm.reset()
+    })
   }
 
   return (
@@ -114,30 +156,38 @@ export const Account = (properties: {
               </Button>
             ))}
           </div>
-          <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
-            <div className="grid gap-1.5">
-              <Label htmlFor="staff-plus-ends">{t('staff.plus.endsOn')}</Label>
-              <Input
-                id="staff-plus-ends"
-                type="datetime-local"
-                value={endsAt}
-                onChange={(event) => setEndsAt(event.target.value)}
-              />
-            </div>
-            <Button
-              type="button"
-              disabled={!endsAt || isPending}
-              isLoading={isPending}
-              onClick={() =>
-                void grant({
-                  uid: account.uid,
-                  endsAt: new Date(endsAt).toISOString(),
-                }).then(apply)
-              }
+          <FormProvider {...endsForm}>
+            <form
+              ref={endsFormElement}
+              className="flex flex-wrap items-end gap-2.5"
+              onSubmit={(event) => {
+                event.preventDefault()
+                setEnd()
+              }}
             >
-              {t('staff.plus.setEnd')}
-            </Button>
-          </div>
+              <div className="w-44">
+                <DatePicker
+                  name="endsDate"
+                  label={t('staff.plus.endsOn')}
+                  required
+                />
+              </div>
+              <div className="w-36">
+                <TimePicker
+                  name="endsTime"
+                  label={t('staff.plus.time')}
+                  required
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={!endsDate || !endsTime || isPending}
+                isLoading={isPending}
+              >
+                {t('staff.plus.setEnd')}
+              </Button>
+            </form>
+          </FormProvider>
           {hasPlus && (
             <Button
               type="button"

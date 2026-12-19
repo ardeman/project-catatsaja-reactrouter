@@ -69,29 +69,19 @@ export const StaffUsage = (properties: { account: TStaffAccount }) => {
     },
   ]
 
-  // This month sits inside the total, so the bar splits AI into this month
-  // and the uses before it. The readout still names both original counts.
+  // The bar shows this month only. The total stays in the readout, because
+  // it already includes this month.
   const aiThisMonth = usage.aiThisMonth
   const aiTotal = usage.aiTotal
   const hasAi = typeof aiThisMonth === 'number' && typeof aiTotal === 'number'
-  const aiEarlier = hasAi ? Math.max(0, aiTotal - aiThisMonth) : 0
   if (hasAi) {
-    parts.push(
-      {
-        key: 'aiThisMonth',
-        label: t('staff.usage.labels.aiThisMonth'),
-        count: aiThisMonth,
-        text: t('staff.usage.aiThisMonth', { count: aiThisMonth }),
-        color: 'var(--cat-5)',
-      },
-      {
-        key: 'aiEarlier',
-        label: t('staff.usage.labels.aiEarlier'),
-        count: aiEarlier,
-        text: t('staff.usage.aiEarlier', { count: aiEarlier }),
-        color: 'var(--cat-6)',
-      },
-    )
+    parts.push({
+      key: 'aiThisMonth',
+      label: t('staff.usage.labels.aiThisMonth'),
+      count: aiThisMonth,
+      text: t('staff.usage.aiThisMonth', { count: aiThisMonth }),
+      color: 'var(--cat-5)',
+    })
   }
 
   const drawn = parts.filter((part) => part.count > 0)
@@ -100,7 +90,11 @@ export const StaffUsage = (properties: { account: TStaffAccount }) => {
         date: formatWhen(account.lastSignInAt, i18n.language),
       })
     : t('staff.usage.neverSignedIn')
-  const summary = [...parts.map((part) => part.text), signedIn].join('. ')
+  const summary = [
+    ...parts.map((part) => part.text),
+    ...(hasAi ? [t('staff.usage.aiTotal', { count: aiTotal })] : []),
+    signedIn,
+  ].join('. ')
 
   const rows = [
     ...parts.map((part) => ({

@@ -13,15 +13,27 @@ import { ChoiceCards } from '~/components/base/choice-cards'
 import { Hint } from '~/components/base/hint'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useUpdateDateFormat } from '~/lib/hooks/use-update-date-format'
-import { TDateFormat } from '~/lib/types/date'
+import { TDateFormat, TWeekStart } from '~/lib/types/date'
 import { dateFormats, formatDateInput } from '~/lib/utils/date-input'
+import { readWeekStart, weekStarts } from '~/lib/utils/week-start'
+
+// 4 Jan 2026 is a Sunday, so the next day is Monday.
+const weekDay = { sunday: new Date(2026, 0, 4), monday: new Date(2026, 0, 5) }
 
 export const DateFormat = () => {
   const { t, i18n } = useTranslation()
   const { data } = useUserData()
-  const stored = data?.dateFormat ?? 'DD-MM-YYYY'
-  const [format, setFormat] = useState<TDateFormat>(stored)
+  const storedFormat = data?.dateFormat ?? 'DD-MM-YYYY'
+  const storedWeek = readWeekStart(data?.weekStartsOn, i18n.language)
+  const [format, setFormat] = useState<TDateFormat>(storedFormat)
+  // Until a day is saved, the choice follows the language. A pick stays
+  // until Save, even if the language changes first.
+  const [pickedWeek, setPickedWeek] = useState<TWeekStart>()
+  const weekStart = pickedWeek ?? storedWeek
   const { mutate, isPending } = useUpdateDateFormat()
+  const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: 'long' })
+  const isFormatChanged = format !== storedFormat
+  const isWeekChanged = weekStart !== storedWeek
   return (
     <Card>
       <CardHeader>
@@ -36,9 +48,9 @@ export const DateFormat = () => {
           </Hint>
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-4">
         <ChoiceCards
-          label={t('settings.dateFormat.title')}
+          label={t('settings.dateFormat.format')}
           value={format}
           onChange={setFormat}
           disabled={isPending}
@@ -53,13 +65,34 @@ export const DateFormat = () => {
             ),
           }))}
         />
+        <ChoiceCards
+          label={t('settings.dateFormat.weekStart')}
+          value={weekStart}
+          onChange={setPickedWeek}
+          disabled={isPending}
+          options={weekStarts.map((value) => ({
+            value,
+            label: weekday.format(weekDay[value]),
+          }))}
+        />
       </CardContent>
       <CardFooter>
         <Button
           type="button"
           isLoading={isPending}
-          disabled={isPending || format === stored}
-          onClick={() => void mutate(format)}
+          disabled={isPending || (!isFormatChanged && !isWeekChanged)}
+          onClick={() =>
+            void mutate({
+              ...(isFormatChanged && { dateFormat: format }),
+              ...(isWeekChanged && { weekStartsOn: weekStart }),
+              changed:
+                isFormatChanged && isWeekChanged
+                  ? 'both'
+                  : isWeekChanged
+                    ? 'week'
+                    : 'format',
+            })
+          }
         >
           {t('form.save')}
         </Button>

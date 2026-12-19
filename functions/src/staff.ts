@@ -37,9 +37,20 @@ type TAccount = {
   }
 }
 
-const pageSize = 5
+// An older app sends no page size and still gets five. The current app asks
+// for 10, 20 or 50.
+const legacyPageSize = 5
+const pageSizes = new Set([10, 20, 50])
 const plusMonths = new Set([1, 3, 12])
-const accountSorts = ['newest', 'oldest', 'name', 'email', 'recent'] as const
+const accountSorts = [
+  'newest',
+  'oldest',
+  'name',
+  'email',
+  'recent',
+  'plus',
+  'usage',
+] as const
 type TAccountSort = (typeof accountSorts)[number]
 
 const database = () => getFirestore()
@@ -63,6 +74,36 @@ const asUid = (value: unknown) =>
   typeof value === 'string' && value.length > 0 && value.length <= 128
     ? value
     : undefined
+
+// Accounts already on screen. A later page skips them, so a sign-in, a rename,
+// an email change or a new account between pages cannot repeat or hide someone.
+const asSeen = (value: unknown) => {
+  if (value === undefined) return
+  if (!Array.isArray(value) || value.length > 5000)
+    throw new HttpsError('invalid-argument', 'Invalid account list')
+  const seen = new Set<string>()
+  for (const item of value) {
+    const uid = asUid(item)
+    if (!uid) throw new HttpsError('invalid-argument', 'Invalid account list')
+    seen.add(uid)
+  }
+  return seen
+}
+
+const asPageSize = (value: unknown) => {
+  if (value === undefined) return legacyPageSize
+  if (typeof value !== 'number' || !pageSizes.has(value))
+    throw new HttpsError('invalid-argument', 'Invalid account list')
+  return value
+}
+
+const pageOf = (uids: string[], pageSize: number) => {
+  const page = uids.slice(0, pageSize)
+  return {
+    uids: page,
+    nextCursor: uids.length > pageSize ? (page.at(-1) ?? null) : null,
+  }
+}
 
 const asSort = (value: unknown): TAccountSort =>
   accountSorts.includes(value as TAccountSort)
@@ -142,41 +183,133 @@ const lastSignIns = async (uids: string[]) => {
   return signed
 }
 
-const pageByRecentSignIn = async (cursor: string | undefined) => {
-  const snapshot = await database().collection('users').select().get()
-  const uids = snapshot.docs.map((document) => document.id)
-  const signed = await lastSignIns(uids)
-  uids.sort((left, right) => {
-    const delta = (signed.get(right) ?? 0) - (signed.get(left) ?? 0)
-    return delta === 0 ? left.localeCompare(right) : delta
-  })
+// Sorts that Firestore cannot order read every account, then page the result.
+const pageSorted = (
+  uids: string[],
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  if (seen)
+    return pageOf(
+      uids.filter((uid) => !seen.has(uid)),
+      pageSize,
+    )
   const start = cursor ? Math.max(0, uids.indexOf(cursor) + 1) : 0
-  const page = uids.slice(start, start + pageSize)
-  return {
-    uids: page,
-    nextCursor: start + pageSize < uids.length ? (page.at(-1) ?? null) : null,
-  }
+  return pageOf(uids.slice(start), pageSize)
 }
 
-const pageByField = async (sort: TAccountSort, cursor: string | undefined) => {
+const byScore =
+  (score: Map<string, number>) => (left: string, right: string) => {
+    const delta = (score.get(right) ?? 0) - (score.get(left) ?? 0)
+    return delta === 0 ? left.localeCompare(right) : delta
+  }
+
+const pageByRecentSignIn = async (
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  const snapshot = await database().collection('users').select().get()
+  const uids = snapshot.docs.map((document) => document.id)
+  uids.sort(byScore(await lastSignIns(uids)))
+  return pageSorted(uids, cursor, seen, pageSize)
+}
+
+// Active Plus first, the latest end at the top. Expired Plus and no Plus
+// follow, still by end date when there is one.
+const pageByPlus = async (
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  const snapshot = await database()
+    .collection('users')
+    .select('plan', 'planEndsAt')
+    .get()
+  const now = Date.now()
+  const ends = new Map<string, number>()
+  for (const document of snapshot.docs) {
+    const value = document.get('planEndsAt')
+    ends.set(
+      document.id,
+      document.get('plan') === 'plus' && value instanceof Timestamp
+        ? value.toMillis()
+        : 0,
+    )
+  }
+  const uids = snapshot.docs.map((document) => document.id)
+  uids.sort((left, right) => {
+    const leftAt = ends.get(left) ?? 0
+    const rightAt = ends.get(right) ?? 0
+    const isLeftActive = leftAt > now
+    const isRightActive = rightAt > now
+    if (isLeftActive !== isRightActive) return isLeftActive ? -1 : 1
+    return leftAt === rightAt ? left.localeCompare(right) : rightAt - leftAt
+  })
+  return pageSorted(uids, cursor, seen, pageSize)
+}
+
+const usageScore = async (uid: string) => {
+  const [notes, tasks, finances, healthLogs, ai] = await Promise.all([
+    ownedCount('notes', uid),
+    ownedCount('tasks', uid),
+    ownedCount('finances', uid),
+    ownedCount('healthLogs', uid),
+    database().doc(`aiUsage/${uid}`).get(),
+  ])
+  return notes + tasks + finances + healthLogs + (Number(ai.get('total')) || 0)
+}
+
+const pageByUsage = async (
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
+  const snapshot = await database().collection('users').select().get()
+  const uids = snapshot.docs.map((document) => document.id)
+  const scores = new Map<string, number>()
+  for (let index = 0; index < uids.length; index += 20) {
+    const batch = uids.slice(index, index + 20)
+    const rows = await Promise.all(
+      batch.map(async (uid) => [uid, await usageScore(uid)] as const),
+    )
+    for (const [uid, score] of rows) scores.set(uid, score)
+  }
+  uids.sort(byScore(scores))
+  return pageSorted(uids, cursor, seen, pageSize)
+}
+
+const pageByField = async (
+  sort: TAccountSort,
+  cursor: string | undefined,
+  seen: Set<string> | undefined,
+  pageSize: number,
+) => {
   const field =
     sort === 'name' ? 'displayName' : sort === 'email' ? 'email' : 'createdAt'
   const direction = ['oldest', 'name', 'email'].includes(sort) ? 'asc' : 'desc'
-  let query = database()
-    .collection('users')
-    .orderBy(field, direction)
-    .limit(pageSize + 1)
-  if (cursor) {
-    const cursorSnap = await database().doc(`users/${cursor}`).get()
-    if (cursorSnap.exists) query = query.startAfter(cursorSnap)
+  const ordered = database().collection('users').orderBy(field, direction)
+  // An older app sends only the last account. Keep that path until it reloads.
+  if (!seen) {
+    let query = ordered.limit(pageSize + 1)
+    if (cursor) {
+      const cursorSnap = await database().doc(`users/${cursor}`).get()
+      if (cursorSnap.exists) query = query.startAfter(cursorSnap)
+    }
+    const snapshot = await query.get()
+    return pageOf(
+      snapshot.docs.map((document) => document.id),
+      pageSize,
+    )
   }
-  const snapshot = await query.get()
-  const documents = snapshot.docs.slice(0, pageSize)
-  return {
-    uids: documents.map((document) => document.id),
-    nextCursor:
-      snapshot.docs.length > pageSize ? (documents.at(-1)?.id ?? null) : null,
-  }
+  const snapshot = await ordered.select().get()
+  return pageOf(
+    snapshot.docs
+      .map((document) => document.id)
+      .filter((uid) => !seen.has(uid)),
+    pageSize,
+  )
 }
 
 const accountOf = async (uid: string): Promise<TAccount> => {
@@ -275,10 +408,16 @@ export const staffListAccounts = onCall(async (request) => {
   const body = asRecord(request.data)
   const cursor = asUid(body.cursor)
   const sort = asSort(body.sort)
+  const seen = asSeen(body.seen)
+  const pageSize = asPageSize(body.limit)
   const page =
     sort === 'recent'
-      ? await pageByRecentSignIn(cursor)
-      : await pageByField(sort, cursor)
+      ? await pageByRecentSignIn(cursor, seen, pageSize)
+      : sort === 'plus'
+        ? await pageByPlus(cursor, seen, pageSize)
+        : sort === 'usage'
+          ? await pageByUsage(cursor, seen, pageSize)
+          : await pageByField(sort, cursor, seen, pageSize)
   const accounts = await Promise.all(page.uids.map((uid) => accountOf(uid)))
   return { accounts, nextCursor: page.nextCursor }
 })

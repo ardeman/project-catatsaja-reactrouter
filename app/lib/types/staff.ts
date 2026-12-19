@@ -45,7 +45,11 @@ export type TStaffLookup = {
 }
 
 export type TStaffAccountSort =
-  'newest' | 'oldest' | 'name' | 'email' | 'recent'
+  'newest' | 'oldest' | 'name' | 'email' | 'recent' | 'plus' | 'usage'
+
+export const staffAccountPageSizes = [10, 20, 50] as const
+
+export type TStaffAccountPageSize = (typeof staffAccountPageSizes)[number]
 
 export type TStaffAccountPage = {
   accounts: TStaffAccount[]

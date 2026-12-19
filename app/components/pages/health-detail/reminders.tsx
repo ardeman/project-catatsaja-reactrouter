@@ -1,5 +1,6 @@
 import { BellRing, ChevronDown, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/base/button'
@@ -10,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/base/select'
+import { TimePicker } from '~/components/base/time-picker'
 import { Button as UIButton } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
@@ -118,8 +120,9 @@ export const Reminders = (properties: TRemindersProperties) => {
   const [isAdding, setIsAdding] = useState(false)
   const [kind, setKind] = useState<TReminderKind>('body')
   const [days, setDays] = useState('7')
-  const [time, setTime] = useState('')
   const [isShared, setIsShared] = useState(false)
+  const timeField = useRef<HTMLDivElement>(null)
+  const timeForm = useForm<{ time: string }>({ defaultValues: { time: '' } })
 
   const formatDay = (date: string) =>
     new Intl.DateTimeFormat(i18n.language, {
@@ -154,6 +157,11 @@ export const Reminders = (properties: TRemindersProperties) => {
             .join(' ')
 
   const handleAdd = () => {
+    // The add panel is not a form, so an unfinished time has to stop Save
+    // the same way a form submit would.
+    const timeInput = timeField.current?.querySelector('input')
+    if (timeInput && !timeInput.reportValidity()) return
+    const time = timeForm.getValues('time')
     const count = Math.max(isAhead(kind) ? 0 : 1, Math.round(Number(days) || 0))
     const reminder: THealthReminder =
       kind === 'period'
@@ -173,7 +181,7 @@ export const Reminders = (properties: TRemindersProperties) => {
             }
     onChange([...reminders, reminder])
     setIsAdding(false)
-    setTime('')
+    timeForm.reset({ time: '' })
     setIsShared(false)
   }
 
@@ -376,16 +384,16 @@ export const Reminders = (properties: TRemindersProperties) => {
               />
             </div>
             {!isAhead(kind) && (
-              <div className="grid w-28 gap-1">
-                <Label htmlFor="health-reminder-time">
-                  {t('health.reminders.time')}
-                </Label>
-                <Input
-                  id="health-reminder-time"
-                  type="time"
-                  value={time}
-                  onChange={(event) => setTime(event.target.value)}
-                />
+              <div
+                ref={timeField}
+                className="w-36"
+              >
+                <FormProvider {...timeForm}>
+                  <TimePicker
+                    name="time"
+                    label={t('health.reminders.time')}
+                  />
+                </FormProvider>
               </div>
             )}
           </div>

@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/base/select'
+import { TimePicker } from '~/components/base/time-picker'
 import { Button } from '~/components/ui/button'
 import { Label } from '~/components/ui/label'
 import { THealthMedication, TMedicationCourse } from '~/lib/types/health'
@@ -154,15 +155,15 @@ export const MedicationForm = ({
                   key={index}
                   className="flex items-center gap-1"
                 >
-                  <Input
-                    name={`times.${index}`}
-                    type="time"
-                    label={t('health.medications.form.timeNumber', {
-                      count: index + 1,
-                    })}
-                    labelClassName="sr-only"
-                    className="w-28"
-                  />
+                  <div className="w-36">
+                    <TimePicker
+                      name={`times.${index}`}
+                      label={t('health.medications.form.timeNumber', {
+                        count: index + 1,
+                      })}
+                      hideLabel
+                    />
+                  </div>
                   {times.length > 1 && (
                     <Button
                       type="button"

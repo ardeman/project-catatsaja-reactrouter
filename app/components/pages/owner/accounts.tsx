@@ -23,7 +23,12 @@ import { StaffUsage } from '~/components/base/staff-usage'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Label } from '~/components/ui/label'
 import { useListStaffAccounts } from '~/lib/hooks/use-list-staff-accounts'
-import { TStaffAccount, TStaffAccountSort } from '~/lib/types/staff'
+import {
+  staffAccountPageSizes,
+  TStaffAccount,
+  TStaffAccountPageSize,
+  TStaffAccountSort,
+} from '~/lib/types/staff'
 import { cn } from '~/lib/utils/shadcn'
 
 const sorts: TStaffAccountSort[] = [
@@ -32,7 +37,11 @@ const sorts: TStaffAccountSort[] = [
   'name',
   'email',
   'recent',
+  'plus',
+  'usage',
 ]
+
+const defaultPageSize: TStaffAccountPageSize = 10
 
 const plusEnd = (account: TStaffAccount, now: number) => {
   if (account.plan !== 'plus' || !account.planEndsAt) return
@@ -47,10 +56,12 @@ export const Accounts = () => {
     useListStaffAccounts()
   const [now] = useState(() => Date.now())
   const [sort, setSort] = useState<TStaffAccountSort>('newest')
+  const [pageSize, setPageSize] =
+    useState<TStaffAccountPageSize>(defaultPageSize)
 
   useEffect(() => {
-    void mutate({ sort })
-  }, [mutate, sort])
+    void mutate({ sort, limit: pageSize })
+  }, [mutate, pageSize, sort])
 
   return (
     <Card>
@@ -63,37 +74,74 @@ export const Accounts = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
-        <div className="grid gap-1.5">
-          <Label htmlFor="staff-accounts-sort">
-            {t('staff.accounts.sort')}
-          </Label>
-          <Select
-            value={sort}
-            disabled={isPending}
-            onValueChange={(next) => {
-              if (sorts.includes(next as TStaffAccountSort))
-                setSort(next as TStaffAccountSort)
-            }}
-          >
-            <SelectTrigger
-              id="staff-accounts-sort"
-              className="w-full sm:w-64"
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="grid min-w-0 flex-1 gap-1.5 sm:max-w-72">
+            <Label htmlFor="staff-accounts-sort">
+              {t('staff.accounts.sort')}
+            </Label>
+            <Select
+              value={sort}
+              disabled={isPending}
+              onValueChange={(next) => {
+                if (sorts.includes(next as TStaffAccountSort))
+                  setSort(next as TStaffAccountSort)
+              }}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {sorts.map((option) => (
-                  <SelectItem
-                    key={option}
-                    value={option}
-                  >
-                    {t(`staff.accounts.sorts.${option}`)}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+              <SelectTrigger
+                id="staff-accounts-sort"
+                className="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {sorts.map((option) => (
+                    <SelectItem
+                      key={option}
+                      value={option}
+                    >
+                      {t(`staff.accounts.sorts.${option}`)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-1.5 sm:w-28">
+            <Label htmlFor="staff-accounts-page-size">
+              {t('staff.accounts.pageSize')}
+            </Label>
+            <Select
+              value={String(pageSize)}
+              disabled={isPending}
+              onValueChange={(next) => {
+                const size = Number(next)
+                if (
+                  staffAccountPageSizes.includes(size as TStaffAccountPageSize)
+                )
+                  setPageSize(size as TStaffAccountPageSize)
+              }}
+            >
+              <SelectTrigger
+                id="staff-accounts-page-size"
+                className="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {staffAccountPageSizes.map((option) => (
+                    <SelectItem
+                      key={option}
+                      value={String(option)}
+                    >
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         {!loaded && isPending ? (
           <p className="text-sm text-muted-foreground">{t('loading')}</p>
@@ -167,7 +215,14 @@ export const Accounts = () => {
             variant="secondary"
             disabled={isPending}
             isLoading={isPending}
-            onClick={() => void mutate({ cursor: nextCursor, sort })}
+            onClick={() =>
+              void mutate({
+                cursor: nextCursor,
+                seen: accounts.map((account) => account.uid),
+                sort,
+                limit: pageSize,
+              })
+            }
           >
             {t('staff.accounts.more')}
           </Button>

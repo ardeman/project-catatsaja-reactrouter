@@ -25,6 +25,8 @@ type TProperties = {
   // Holds a time as HH:MM.
   name: string
   label?: string
+  // Keeps the label as the field's name without showing it.
+  hideLabel?: boolean
   required?: boolean
   defaultOpen?: boolean
 }
@@ -86,7 +88,7 @@ const TimeColumn = ({
 }
 
 export const TimePicker = (properties: TProperties) => {
-  const { name, label, required, defaultOpen = false } = properties
+  const { name, label, hideLabel, required, defaultOpen = false } = properties
   const { control } = useFormContext()
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(defaultOpen)
@@ -111,7 +113,7 @@ export const TimePicker = (properties: TProperties) => {
         }
         return (
           <FormItem className="min-w-0 [&>:not([hidden])~:not([hidden])]:mt-1">
-            {label && (
+            {label && !hideLabel && (
               <FormLabel>
                 {label} {required && <sup className="text-destructive">*</sup>}
               </FormLabel>

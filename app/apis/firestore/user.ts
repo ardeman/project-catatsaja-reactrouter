@@ -25,7 +25,7 @@ import {
 
 import { auth } from '~/lib/configs/firebase'
 import { firestore } from '~/lib/configs/firestore'
-import { TDateFormat } from '~/lib/types/date'
+import { TDateFormat, TWeekStart } from '~/lib/types/date'
 import {
   TCurrencyFormatRequest,
   TUpdateAppearanceRequest,
@@ -268,7 +268,10 @@ export const updateCurrencyFormat = async (data: TCurrencyFormatRequest) => {
   })
 }
 
-export const updateDateFormat = async (data: TDateFormat) => {
+export const updateDateFormat = async (data: {
+  dateFormat?: TDateFormat
+  weekStartsOn?: TWeekStart
+}) => {
   if (!firestore) {
     throw new Error('Firebase Firestore is not initialized.')
   }
@@ -277,7 +280,7 @@ export const updateDateFormat = async (data: TDateFormat) => {
   }
   const reference = doc(firestore, 'users', auth.currentUser.uid)
   return await updateDoc(reference, {
-    dateFormat: data,
+    ...data,
     updatedAt: new Date(),
   })
 }

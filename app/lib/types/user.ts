@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { TLook } from '~/lib/constants/looks'
 import { TMenuSide, TNavPage } from '~/lib/constants/navigation'
 import { Theme, Size } from '~/lib/contexts/theme'
-import { TDateFormat } from '~/lib/types/date'
+import { TDateFormat, TWeekStart } from '~/lib/types/date'
 import { TBmiStandard, TLabUnits } from '~/lib/types/health'
 import { TCurrencyFormatRequest } from '~/lib/types/settings'
 import {
@@ -40,6 +40,8 @@ export type TUserResponse = {
   lookOnboardingDone?: boolean
   plusTrial?: boolean
   dateFormat?: TDateFormat
+  // First day of the calendar week. Missing follows the language.
+  weekStartsOn?: TWeekStart
   currencyFormat?: TCurrencyFormatRequest
   // Main pages in the person's order, and the one the app opens on.
   navOrder?: TNavPage[]

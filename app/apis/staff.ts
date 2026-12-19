@@ -4,6 +4,7 @@ import { functions } from '~/lib/configs/functions'
 import {
   TStaffAccount,
   TStaffAccountPage,
+  TStaffAccountPageSize,
   TStaffAccountSort,
   TStaffLookup,
   TStaffOverview,
@@ -20,7 +21,9 @@ export const lookupStaffAccount = (email: string) =>
 
 export const listStaffAccounts = (request: {
   cursor?: string
+  seen?: string[]
   sort: TStaffAccountSort
+  limit: TStaffAccountPageSize
 }) => call<typeof request, TStaffAccountPage>('staffListAccounts', request)
 
 export const getStaffOverview = () =>

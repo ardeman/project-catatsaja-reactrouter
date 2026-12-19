@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/base/select'
+import { TimePicker } from '~/components/base/time-picker'
 import { Button } from '~/components/ui/button'
 import { Label } from '~/components/ui/label'
 import {
@@ -324,10 +325,9 @@ export const HealthEntryForm = ({
                 />
               </div>
             ) : (
-              <div className="w-28">
-                <Input
+              <div className="w-36">
+                <TimePicker
                   name="time"
-                  type="time"
                   label={t('health.form.time')}
                 />
               </div>
