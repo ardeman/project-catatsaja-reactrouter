@@ -19,8 +19,8 @@
   --crepe-color-selected: --theme(--color-input);
   --crepe-color-inline-area: --theme(--color-accent);
 
-  --crepe-font-title: --theme(--font-serif);
-  --crepe-font-default: --theme(--font-sans);
+  --crepe-font-title: var(--look-display, --theme(--font-serif));
+  --crepe-font-default: var(--look-font, --theme(--font-sans));
   --crepe-font-code: --theme(--font-mono);
 
   --crepe-shadow-1:

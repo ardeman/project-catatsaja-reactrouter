@@ -11,10 +11,14 @@ import {
   CardTitle,
 } from '~/components/base/card'
 import { ChoiceCards } from '~/components/base/choice-cards'
+import { LookPicker } from '~/components/base/look-picker'
+import { PlusNote } from '~/components/base/plus-note'
 import { SaveStatus, TSaveStatus } from '~/components/base/save-status'
+import { TLook } from '~/lib/constants/looks'
 import { appName } from '~/lib/constants/metadata'
 import { Size, Theme, useTheme } from '~/lib/contexts/theme'
 import { useUserData } from '~/lib/hooks/use-get-user'
+import { usePlan } from '~/lib/hooks/use-plan'
 import { useUpdateAppearance } from '~/lib/hooks/use-update-appearance'
 import { TUpdateAppearanceRequest } from '~/lib/types/settings'
 import { languageOptions } from '~/localization/i18n'
@@ -26,7 +30,18 @@ const sizeSamples = { small: 'text-sm', medium: 'text-base', large: 'text-xl' }
 // Each choice applies and saves right away; there is nothing to submit.
 export const Appearance = () => {
   const { t } = useTranslation()
-  const { theme, size, setTheme, setSize } = useTheme()
+  const {
+    theme,
+    size,
+    style,
+    previewStyle,
+    setTheme,
+    setSize,
+    setStyle,
+    startPreview,
+    endPreview,
+  } = useTheme()
+  const { hasPlus } = usePlan()
   const { mutate } = useUpdateAppearance()
   const { data: userData } = useUserData()
   const [status, setStatus] = useState<TSaveStatus>('idle')
@@ -39,6 +54,7 @@ export const Appearance = () => {
   }))
   // The latest choice, so quick changes in a row each save all three.
   const latest = useRef(choice)
+  const shownStyle = previewStyle ?? (hasPlus ? style : 'default')
 
   useEffect(() => {
     if (!userData) return
@@ -61,6 +77,28 @@ export const Appearance = () => {
       void i18next.changeLanguage(change.language)
     setStatus('saving')
     const isSaved = await mutate(next)
+    setStatus(isSaved ? 'saved' : 'error')
+  }
+
+  const handleStyle = async (next: TLook) => {
+    if (next === 'default') {
+      endPreview()
+      if (hasPlus) {
+        setStyle('default')
+        setStatus('saving')
+        const isSaved = await mutate({ ...latest.current, style: 'default' })
+        setStatus(isSaved ? 'saved' : 'error')
+      }
+      return
+    }
+    if (!hasPlus) {
+      startPreview(next)
+      return
+    }
+    endPreview()
+    setStyle(next)
+    setStatus('saving')
+    const isSaved = await mutate({ ...latest.current, style: next })
     setStatus(isSaved ? 'saved' : 'error')
   }
 
@@ -132,6 +170,18 @@ export const Appearance = () => {
             ),
           }))}
         />
+        <div className="grid gap-2">
+          <p className="text-sm font-medium">
+            {t('settings.appearance.form.style.selector')}
+          </p>
+          <LookPicker
+            value={shownStyle}
+            onChange={(value) => void handleStyle(value)}
+          />
+          {!hasPlus && (
+            <PlusNote>{t('settings.appearance.form.style.plus')}</PlusNote>
+          )}
+        </div>
       </CardContent>
     </Card>
   )

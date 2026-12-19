@@ -37,7 +37,7 @@ Notes, tasks, finances, health logs, sharing, accounts and currency settings are
 - **End-to-end encryption:** notes, tasks, books and health logs encrypted on the device (Web Crypto) so nobody else, including the database, can read them; a passphrase, a recovery code and optional passkey unlock; shared items sealed for each person; on for new accounts, opt-in in Settings → Account for existing ones, and can be turned off again; works alongside unencrypted accounts, sharing both ways.
 - **Accounts:** email and password sign-up with email verification, Google sign-in and linking, forgot password, change email, change password, display name, and the Google profile photo when signing in with Google.
 - **Find account and manage site:** people named as staff find an account by email and set Plus. The owner also sees the account list, turns maintenance on or off, and names admins. Encrypted item content stays unreadable.
-- **Appearance:** light, dark or system theme, three text sizes, English or Bahasa Indonesia; previewed before saving and kept per user.
+- **Appearance:** light, dark or system theme, three text sizes, English or Bahasa Indonesia; Plus visual styles, which free accounts can preview; kept per user. A new account gets 3 days of Plus and, after encryption, chooses a theme and a style.
 - **Finances:** books (for a month, a trip, a project) of income and expense entries with categories, quantity and date; totals and balance in the book's currency; entries in other currencies keep the exchange rate used, so totals never shift; pin and share like notes.
 - **Gemini helpers** (Firebase AI Logic, opt-in after a one-time notice that can be taken back in Settings → Account; something is sent only when the person uses a feature, and the result is checked before anything changes):
   - **Receipt scanning:** in a finance book, a photo of a receipt is read by Gemini (Firebase AI Logic) into one entry for its total or one per item (choosing which items to add), checked before adding (discounts per item, the date checked; clearer product names in the person's language when the printed wording is cryptic or in another language); categories still come from the on-device suggestions.
@@ -267,7 +267,7 @@ app/
   localization/       i18next setup; locales/<en|id>/common.json and zod.json
   styles/             tailwind.css (Tailwind 4 config: theme, plugins, colours), Milkdown editor theme
 public/               Icons (generated), site.webmanifest (generated), sw.js (offline start, push notifications), robots.txt, sitemap.xml
-functions/            Cloud Functions (own pnpm workspace package, Node 24, asia-southeast2 beside Firestore) that send push notifications, deliver Plus, and serve the admin and owner pages
+functions/            Cloud Functions (own pnpm workspace package, Node 24, asia-southeast2 beside Firestore) that send push notifications, deliver Plus, grant a new account's 3-day Plus trial, and serve the admin and owner pages
 scripts/              generate-manifest.mjs, generate-icons.mjs and the logo's vector master (icon/logo.svg)
 firestore.rules       Security rules (owner and read/write permission lists)
 firestore.indexes.json

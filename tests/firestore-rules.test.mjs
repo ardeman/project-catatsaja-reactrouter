@@ -125,6 +125,25 @@ describe('users', () => {
         .doc(`users/${OWNER}`)
         .update({ plan: firebase.firestore.FieldValue.delete() }),
     )
+    await assertFails(
+      as(OWNER).doc(`users/${OWNER}`).update({ plusTrial: true }),
+    )
+    await assertFails(
+      as(UNREGISTERED)
+        .doc(`users/${UNREGISTERED}`)
+        .set({ uid: UNREGISTERED, plusTrial: true }),
+    )
+    await assertSucceeds(
+      as(OWNER).doc(`users/${OWNER}`).update({ lookOnboardingDone: true }),
+    )
+  })
+
+  test('Plus trial records are server-only', async () => {
+    const path = `plusTrials/${OWNER}`
+    await assertFails(as(OWNER).doc(path).set({ grantedAt: new Date() }))
+    await seed(path, { grantedAt: new Date() })
+    await assertFails(as(OWNER).doc(path).get())
+    await assertFails(as(OWNER).doc(path).delete())
   })
 
   test('the sealed private key is private to its owner', async () => {

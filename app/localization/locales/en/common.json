@@ -1,5 +1,12 @@
 {
   "loading": "Loading…",
+  "onboarding": {
+    "look": {
+      "title": "Choose how the app looks",
+      "description": "Your new account includes 3 days of Plus. Pick a theme and a style; you can change both later in Settings.",
+      "continue": "Continue"
+    }
+  },
   "time": {
     "created": "Created {{time}}",
     "edited": "Edited {{time}}"
@@ -918,6 +925,7 @@
       "steps": [
         "Sign up with your email and a password (then open the link in the verification email), or sign in with Google.",
         "New accounts are offered end-to-end encryption right after signing up: choose a passphrase and save the recovery code somewhere safe, or continue without it and turn it on later.",
+        "A new account includes 3 days of Plus. After the encryption step you choose a theme and a style; you can change both later in Settings.",
         "Choose Install app on the home page or in the account menu to add Catat Saja to your phone or computer. It opens even when you are offline.",
         "Everything saves itself as you type. The \"Saving…\" and \"Saved\" status next to the date shows when it is done."
       ]
@@ -1010,7 +1018,7 @@
       "title": "Settings",
       "description": "Open Settings from the side menu, or from the account menu (your photo) on a phone.",
       "steps": [
-        "General: your name and photo; light, dark or system theme; text size and language; the menu order and the page the app opens on.",
+        "General: your name and photo; light, dark or system theme; text size, language and style; the menu order and the page the app opens on.",
         "Account: your email, password, linking Google, encryption and passkeys, and the AI features.",
         "Currency: your currencies and their rates, and how amounts are written.",
         "Health: how health results are judged and shown."
@@ -1083,7 +1091,7 @@
     },
     "settings": {
       "title": "Settings",
-      "settings-sections": "Settings has four parts: General (name, theme, language, menu), Account (email, password, encryption, AI features), Currency and Health.",
+      "settings-sections": "Settings has four parts: General (name, theme, style, language, menu), Account (email, password, encryption, AI features), Currency and Health.",
       "account": "Settings and more are in your account menu. Choose Page guide there to see this again."
     }
   },
@@ -1105,7 +1113,7 @@
   "termsOfService": {
     "paragraph1": "By accessing <span>{{appName}}</span> you agree to use the application legally and responsibly.",
     "paragraph2": "The service is provided as is, without warranties, and we may suspend accounts for misuse or security issues.",
-    "plus": "Catat Saja Plus is optional prepaid access for 1, 3 or 12 months. It does not renew by itself, and new time is added after any you already have. When it ends, what you wrote stays and the core of the app stays free. You pay through Dahlunas, the shop run by the same owner, under its terms. You can ask for a full refund within 7 days of paying; Plus from that purchase then ends.",
+    "plus": "Catat Saja Plus is optional prepaid access for 1, 3 or 12 months. New accounts get 3 days of Plus. It does not renew by itself, and new time is added after any you already have. When it ends, what you wrote stays and the core of the app stays free. You pay through Dahlunas, the shop run by the same owner, under its terms. You can ask for a full refund within 7 days of paying; Plus from that purchase then ends.",
     "paragraph3": "We may change these terms at any time; continuing to use the app means you accept the changes."
   },
   "settings": {
@@ -1135,6 +1143,36 @@
           "small": "Small",
           "medium": "Medium",
           "large": "Large"
+        },
+        "style": {
+          "selector": "Style",
+          "plus": "Styles other than the current look need Catat Saja Plus. You can preview any of them.",
+          "previewing": "Previewing {{name}}",
+          "keep": "Keep this look",
+          "back": "Back to current look",
+          "default": "Current look",
+          "claymorphism": "Claymorphism",
+          "cybercore": "Cybercore",
+          "neo-brutalism": "Neo-Brutalism",
+          "scrapbook": "Scrapbook",
+          "surrealism": "Surrealism",
+          "y2k": "Y2K Aesthetic",
+          "pixel-art": "Pixel Art",
+          "synthwave": "Synthwave",
+          "glassmorphism": "Glassmorphism",
+          "neumorphism": "Neumorphism",
+          "bento-grid": "Bento Grid",
+          "editorial": "Editorial Design",
+          "swiss": "Swiss Design",
+          "minimalism": "Minimalism",
+          "maximalism": "Maximalism",
+          "luxury": "Luxury Typography",
+          "conceptual-sketch": "Conceptual Sketch",
+          "ethereal": "Ethereal",
+          "bohemian": "Bohemian",
+          "victorian": "Victorian",
+          "cyberpunk": "Cyberpunk",
+          "wabi-sabi": "Wabi-Sabi"
         }
       }
     },
@@ -1315,7 +1353,7 @@
     },
     "subtitle": "Your profile, look, account, security, health and currencies.",
     "sections": {
-      "general": "Profile, theme, text size, language and menu",
+      "general": "Profile, theme, style, text size, language and menu",
       "account": "Email, sign-in and encryption",
       "health": "BMI categories and lab units",
       "currency": "Number format and rates"
@@ -2317,7 +2355,7 @@
     "info": {
       "open": "What is Plus?",
       "title": "Catat Saja Plus",
-      "description": "Optional prepaid access, with no automatic renewal, that pays for what costs money to run. Everything you use now stays free.",
+      "description": "Optional prepaid access, with no automatic renewal, that pays for what costs money to run. New accounts get 3 days of Plus to try. Everything you use now stays free.",
       "adds": {
         "title": "What Plus adds",
         "items": [
@@ -2326,6 +2364,7 @@
           "Savings goals, with what to put aside each payday",
           "Keywords, to total the entries whose description has them",
           "Copying these from another book",
+          "Visual styles for the signed-in app",
           "Later: more Gemini uses, health reports as PDF, finance exports and yearly reports, and a family plan"
         ]
       },
@@ -2336,6 +2375,7 @@
           "Sharing, and end-to-end encryption",
           "Finance analysis: charts, categories, comparisons and accounts",
           "Gemini helpers, within a limit",
+          "The current look, with light, dark or system theme, text size and language",
           "Seeing a book's groups, budgets, goals and keywords someone with Plus added"
         ]
       },

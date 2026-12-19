@@ -43,7 +43,7 @@ export const MasonryGrid = (properties: TLayoutProperties) => {
       )}
       <div
         ref={gridReference}
-        className="relative mx-auto w-full"
+        className="collection-masonry relative mx-auto w-full"
       >
         {children}
       </div>

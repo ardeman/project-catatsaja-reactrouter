@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { TLook } from '~/lib/constants/looks'
 import { TMenuSide, TNavPage } from '~/lib/constants/navigation'
 import { Theme, Size } from '~/lib/contexts/theme'
 import { TBmiStandard, TLabUnits } from '~/lib/types/health'
@@ -17,6 +18,7 @@ export type TUpdateAppearanceRequest = {
   theme: Theme
   size: Size
   language: string
+  style?: TLook
 }
 
 export type TUpdateNavigationRequest = {

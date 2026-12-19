@@ -220,7 +220,10 @@ export const staffSetPlus = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'Months must be 1, 3 or 12')
   }
 
-  await profile.set({ plan: 'plus', planEndsAt }, { merge: true })
+  await profile.set(
+    { plan: 'plus', planEndsAt, plusTrial: FieldValue.delete() },
+    { merge: true },
+  )
   await writeAudit(staff, 'plus.grant', {
     target: uid,
     targetEmail: String(snapshot.get('email') ?? ''),
@@ -240,6 +243,7 @@ export const staffRevokePlus = onCall(async (request) => {
   await profile.update({
     plan: FieldValue.delete(),
     planEndsAt: FieldValue.delete(),
+    plusTrial: FieldValue.delete(),
   })
   await writeAudit(staff, 'plus.revoke', {
     target: uid,

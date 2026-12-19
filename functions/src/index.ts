@@ -21,6 +21,8 @@ import {
 } from './plus.js'
 import { invitationText, reminderText, TKind, TLang } from './text.js'
 
+export { grantPlusTrial } from './plus-trial.js'
+
 export {
   staffListAccounts,
   staffLookup,
@@ -307,7 +309,11 @@ export const deliverPlus = onRequest(
         })
         transaction.set(
           profile,
-          { plan: 'plus', planEndsAt: endsAt },
+          {
+            plan: 'plus',
+            planEndsAt: endsAt,
+            plusTrial: FieldValue.delete(),
+          },
           { merge: true },
         )
       })

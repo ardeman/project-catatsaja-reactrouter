@@ -16,10 +16,17 @@ export const releases: TRelease[] = [
   {
     date: '2026-12-19',
     title: {
-      en: 'Change your password',
-      id: 'Ubah kata sandimu',
+      en: 'Visual styles and your password',
+      id: 'Gaya tampilan dan kata sandimu',
     },
     changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'Settings → Appearance has visual styles for the signed-in app. The current look stays free; other styles need Plus, and you can preview them first. Icons follow the style you pick. A new account gets 3 days of Plus, and after the encryption step you choose a theme and a style. The menu, icon bar, badges, language tags and account sheet now follow the style’s corners too.',
+          id: 'Pengaturan → Tampilan punya gaya visual untuk aplikasi setelah masuk. Tampilan saat ini tetap gratis; gaya lain memerlukan Plus, dan kamu bisa melihat pratinjaunya dulu. Ikon mengikuti gaya yang kamu pilih. Akun baru mendapat Plus selama 3 hari, dan setelah langkah enkripsi kamu memilih tema dan gaya. Menu, bilah ikon, lencana, label bahasa, dan lembar akun kini juga mengikuti sudut gaya itu.',
+        },
+      },
       {
         kind: 'new',
         text: {

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { protectedPages } from '~/lib/configs/page'
+import { lookLayout, lookStorageKey, looks } from '~/lib/constants/looks'
 import { favicons, themeColors } from '~/lib/constants/metadata'
 import {
   lastVisitStorageKey,
@@ -38,6 +39,16 @@ const themeScript = `(() => {
     const size = localStorage.getItem('tailwind-size')
     const sizes = { small: '87.5%', large: '112.5%' }
     if (sizes[size]) document.documentElement.style.setProperty('--base-size', sizes[size])
+    // Saved Plus looks apply only in the signed-in app, before the first paint.
+    const lookPages = ${JSON.stringify([...protectedPages])}
+    const lookIds = ${JSON.stringify(looks.filter((look) => look !== 'default'))}
+    const lookLayouts = ${JSON.stringify(lookLayout)}
+    const lookPath = '/' + (location.pathname.split('/').filter(Boolean)[0] || '')
+    const look = localStorage.getItem('${lookStorageKey}')
+    if (lookPages.includes(lookPath) && lookIds.includes(look)) {
+      document.documentElement.dataset.style = look
+      document.documentElement.dataset.layout = lookLayouts[look]
+    }
     // Theme first, so the page left behind shows only its background in
     // the right colour: the browser keeps rendering it until the next page
     // arrives, so its content is hidden rather than flashing past.

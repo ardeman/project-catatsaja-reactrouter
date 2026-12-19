@@ -9,6 +9,7 @@ import { rememberSignedIn } from '~/lib/constants/navigation'
 import { clearAllDrafts } from '~/lib/utils/drafts'
 import { endSession } from '~/lib/utils/encryption-session'
 import { getErrorMessage } from '~/lib/utils/firebase-error'
+import { forgetLook } from '~/lib/utils/look'
 import { forgetDeviceKey } from '~/lib/utils/push-device'
 import { startSigningOut, stopSigningOut } from '~/lib/utils/signing-out'
 
@@ -60,6 +61,7 @@ export const useLogout = () => {
       await signOut(auth)
       clearAllDrafts()
       rememberSignedIn(false)
+      forgetLook()
       // The Firestore connection is closed: start the page again.
       location.assign('/auth/sign-in')
     } catch (error: unknown) {

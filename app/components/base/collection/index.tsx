@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router'
 import { Button } from '~/components/base/button'
 import { LoadingSpinner } from '~/components/base/loading-spinner'
 import { Invitations } from '~/components/layouts/invitations'
+import { useTheme } from '~/lib/contexts/theme'
 import { cn } from '~/lib/utils/shadcn'
 
 import { ITEM_CLASS, MasonryGrid, TLayoutProperties } from './masonry.client'
@@ -22,9 +23,20 @@ const Grid = (properties: TLayoutProperties) => (
         {properties.heading}
       </h2>
     )}
-    <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+    <div className="collection-grid grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
       {properties.children}
     </div>
+  </div>
+)
+
+const StyleGrid = (properties: TLayoutProperties) => (
+  <div className="mx-auto w-full max-w-(--breakpoint-2xl) space-y-3">
+    {properties.heading && (
+      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {properties.heading}
+      </h2>
+    )}
+    <div className="collection-grid">{properties.children}</div>
   </div>
 )
 
@@ -45,6 +57,7 @@ export const Collection = <T extends TCollectionItem>(
     onCreate,
   } = properties
   const { t } = useTranslation()
+  const { layoutFamily } = useTheme()
   const [searchParameters, setSearchParameters] = useSearchParams()
   const query = (searchParameters.get('q') || '').trim()
 
@@ -62,7 +75,12 @@ export const Collection = <T extends TCollectionItem>(
   const pinned = active.filter((item) => item.isPinned)
   const others = active.filter((item) => !item.isPinned)
   const [isArchiveOpen, setIsArchiveOpen] = useState(false)
-  const Layout = layout === 'masonry' ? MasonryGrid : Grid
+  const Layout =
+    layoutFamily === 'default'
+      ? layout === 'masonry'
+        ? MasonryGrid
+        : Grid
+      : StyleGrid
 
   const clearSearch = () => {
     setSearchParameters(

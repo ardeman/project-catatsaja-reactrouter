@@ -5,14 +5,19 @@ import { Outlet } from 'react-router'
 import { fetchUserData } from '~/apis/firestore/user'
 import { ScreenGuideProvider } from '~/components/base/screen-guide'
 import { EncryptionGate } from '~/components/layouts/encryption-gate'
+import { LookOnboarding } from '~/components/layouts/look-onboarding'
+import { LookPreview } from '~/components/layouts/look-preview'
 import { MaintenanceGate } from '~/components/layouts/maintenance-gate'
 import { Navbar } from '~/components/layouts/navbar'
 import { PullToRefresh } from '~/components/layouts/pull-to-refresh'
 import { PushPrompt } from '~/components/layouts/push-prompt'
+import { isLook } from '~/lib/constants/looks'
 import { rememberStartPage } from '~/lib/constants/navigation'
 import { useTheme } from '~/lib/contexts/theme'
 import { useUserData } from '~/lib/hooks/use-get-user'
+import { usePlan } from '~/lib/hooks/use-plan'
 import { useRefreshUserData } from '~/lib/hooks/use-refresh-user-data'
+import { forgetLook, rememberLook } from '~/lib/utils/look'
 
 export const clientLoader = async () => {
   try {
@@ -24,12 +29,20 @@ export const clientLoader = async () => {
 
 const Main = () => {
   const { data: userData } = useUserData()
-  const { setTheme, setSize } = useTheme()
+  const { hasPlus } = usePlan()
+  const { setTheme, setSize, setStyle, setHasPlusLooks, setIsStylesActive } =
+    useTheme()
   const savedTheme = userData?.theme
   const savedSize = userData?.size
+  const savedStyle = isLook(userData?.style) ? userData.style : 'default'
   const savedLanguage = userData?.language
   const savedStartPage = userData?.startPage
   useRefreshUserData()
+
+  useEffect(() => {
+    setIsStylesActive(true)
+    return () => setIsStylesActive(false)
+  }, [setIsStylesActive])
 
   // Apply the saved appearance only when it changes (sign-in, saving). It
   // must not run on every render: the settings page previews other values,
@@ -41,6 +54,16 @@ const Main = () => {
   useEffect(() => {
     if (savedSize) setSize(savedSize)
   }, [savedSize, setSize])
+
+  useEffect(() => {
+    setHasPlusLooks(hasPlus)
+    if (!userData) return
+    setStyle(savedStyle)
+    // Keep the look in this browser only while Plus can use it, so the
+    // next visit does not flash a look the account can no longer wear.
+    if (hasPlus) rememberLook(savedStyle)
+    else forgetLook()
+  }, [hasPlus, savedStyle, setHasPlusLooks, setStyle, userData])
 
   useEffect(() => {
     if (savedLanguage && i18next.language !== savedLanguage)
@@ -58,12 +81,15 @@ const Main = () => {
       <main className="app-background isolate flex min-h-dvh w-full flex-col pt-(--top-inset) pb-[calc(5rem+var(--nav-bottom))] md:flex-row md:pt-0 md:pb-0">
         <Navbar />
         <div className="flex min-w-0 flex-1 flex-col">
+          <LookPreview />
           <PullToRefresh />
           <MaintenanceGate>
             <EncryptionGate>
-              <PushPrompt>
-                <Outlet />
-              </PushPrompt>
+              <LookOnboarding>
+                <PushPrompt>
+                  <Outlet />
+                </PushPrompt>
+              </LookOnboarding>
             </EncryptionGate>
           </MaintenanceGate>
         </div>

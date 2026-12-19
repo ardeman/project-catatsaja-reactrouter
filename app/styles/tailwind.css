@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './looks.css';
 
 @plugin '@tailwindcss/typography';
 

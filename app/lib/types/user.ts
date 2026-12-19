@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { TLook } from '~/lib/constants/looks'
 import { TMenuSide, TNavPage } from '~/lib/constants/navigation'
 import { Theme, Size } from '~/lib/contexts/theme'
 import { TDateFormat } from '~/lib/types/date'
@@ -33,6 +34,11 @@ export type TUserResponse = {
   language?: string
   theme?: Theme
   size?: Size
+  style?: TLook
+  // Set when the new-account look step is finished. The trial marker
+  // `plusTrial` is written only by the server.
+  lookOnboardingDone?: boolean
+  plusTrial?: boolean
   dateFormat?: TDateFormat
   currencyFormat?: TCurrencyFormatRequest
   // Main pages in the person's order, and the one the app opens on.

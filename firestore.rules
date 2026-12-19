@@ -175,11 +175,12 @@ service cloud.firestore {
         || isDeclineUpdate();
     }
 
-    // Catat Saja Plus (`plan` and when it ends, `planEndsAt`) is written
-    // only by a server, on a payment, or by hand in the Firebase console:
-    // never by the person.
+    // Catat Saja Plus (`plan` and when it ends, `planEndsAt`) and the
+    // new-account trial marker (`plusTrial`) are written only by a server,
+    // on a payment or a trial, or by hand in the Firebase console: never
+    // by the person.
     function planKeys() {
-      return ['plan', 'planEndsAt'];
+      return ['plan', 'planEndsAt', 'plusTrial'];
     }
 
     // Profiles are read one at a time, by id (the people an item is shared
@@ -235,6 +236,11 @@ service cloud.firestore {
           && request.resource.data.get('lang', 'en') in ['en', 'id']
           && request.resource.data.updatedAt is timestamp;
       }
+    }
+
+    // One Plus trial per account, written only by the server.
+    match /plusTrials/{userId} {
+      allow read, write: if false;
     }
 
     // Push notifications waiting to be sent, read and deleted only by the

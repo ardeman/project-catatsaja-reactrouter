@@ -1,0 +1,1364 @@
+/* Per-user looks for the signed-in app. Tokens follow the same names as
+   tailwind.css; surfaces still go through .glass-* so components stay put. */
+
+html[data-style] {
+  --look-font: var(--font-sans);
+  /* Cards use rounded-xl / rounded-2xl, which otherwise ignore --radius. */
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  /* One corner cannot take a four-value --radius. */
+  --look-corner: var(--radius);
+}
+
+/* Pills, circles and the account sheet keep the default look's corners.
+   A chosen style draws them with its own radius, so a square look is
+   square on the menu, the icon bar, badges and the sheet.
+   Tailwind's bare `rounded` is a fixed 4px, and a variant such as
+   `max-md:rounded-full` is a different class from `rounded-full`. */
+html[data-style] .rounded,
+html[data-style] .rounded-full,
+html[data-style] .rounded-\[3px\],
+html[data-style] .rounded-\[4px\] {
+  border-radius: var(--radius);
+}
+
+html[data-style] .rounded-t-3xl,
+html[data-style] .rounded-t-\[10px\] {
+  border-top-left-radius: var(--look-corner);
+  border-top-right-radius: var(--look-corner);
+}
+
+html[data-style] .rounded-l-full,
+html[data-style] .rounded-l-\[4px\] {
+  border-top-left-radius: var(--look-corner);
+  border-bottom-left-radius: var(--look-corner);
+}
+
+html[data-style] .rounded-r-full,
+html[data-style] .rounded-r-\[4px\] {
+  border-top-right-radius: var(--look-corner);
+  border-bottom-right-radius: var(--look-corner);
+}
+
+html[data-style] .before\:rounded-full::before,
+html[data-style] .after\:rounded-full::after {
+  border-radius: var(--radius);
+}
+
+html[data-style] :not(pre) > code {
+  border-radius: var(--radius);
+}
+
+@media (width < 48rem) {
+  html[data-style] .max-md\:rounded-full {
+    border-radius: var(--radius);
+  }
+}
+
+html[data-style] body,
+html[data-style] .font-sans {
+  font-family: var(--look-font);
+}
+
+html[data-style] h1,
+html[data-style] h2,
+html[data-style] [data-slot='card-title'] {
+  font-family: var(--look-display, var(--look-font));
+}
+
+/* Claymorphism */
+html[data-style='claymorphism'] {
+  --look-font: Nunito, ui-rounded, sans-serif;
+  --background: 270 40% 97%;
+  --foreground: 272 45% 22%;
+  --card: 270 40% 97%;
+  --card-foreground: 272 45% 22%;
+  --popover: 270 45% 98%;
+  --popover-foreground: 272 45% 22%;
+  --primary: 270 70% 62%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 270 35% 93%;
+  --secondary-foreground: 272 45% 22%;
+  --muted: 270 30% 93%;
+  --muted-foreground: 272 18% 40%;
+  --accent: 270 40% 92%;
+  --accent-foreground: 272 45% 22%;
+  --border: 270 25% 86%;
+  --input: 270 25% 86%;
+  --ring: 270 70% 50%;
+  --radius: 1.6rem;
+  --page: #efe6fb;
+}
+html[data-style='claymorphism'].dark {
+  --background: 272 28% 12%;
+  --foreground: 270 40% 96%;
+  --card: 272 28% 12%;
+  --card-foreground: 270 40% 96%;
+  --popover: 272 26% 14%;
+  --popover-foreground: 270 40% 96%;
+  --primary: 270 70% 70%;
+  --primary-foreground: 272 45% 12%;
+  --secondary: 272 20% 18%;
+  --secondary-foreground: 270 40% 96%;
+  --muted: 272 20% 18%;
+  --muted-foreground: 270 16% 72%;
+  --accent: 272 20% 20%;
+  --accent-foreground: 270 40% 96%;
+  --border: 272 16% 24%;
+  --input: 272 16% 24%;
+  --ring: 270 70% 70%;
+  --page: #1a1224;
+}
+
+/* Cybercore */
+html[data-style='cybercore'] {
+  --look-font: 'Share Tech Mono', ui-monospace, monospace;
+  --background: 140 30% 96%;
+  --foreground: 140 40% 12%;
+  --card: 140 30% 96%;
+  --card-foreground: 140 40% 12%;
+  --popover: 140 25% 97%;
+  --popover-foreground: 140 40% 12%;
+  --primary: 142 70% 32%;
+  --primary-foreground: 140 40% 96%;
+  --secondary: 140 20% 90%;
+  --secondary-foreground: 140 40% 12%;
+  --muted: 140 18% 90%;
+  --muted-foreground: 140 12% 32%;
+  --accent: 140 22% 88%;
+  --accent-foreground: 140 40% 12%;
+  --border: 142 30% 40%;
+  --input: 142 30% 40%;
+  --ring: 142 70% 32%;
+  --radius: 0.15rem;
+  --page: #e7f6ec;
+}
+html[data-style='cybercore'].dark {
+  --background: 140 40% 5%;
+  --foreground: 140 50% 78%;
+  --card: 140 40% 5%;
+  --card-foreground: 140 50% 78%;
+  --popover: 140 35% 7%;
+  --popover-foreground: 140 50% 78%;
+  --primary: 142 70% 45%;
+  --primary-foreground: 140 40% 6%;
+  --secondary: 140 25% 10%;
+  --secondary-foreground: 140 50% 78%;
+  --muted: 140 25% 10%;
+  --muted-foreground: 140 20% 62%;
+  --accent: 140 25% 12%;
+  --accent-foreground: 140 50% 78%;
+  --border: 142 40% 28%;
+  --input: 142 40% 28%;
+  --ring: 142 70% 45%;
+  --page: #04140c;
+}
+
+/* Neo-Brutalism */
+html[data-style='neo-brutalism'] {
+  --look-font: 'Space Grotesk', ui-sans-serif, sans-serif;
+  --background: 54 90% 96%;
+  --foreground: 0 0% 7%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 7%;
+  --primary: 54 96% 55%;
+  --primary-foreground: 0 0% 7%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 48 40% 92%;
+  --muted-foreground: 0 0% 25%;
+  --accent: 330 90% 70%;
+  --accent-foreground: 0 0% 7%;
+  --border: 0 0% 7%;
+  --input: 0 0% 7%;
+  --ring: 0 0% 7%;
+  --radius: 0.2rem;
+  --page: #fff7c2;
+}
+html[data-style='neo-brutalism'].dark {
+  --background: 0 0% 8%;
+  --foreground: 54 90% 92%;
+  --card: 0 0% 10%;
+  --card-foreground: 54 90% 92%;
+  --popover: 0 0% 10%;
+  --popover-foreground: 54 90% 92%;
+  --primary: 54 96% 55%;
+  --primary-foreground: 0 0% 7%;
+  --secondary: 0 0% 14%;
+  --secondary-foreground: 54 90% 92%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 54 20% 72%;
+  --accent: 330 80% 62%;
+  --accent-foreground: 0 0% 7%;
+  --border: 54 90% 92%;
+  --input: 54 90% 92%;
+  --ring: 54 96% 55%;
+  --page: #141414;
+}
+
+/* Scrapbook */
+html[data-style='scrapbook'] {
+  --look-font: Nunito, ui-sans-serif, sans-serif;
+  --look-display: 'Patrick Hand', Nunito, sans-serif;
+  --background: 33 80% 97%;
+  --foreground: 20 40% 18%;
+  --card: 40 70% 98%;
+  --card-foreground: 20 40% 18%;
+  --popover: 40 70% 98%;
+  --popover-foreground: 20 40% 18%;
+  --primary: 350 75% 58%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 33 50% 92%;
+  --secondary-foreground: 20 40% 18%;
+  --muted: 33 40% 92%;
+  --muted-foreground: 20 18% 38%;
+  --accent: 160 35% 86%;
+  --accent-foreground: 20 40% 18%;
+  --border: 24 30% 78%;
+  --input: 24 30% 78%;
+  --ring: 350 75% 48%;
+  --radius: 0.4rem;
+  --page: #f6ead8;
+}
+html[data-style='scrapbook'].dark {
+  --background: 24 22% 12%;
+  --foreground: 36 40% 92%;
+  --card: 24 20% 15%;
+  --card-foreground: 36 40% 92%;
+  --popover: 24 20% 15%;
+  --popover-foreground: 36 40% 92%;
+  --primary: 350 70% 64%;
+  --primary-foreground: 20 40% 12%;
+  --secondary: 24 16% 20%;
+  --secondary-foreground: 36 40% 92%;
+  --muted: 24 16% 20%;
+  --muted-foreground: 33 18% 72%;
+  --accent: 160 18% 22%;
+  --accent-foreground: 36 40% 92%;
+  --border: 24 14% 30%;
+  --input: 24 14% 30%;
+  --ring: 350 70% 64%;
+  --page: #1c1410;
+}
+
+/* Surrealism */
+html[data-style='surrealism'] {
+  --look-font: Syne, ui-sans-serif, sans-serif;
+  --background: 290 60% 97%;
+  --foreground: 280 40% 16%;
+  --card: 190 50% 96%;
+  --card-foreground: 280 40% 16%;
+  --popover: 190 50% 96%;
+  --popover-foreground: 280 40% 16%;
+  --primary: 188 80% 38%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 290 40% 93%;
+  --secondary-foreground: 280 40% 16%;
+  --muted: 280 30% 93%;
+  --muted-foreground: 280 16% 38%;
+  --accent: 50 90% 70%;
+  --accent-foreground: 280 40% 16%;
+  --border: 280 25% 80%;
+  --input: 280 25% 80%;
+  --ring: 188 80% 38%;
+  --radius: 1.8rem 0.4rem 1.8rem 0.4rem;
+  --look-corner: 1.8rem;
+  --page: #f6e9ff;
+}
+html[data-style='surrealism'].dark {
+  --background: 280 30% 10%;
+  --foreground: 290 40% 94%;
+  --card: 200 25% 12%;
+  --card-foreground: 290 40% 94%;
+  --popover: 200 25% 12%;
+  --popover-foreground: 290 40% 94%;
+  --primary: 188 75% 52%;
+  --primary-foreground: 200 40% 8%;
+  --secondary: 280 20% 16%;
+  --secondary-foreground: 290 40% 94%;
+  --muted: 280 20% 16%;
+  --muted-foreground: 280 14% 72%;
+  --accent: 50 70% 42%;
+  --accent-foreground: 280 40% 10%;
+  --border: 280 16% 26%;
+  --input: 280 16% 26%;
+  --ring: 188 75% 52%;
+  --page: #140c1c;
+}
+
+/* Y2K Aesthetic */
+html[data-style='y2k'] {
+  --look-font: Rajdhani, ui-sans-serif, sans-serif;
+  --background: 200 70% 97%;
+  --foreground: 210 50% 16%;
+  --card: 200 60% 98%;
+  --card-foreground: 210 50% 16%;
+  --popover: 200 60% 98%;
+  --popover-foreground: 210 50% 16%;
+  --primary: 292 80% 52%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 190 50% 92%;
+  --secondary-foreground: 210 50% 16%;
+  --muted: 200 40% 93%;
+  --muted-foreground: 210 16% 36%;
+  --accent: 190 80% 70%;
+  --accent-foreground: 210 50% 16%;
+  --border: 200 30% 78%;
+  --input: 200 30% 78%;
+  --ring: 292 80% 52%;
+  --radius: 1.25rem;
+  --page: #d9f3ff;
+}
+html[data-style='y2k'].dark {
+  --background: 230 35% 10%;
+  --foreground: 190 60% 92%;
+  --card: 230 30% 13%;
+  --card-foreground: 190 60% 92%;
+  --popover: 230 30% 13%;
+  --popover-foreground: 190 60% 92%;
+  --primary: 292 80% 68%;
+  --primary-foreground: 230 40% 10%;
+  --secondary: 230 22% 18%;
+  --secondary-foreground: 190 60% 92%;
+  --muted: 230 22% 18%;
+  --muted-foreground: 200 18% 72%;
+  --accent: 190 50% 28%;
+  --accent-foreground: 190 60% 92%;
+  --border: 230 18% 28%;
+  --input: 230 18% 28%;
+  --ring: 292 80% 68%;
+  --page: #0b1020;
+}
+
+/* Pixel Art */
+html[data-style='pixel-art'] {
+  --look-font: 'Pixelify Sans', ui-sans-serif, sans-serif;
+  --background: 214 60% 96%;
+  --foreground: 224 50% 16%;
+  --card: 214 50% 97%;
+  --card-foreground: 224 50% 16%;
+  --popover: 214 50% 97%;
+  --popover-foreground: 224 50% 16%;
+  --primary: 24 95% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 214 30% 90%;
+  --secondary-foreground: 224 50% 16%;
+  --muted: 214 28% 90%;
+  --muted-foreground: 224 16% 34%;
+  --accent: 142 45% 78%;
+  --accent-foreground: 224 50% 16%;
+  --border: 224 40% 28%;
+  --input: 224 40% 28%;
+  --ring: 24 95% 42%;
+  --radius: 0px;
+  --page: #cfe0f5;
+}
+html[data-style='pixel-art'].dark {
+  --background: 224 35% 10%;
+  --foreground: 214 40% 92%;
+  --card: 224 30% 13%;
+  --card-foreground: 214 40% 92%;
+  --popover: 224 30% 13%;
+  --popover-foreground: 214 40% 92%;
+  --primary: 24 95% 55%;
+  --primary-foreground: 224 40% 8%;
+  --secondary: 224 22% 18%;
+  --secondary-foreground: 214 40% 92%;
+  --muted: 224 22% 18%;
+  --muted-foreground: 214 16% 72%;
+  --accent: 142 25% 24%;
+  --accent-foreground: 214 40% 92%;
+  --border: 214 30% 70%;
+  --input: 214 30% 70%;
+  --ring: 24 95% 55%;
+  --page: #0c1220;
+}
+
+/* Synthwave */
+html[data-style='synthwave'] {
+  --look-font: Rajdhani, ui-sans-serif, sans-serif;
+  --background: 280 40% 96%;
+  --foreground: 280 40% 16%;
+  --card: 280 35% 97%;
+  --card-foreground: 280 40% 16%;
+  --popover: 280 35% 97%;
+  --popover-foreground: 280 40% 16%;
+  --primary: 322 80% 48%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 270 35% 92%;
+  --secondary-foreground: 280 40% 16%;
+  --muted: 280 28% 92%;
+  --muted-foreground: 280 16% 36%;
+  --accent: 190 80% 70%;
+  --accent-foreground: 280 40% 16%;
+  --border: 280 25% 78%;
+  --input: 280 25% 78%;
+  --ring: 322 80% 48%;
+  --radius: 0.4rem;
+  --page: #f3e8ff;
+}
+html[data-style='synthwave'].dark {
+  --background: 270 45% 9%;
+  --foreground: 300 50% 92%;
+  --card: 270 40% 12%;
+  --card-foreground: 300 50% 92%;
+  --popover: 270 40% 12%;
+  --popover-foreground: 300 50% 92%;
+  --primary: 322 85% 62%;
+  --primary-foreground: 270 45% 8%;
+  --secondary: 270 28% 16%;
+  --secondary-foreground: 300 50% 92%;
+  --muted: 270 28% 16%;
+  --muted-foreground: 290 20% 74%;
+  --accent: 190 70% 40%;
+  --accent-foreground: 190 80% 92%;
+  --border: 280 30% 28%;
+  --input: 280 30% 28%;
+  --ring: 322 85% 62%;
+  --page: #16082a;
+}
+
+/* Glassmorphism */
+html[data-style='glassmorphism'] {
+  --look-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --background: 210 40% 98%;
+  --foreground: 222 30% 12%;
+  --card: 210 40% 98%;
+  --card-foreground: 222 30% 12%;
+  --popover: 210 40% 99%;
+  --popover-foreground: 222 30% 12%;
+  --primary: 199 85% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 30% 94%;
+  --secondary-foreground: 222 30% 12%;
+  --muted: 210 28% 94%;
+  --muted-foreground: 215 14% 36%;
+  --accent: 199 50% 90%;
+  --accent-foreground: 222 30% 12%;
+  --border: 210 20% 84%;
+  --input: 210 20% 84%;
+  --ring: 199 85% 42%;
+  --radius: 1.25rem;
+  --page: #e8f1f8;
+}
+html[data-style='glassmorphism'].dark {
+  --background: 222 30% 8%;
+  --foreground: 210 30% 96%;
+  --card: 222 30% 8%;
+  --card-foreground: 210 30% 96%;
+  --popover: 222 28% 10%;
+  --popover-foreground: 210 30% 96%;
+  --primary: 199 85% 55%;
+  --primary-foreground: 222 40% 8%;
+  --secondary: 222 20% 14%;
+  --secondary-foreground: 210 30% 96%;
+  --muted: 222 20% 14%;
+  --muted-foreground: 215 14% 70%;
+  --accent: 199 30% 20%;
+  --accent-foreground: 210 30% 96%;
+  --border: 222 16% 24%;
+  --input: 222 16% 24%;
+  --ring: 199 85% 55%;
+  --page: #0b1220;
+}
+
+/* Neumorphism */
+html[data-style='neumorphism'] {
+  --look-font: Nunito, ui-sans-serif, sans-serif;
+  --background: 240 8% 90%;
+  --foreground: 240 8% 22%;
+  --card: 240 8% 90%;
+  --card-foreground: 240 8% 22%;
+  --popover: 240 8% 90%;
+  --popover-foreground: 240 8% 22%;
+  --primary: 240 6% 32%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 8% 86%;
+  --secondary-foreground: 240 8% 22%;
+  --muted: 240 8% 86%;
+  --muted-foreground: 240 6% 38%;
+  --accent: 240 8% 84%;
+  --accent-foreground: 240 8% 22%;
+  --border: 240 6% 82%;
+  --input: 240 6% 82%;
+  --ring: 240 6% 32%;
+  --radius: 1.2rem;
+  --page: #e4e4e7;
+}
+html[data-style='neumorphism'].dark {
+  --background: 240 6% 16%;
+  --foreground: 240 8% 90%;
+  --card: 240 6% 16%;
+  --card-foreground: 240 8% 90%;
+  --popover: 240 6% 16%;
+  --popover-foreground: 240 8% 90%;
+  --primary: 240 8% 78%;
+  --primary-foreground: 240 8% 12%;
+  --secondary: 240 6% 20%;
+  --secondary-foreground: 240 8% 90%;
+  --muted: 240 6% 20%;
+  --muted-foreground: 240 6% 70%;
+  --accent: 240 6% 22%;
+  --accent-foreground: 240 8% 90%;
+  --border: 240 5% 26%;
+  --input: 240 5% 26%;
+  --ring: 240 8% 78%;
+  --page: #27272a;
+}
+
+/* Bento Grid */
+html[data-style='bento-grid'] {
+  --look-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --background: 0 0% 98%;
+  --foreground: 240 6% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 6% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 6% 10%;
+  --primary: 221 83% 48%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 5% 94%;
+  --secondary-foreground: 240 6% 10%;
+  --muted: 240 5% 94%;
+  --muted-foreground: 240 4% 36%;
+  --accent: 221 60% 94%;
+  --accent-foreground: 240 6% 10%;
+  --border: 240 6% 86%;
+  --input: 240 6% 86%;
+  --ring: 221 83% 48%;
+  --radius: 1.1rem;
+  --page: #f4f4f5;
+}
+html[data-style='bento-grid'].dark {
+  --background: 240 6% 8%;
+  --foreground: 0 0% 96%;
+  --card: 240 5% 11%;
+  --card-foreground: 0 0% 96%;
+  --popover: 240 5% 11%;
+  --popover-foreground: 0 0% 96%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 240 6% 8%;
+  --secondary: 240 4% 16%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 240 5% 70%;
+  --accent: 221 30% 20%;
+  --accent-foreground: 0 0% 96%;
+  --border: 240 4% 22%;
+  --input: 240 4% 22%;
+  --ring: 217 91% 60%;
+  --page: #111113;
+}
+
+/* Editorial Design */
+html[data-style='editorial'] {
+  --look-font: 'Source Serif 4', ui-serif, Georgia, serif;
+  --look-display: 'Playfair Display', ui-serif, Georgia, serif;
+  --background: 40 20% 98%;
+  --foreground: 20 14% 10%;
+  --card: 40 20% 98%;
+  --card-foreground: 20 14% 10%;
+  --popover: 40 20% 99%;
+  --popover-foreground: 20 14% 10%;
+  --primary: 0 65% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 12% 93%;
+  --secondary-foreground: 20 14% 10%;
+  --muted: 40 12% 93%;
+  --muted-foreground: 20 8% 36%;
+  --accent: 40 16% 90%;
+  --accent-foreground: 20 14% 10%;
+  --border: 30 10% 82%;
+  --input: 30 10% 82%;
+  --ring: 0 65% 40%;
+  --radius: 0.15rem;
+  --page: #f7f4ef;
+}
+html[data-style='editorial'].dark {
+  --background: 20 12% 8%;
+  --foreground: 40 20% 94%;
+  --card: 20 12% 8%;
+  --card-foreground: 40 20% 94%;
+  --popover: 20 10% 10%;
+  --popover-foreground: 40 20% 94%;
+  --primary: 0 60% 58%;
+  --primary-foreground: 20 20% 8%;
+  --secondary: 20 8% 14%;
+  --secondary-foreground: 40 20% 94%;
+  --muted: 20 8% 14%;
+  --muted-foreground: 30 10% 70%;
+  --accent: 20 8% 16%;
+  --accent-foreground: 40 20% 94%;
+  --border: 20 8% 22%;
+  --input: 20 8% 22%;
+  --ring: 0 60% 58%;
+  --page: #14110e;
+}
+
+/* Swiss Design */
+html[data-style='swiss'] {
+  --look-font: 'Libre Franklin', ui-sans-serif, sans-serif;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 7%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 7%;
+  --primary: 0 72% 46%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 32%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 7%;
+  --border: 0 0% 12%;
+  --input: 0 0% 12%;
+  --ring: 0 72% 46%;
+  --radius: 0px;
+  --page: #ffffff;
+}
+html[data-style='swiss'].dark {
+  --background: 0 0% 6%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 6%;
+  --card-foreground: 0 0% 96%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 96%;
+  --primary: 0 72% 56%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 70%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 0 0% 96%;
+  --border: 0 0% 88%;
+  --input: 0 0% 88%;
+  --ring: 0 72% 56%;
+  --page: #0a0a0a;
+}
+
+/* Minimalism */
+html[data-style='minimalism'] {
+  --look-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --background: 0 0% 99%;
+  --foreground: 0 0% 12%;
+  --card: 0 0% 99%;
+  --card-foreground: 0 0% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 12%;
+  --primary: 0 0% 18%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 12%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 40%;
+  --accent: 0 0% 95%;
+  --accent-foreground: 0 0% 12%;
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 0 0% 18%;
+  --radius: 0.35rem;
+  --page: #fafafa;
+}
+html[data-style='minimalism'].dark {
+  --background: 0 0% 7%;
+  --foreground: 0 0% 94%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 94%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 94%;
+  --primary: 0 0% 90%;
+  --primary-foreground: 0 0% 10%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 94%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 68%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 0 0% 94%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 0 0% 90%;
+  --page: #111111;
+}
+
+/* Maximalism */
+html[data-style='maximalism'] {
+  --look-font: Nunito, ui-sans-serif, sans-serif;
+  --look-display: Fraunces, ui-serif, serif;
+  --background: 300 40% 97%;
+  --foreground: 300 40% 14%;
+  --card: 48 90% 96%;
+  --card-foreground: 300 40% 14%;
+  --popover: 48 90% 96%;
+  --popover-foreground: 300 40% 14%;
+  --primary: 330 80% 46%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 48 80% 88%;
+  --secondary-foreground: 300 40% 14%;
+  --muted: 280 40% 92%;
+  --muted-foreground: 300 16% 32%;
+  --accent: 160 70% 70%;
+  --accent-foreground: 160 50% 12%;
+  --border: 300 30% 40%;
+  --input: 300 30% 40%;
+  --ring: 330 80% 46%;
+  --radius: 1.4rem;
+  --page: #fce7f3;
+}
+html[data-style='maximalism'].dark {
+  --background: 300 40% 8%;
+  --foreground: 48 80% 94%;
+  --card: 280 30% 12%;
+  --card-foreground: 48 80% 94%;
+  --popover: 280 30% 12%;
+  --popover-foreground: 48 80% 94%;
+  --primary: 48 95% 55%;
+  --primary-foreground: 300 40% 10%;
+  --secondary: 300 24% 16%;
+  --secondary-foreground: 48 80% 94%;
+  --muted: 300 24% 16%;
+  --muted-foreground: 300 14% 74%;
+  --accent: 160 40% 28%;
+  --accent-foreground: 160 50% 90%;
+  --border: 48 70% 55%;
+  --input: 48 70% 55%;
+  --ring: 48 95% 55%;
+  --page: #2a0a28;
+}
+
+/* Luxury Typography */
+html[data-style='luxury'] {
+  --look-font: 'Cormorant Garamond', ui-serif, Georgia, serif;
+  --look-display: 'Cormorant Garamond', ui-serif, Georgia, serif;
+  --background: 40 20% 96%;
+  --foreground: 30 15% 12%;
+  --card: 40 20% 97%;
+  --card-foreground: 30 15% 12%;
+  --popover: 40 20% 97%;
+  --popover-foreground: 30 15% 12%;
+  --primary: 43 55% 38%;
+  --primary-foreground: 40 30% 96%;
+  --secondary: 40 14% 91%;
+  --secondary-foreground: 30 15% 12%;
+  --muted: 40 14% 91%;
+  --muted-foreground: 30 10% 36%;
+  --accent: 43 30% 86%;
+  --accent-foreground: 30 15% 12%;
+  --border: 40 12% 78%;
+  --input: 40 12% 78%;
+  --ring: 43 55% 38%;
+  --radius: 0.2rem;
+  --page: #f3eee4;
+}
+html[data-style='luxury'].dark {
+  --background: 30 10% 8%;
+  --foreground: 40 25% 92%;
+  --card: 30 10% 10%;
+  --card-foreground: 40 25% 92%;
+  --popover: 30 10% 10%;
+  --popover-foreground: 40 25% 92%;
+  --primary: 43 60% 55%;
+  --primary-foreground: 30 20% 8%;
+  --secondary: 30 8% 14%;
+  --secondary-foreground: 40 25% 92%;
+  --muted: 30 8% 14%;
+  --muted-foreground: 40 12% 70%;
+  --accent: 43 20% 18%;
+  --accent-foreground: 40 25% 92%;
+  --border: 40 12% 24%;
+  --input: 40 12% 24%;
+  --ring: 43 60% 55%;
+  --page: #12100e;
+}
+
+/* Conceptual Sketch */
+html[data-style='conceptual-sketch'] {
+  --look-font: Kalam, ui-sans-serif, sans-serif;
+  --background: 48 60% 96%;
+  --foreground: 30 12% 18%;
+  --card: 48 50% 97%;
+  --card-foreground: 30 12% 18%;
+  --popover: 48 50% 97%;
+  --popover-foreground: 30 12% 18%;
+  --primary: 24 20% 28%;
+  --primary-foreground: 48 60% 96%;
+  --secondary: 40 25% 90%;
+  --secondary-foreground: 30 12% 18%;
+  --muted: 40 25% 90%;
+  --muted-foreground: 30 10% 36%;
+  --accent: 40 20% 88%;
+  --accent-foreground: 30 12% 18%;
+  --border: 30 12% 40%;
+  --input: 30 12% 40%;
+  --ring: 24 20% 28%;
+  --radius: 0.8rem 0.2rem 0.9rem 0.3rem;
+  --look-corner: 0.8rem;
+  --page: #f7f1de;
+}
+html[data-style='conceptual-sketch'].dark {
+  --background: 30 10% 12%;
+  --foreground: 48 30% 90%;
+  --card: 30 10% 14%;
+  --card-foreground: 48 30% 90%;
+  --popover: 30 10% 14%;
+  --popover-foreground: 48 30% 90%;
+  --primary: 40 20% 78%;
+  --primary-foreground: 30 12% 12%;
+  --secondary: 30 8% 18%;
+  --secondary-foreground: 48 30% 90%;
+  --muted: 30 8% 18%;
+  --muted-foreground: 40 12% 70%;
+  --accent: 30 8% 20%;
+  --accent-foreground: 48 30% 90%;
+  --border: 40 12% 55%;
+  --input: 40 12% 55%;
+  --ring: 40 20% 78%;
+  --page: #1a1712;
+}
+
+/* Ethereal */
+html[data-style='ethereal'] {
+  --look-font: Quicksand, ui-sans-serif, sans-serif;
+  --background: 320 40% 98%;
+  --foreground: 270 30% 22%;
+  --card: 320 40% 98%;
+  --card-foreground: 270 30% 22%;
+  --popover: 280 40% 99%;
+  --popover-foreground: 270 30% 22%;
+  --primary: 270 45% 58%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 280 35% 95%;
+  --secondary-foreground: 270 30% 22%;
+  --muted: 280 30% 95%;
+  --muted-foreground: 270 14% 40%;
+  --accent: 200 50% 92%;
+  --accent-foreground: 270 30% 22%;
+  --border: 280 20% 88%;
+  --input: 280 20% 88%;
+  --ring: 270 45% 58%;
+  --radius: 1.5rem;
+  --page: #f8eef8;
+}
+html[data-style='ethereal'].dark {
+  --background: 260 25% 10%;
+  --foreground: 280 30% 94%;
+  --card: 260 25% 10%;
+  --card-foreground: 280 30% 94%;
+  --popover: 260 22% 12%;
+  --popover-foreground: 280 30% 94%;
+  --primary: 270 50% 72%;
+  --primary-foreground: 260 30% 10%;
+  --secondary: 260 18% 16%;
+  --secondary-foreground: 280 30% 94%;
+  --muted: 260 18% 16%;
+  --muted-foreground: 270 14% 74%;
+  --accent: 200 20% 20%;
+  --accent-foreground: 280 30% 94%;
+  --border: 260 14% 26%;
+  --input: 260 14% 26%;
+  --ring: 270 50% 72%;
+  --page: #14101c;
+}
+
+/* Bohemian */
+html[data-style='bohemian'] {
+  --look-font: 'Libre Baskerville', ui-serif, Georgia, serif;
+  --background: 42 55% 95%;
+  --foreground: 20 35% 16%;
+  --card: 42 50% 96%;
+  --card-foreground: 20 35% 16%;
+  --popover: 42 50% 96%;
+  --popover-foreground: 20 35% 16%;
+  --primary: 24 70% 38%;
+  --primary-foreground: 42 55% 96%;
+  --secondary: 36 40% 88%;
+  --secondary-foreground: 20 35% 16%;
+  --muted: 36 35% 88%;
+  --muted-foreground: 20 16% 34%;
+  --accent: 150 25% 82%;
+  --accent-foreground: 20 35% 16%;
+  --border: 28 25% 72%;
+  --input: 28 25% 72%;
+  --ring: 24 70% 38%;
+  --radius: 0.7rem;
+  --page: #f3e6c8;
+}
+html[data-style='bohemian'].dark {
+  --background: 24 22% 10%;
+  --foreground: 40 35% 90%;
+  --card: 24 20% 13%;
+  --card-foreground: 40 35% 90%;
+  --popover: 24 20% 13%;
+  --popover-foreground: 40 35% 90%;
+  --primary: 28 65% 52%;
+  --primary-foreground: 24 30% 10%;
+  --secondary: 24 14% 18%;
+  --secondary-foreground: 40 35% 90%;
+  --muted: 24 14% 18%;
+  --muted-foreground: 36 16% 70%;
+  --accent: 150 16% 20%;
+  --accent-foreground: 40 35% 90%;
+  --border: 28 14% 28%;
+  --input: 28 14% 28%;
+  --ring: 28 65% 52%;
+  --page: #1a120c;
+}
+
+/* Victorian */
+html[data-style='victorian'] {
+  --look-font: 'Libre Baskerville', ui-serif, Georgia, serif;
+  --look-display: 'Playfair Display', ui-serif, Georgia, serif;
+  --background: 32 40% 94%;
+  --foreground: 20 30% 14%;
+  --card: 34 38% 95%;
+  --card-foreground: 20 30% 14%;
+  --popover: 34 38% 95%;
+  --popover-foreground: 20 30% 14%;
+  --primary: 0 50% 32%;
+  --primary-foreground: 34 40% 96%;
+  --secondary: 32 25% 88%;
+  --secondary-foreground: 20 30% 14%;
+  --muted: 32 22% 88%;
+  --muted-foreground: 20 14% 34%;
+  --accent: 32 20% 84%;
+  --accent-foreground: 20 30% 14%;
+  --border: 24 20% 62%;
+  --input: 24 20% 62%;
+  --ring: 0 50% 32%;
+  --radius: 0.15rem;
+  --page: #eadcc8;
+}
+html[data-style='victorian'].dark {
+  --background: 20 18% 9%;
+  --foreground: 34 30% 90%;
+  --card: 20 16% 12%;
+  --card-foreground: 34 30% 90%;
+  --popover: 20 16% 12%;
+  --popover-foreground: 34 30% 90%;
+  --primary: 0 45% 48%;
+  --primary-foreground: 34 40% 96%;
+  --secondary: 20 12% 16%;
+  --secondary-foreground: 34 30% 90%;
+  --muted: 20 12% 16%;
+  --muted-foreground: 32 14% 70%;
+  --accent: 20 12% 18%;
+  --accent-foreground: 34 30% 90%;
+  --border: 28 16% 32%;
+  --input: 28 16% 32%;
+  --ring: 0 45% 48%;
+  --page: #16100c;
+}
+
+/* Cyberpunk */
+html[data-style='cyberpunk'] {
+  --look-font: Rajdhani, ui-sans-serif, sans-serif;
+  --background: 280 20% 96%;
+  --foreground: 280 30% 12%;
+  --card: 280 20% 97%;
+  --card-foreground: 280 30% 12%;
+  --popover: 280 20% 97%;
+  --popover-foreground: 280 30% 12%;
+  --primary: 186 90% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 300 30% 92%;
+  --secondary-foreground: 280 30% 12%;
+  --muted: 280 18% 91%;
+  --muted-foreground: 280 12% 32%;
+  --accent: 300 70% 86%;
+  --accent-foreground: 280 30% 12%;
+  --border: 186 50% 40%;
+  --input: 186 50% 40%;
+  --ring: 186 90% 32%;
+  --radius: 0.1rem;
+  --page: #efe6f5;
+}
+html[data-style='cyberpunk'].dark {
+  --background: 240 10% 5%;
+  --foreground: 300 50% 88%;
+  --card: 240 10% 7%;
+  --card-foreground: 300 50% 88%;
+  --popover: 240 10% 7%;
+  --popover-foreground: 300 50% 88%;
+  --primary: 186 95% 48%;
+  --primary-foreground: 240 20% 6%;
+  --secondary: 280 20% 12%;
+  --secondary-foreground: 300 50% 88%;
+  --muted: 280 20% 12%;
+  --muted-foreground: 280 16% 72%;
+  --accent: 300 40% 22%;
+  --accent-foreground: 300 50% 88%;
+  --border: 186 60% 36%;
+  --input: 186 60% 36%;
+  --ring: 186 95% 48%;
+  --page: #07070a;
+}
+
+/* Wabi-Sabi */
+html[data-style='wabi-sabi'] {
+  --look-font: 'Source Serif 4', ui-serif, Georgia, serif;
+  --background: 40 20% 95%;
+  --foreground: 30 10% 20%;
+  --card: 40 18% 96%;
+  --card-foreground: 30 10% 20%;
+  --popover: 40 18% 96%;
+  --popover-foreground: 30 10% 20%;
+  --primary: 30 12% 32%;
+  --primary-foreground: 40 20% 96%;
+  --secondary: 36 12% 90%;
+  --secondary-foreground: 30 10% 20%;
+  --muted: 36 12% 90%;
+  --muted-foreground: 30 8% 38%;
+  --accent: 80 10% 86%;
+  --accent-foreground: 30 10% 20%;
+  --border: 30 8% 76%;
+  --input: 30 8% 76%;
+  --ring: 30 12% 32%;
+  --radius: 0.9rem 0.4rem 1rem 0.5rem;
+  --look-corner: 0.9rem;
+  --page: #efe8dc;
+}
+html[data-style='wabi-sabi'].dark {
+  --background: 30 8% 11%;
+  --foreground: 40 16% 90%;
+  --card: 30 8% 13%;
+  --card-foreground: 40 16% 90%;
+  --popover: 30 8% 13%;
+  --popover-foreground: 40 16% 90%;
+  --primary: 36 14% 72%;
+  --primary-foreground: 30 10% 12%;
+  --secondary: 30 6% 17%;
+  --secondary-foreground: 40 16% 90%;
+  --muted: 30 6% 17%;
+  --muted-foreground: 36 8% 70%;
+  --accent: 80 8% 20%;
+  --accent-foreground: 40 16% 90%;
+  --border: 30 6% 26%;
+  --input: 30 6% 26%;
+  --ring: 36 14% 72%;
+  --page: #1a1713;
+}
+
+/* Surfaces: each look restyles the shared glass material. */
+html[data-style] .app-background {
+  background-color: var(--page);
+  background-image: none;
+}
+
+html[data-style='claymorphism'] .glass-surface,
+html[data-style='neumorphism'] .glass-surface,
+html[data-style='neo-brutalism'] .glass-surface,
+html[data-style='pixel-art'] .glass-surface,
+html[data-style='swiss'] .glass-surface,
+html[data-style='minimalism'] .glass-surface,
+html[data-style='conceptual-sketch'] .glass-surface,
+html[data-style='wabi-sabi'] .glass-surface {
+  background-color: hsl(var(--card));
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-style='claymorphism'] .glass-surface {
+  border-color: hsl(0 0% 100% / 0.55);
+  box-shadow:
+    10px 12px 24px hsl(272 40% 40% / 0.16),
+    inset 0 2px 8px hsl(0 0% 100% / 0.7),
+    inset 0 -6px 12px hsl(272 40% 50% / 0.12);
+}
+html[data-style='claymorphism'].dark .glass-surface {
+  border-color: hsl(0 0% 100% / 0.08);
+  box-shadow:
+    10px 12px 24px hsl(0 0% 0% / 0.4),
+    inset 0 2px 8px hsl(0 0% 100% / 0.08);
+}
+
+html[data-style='neumorphism'] .glass-surface {
+  border-color: transparent;
+  box-shadow:
+    8px 8px 16px hsl(240 8% 50% / 0.28),
+    -8px -8px 16px hsl(0 0% 100% / 0.85);
+}
+html[data-style='neumorphism'].dark .glass-surface {
+  box-shadow:
+    8px 8px 16px hsl(0 0% 0% / 0.45),
+    -6px -6px 14px hsl(0 0% 100% / 0.05);
+}
+
+html[data-style='neo-brutalism'] .glass-surface {
+  border-width: 3px;
+  border-color: hsl(var(--foreground));
+  box-shadow: 6px 6px 0 hsl(var(--foreground));
+}
+
+html[data-style='pixel-art'] .glass-surface {
+  border-width: 3px;
+  border-style: solid;
+  box-shadow: 4px 4px 0 hsl(var(--foreground));
+  image-rendering: pixelated;
+}
+
+html[data-style='swiss'] .glass-surface {
+  border-width: 1px;
+  border-color: hsl(var(--foreground));
+  box-shadow: none;
+}
+
+html[data-style='minimalism'] .glass-surface {
+  border-color: hsl(var(--border));
+  box-shadow: none;
+}
+
+html[data-style='conceptual-sketch'] .glass-surface {
+  border-width: 2px;
+  border-style: dashed;
+  box-shadow: 2px 3px 0 hsl(var(--foreground) / 0.2);
+}
+
+html[data-style='wabi-sabi'] .glass-surface {
+  border-color: hsl(var(--border));
+  box-shadow: 0 1px 0 hsl(var(--foreground) / 0.06);
+}
+
+html[data-style='cybercore'] .glass-surface,
+html[data-style='cyberpunk'] .glass-surface,
+html[data-style='synthwave'] .glass-surface {
+  box-shadow:
+    0 0 0 1px hsl(var(--primary) / 0.45),
+    0 0 18px hsl(var(--primary) / 0.25);
+}
+
+html[data-style='y2k'] .glass-surface {
+  background-image: linear-gradient(
+    160deg,
+    hsl(0 0% 100% / 0.7),
+    hsl(var(--primary) / 0.12)
+  );
+  box-shadow:
+    0 10px 24px hsl(var(--primary) / 0.18),
+    inset 0 1px 0 hsl(0 0% 100% / 0.9);
+}
+
+html[data-style='scrapbook'] .glass-surface {
+  box-shadow: 3px 4px 0 hsl(24 30% 40% / 0.18);
+}
+
+html[data-style='maximalism'] .glass-surface {
+  border-width: 3px;
+  box-shadow: 8px 8px 0 hsl(var(--primary) / 0.45);
+}
+
+html[data-style='luxury'] .glass-surface,
+html[data-style='victorian'] .glass-surface,
+html[data-style='editorial'] .glass-surface {
+  box-shadow: none;
+  border-color: hsl(var(--border));
+}
+
+html[data-style='glassmorphism'] .glass-surface {
+  --glass-tint: hsl(var(--background) / 0.42);
+}
+
+html[data-style] .glass-primary {
+  background-color: hsl(var(--primary));
+  background-image: none;
+}
+
+/* Icons keep the Lucide drawings. Each look changes stroke, corners, and
+   a pixel edge or glow where that is part of the style. Charts stay out:
+   they are not .lucide. */
+html[data-style] {
+  --look-icon-stroke: 2;
+  --look-icon-cap: round;
+  --look-icon-join: round;
+}
+
+html[data-style] svg.lucide,
+html[data-style] .milkdown svg {
+  stroke-width: var(--look-icon-stroke);
+  stroke-linecap: var(--look-icon-cap);
+  stroke-linejoin: var(--look-icon-join);
+}
+
+html[data-style='claymorphism'] {
+  --look-icon-stroke: 2.25;
+}
+
+html[data-style='minimalism'],
+html[data-style='luxury'],
+html[data-style='editorial'],
+html[data-style='victorian'],
+html[data-style='wabi-sabi'],
+html[data-style='ethereal'],
+html[data-style='glassmorphism'] {
+  --look-icon-stroke: 1.5;
+}
+
+html[data-style='swiss'] {
+  --look-icon-stroke: 1.75;
+  --look-icon-cap: square;
+  --look-icon-join: miter;
+}
+
+html[data-style='conceptual-sketch'],
+html[data-style='scrapbook'],
+html[data-style='bohemian'] {
+  --look-icon-stroke: 1.75;
+}
+
+html[data-style='neo-brutalism'],
+html[data-style='maximalism'] {
+  --look-icon-stroke: 2.75;
+  --look-icon-cap: square;
+  --look-icon-join: miter;
+}
+
+html[data-style='pixel-art'] {
+  --look-icon-stroke: 3;
+  --look-icon-cap: square;
+  --look-icon-join: miter;
+}
+
+html[data-style='pixel-art'] svg.lucide,
+html[data-style='pixel-art'] .milkdown svg {
+  shape-rendering: crispEdges;
+  filter: drop-shadow(1px 1px 0 hsl(var(--foreground) / 0.45));
+}
+
+html[data-style='cybercore'] svg.lucide,
+html[data-style='cyberpunk'] svg.lucide,
+html[data-style='synthwave'] svg.lucide,
+html[data-style='cybercore'] .milkdown svg,
+html[data-style='cyberpunk'] .milkdown svg,
+html[data-style='synthwave'] .milkdown svg {
+  filter: drop-shadow(0 0 3px hsl(var(--primary) / 0.55));
+}
+
+/* Layout families */
+html[data-layout='bento'] .collection-item,
+html[data-layout='editorial'] .collection-item,
+html[data-layout='swiss'] .collection-item,
+html[data-layout='minimal'] .collection-item,
+html[data-layout='maximal'] .collection-item {
+  width: 100% !important;
+  max-width: none !important;
+  margin-bottom: 0 !important;
+}
+
+html[data-layout='bento'] .collection-grid,
+html[data-layout='maximal'] .collection-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-layout='editorial'] .collection-grid {
+  display: grid;
+  gap: 1.5rem 2rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-layout='swiss'] .collection-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-layout='minimal'] .collection-grid {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  html[data-layout='bento'] .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-layout='maximal'] .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-layout='editorial'] .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-layout='swiss'] .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-layout='bento'] .collection-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-layout='maximal'] .collection-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-layout='swiss'] .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-layout='bento'] .collection-item:nth-child(3n + 1) {
+    grid-column: span 2;
+  }
+}
+
+html[data-layout='bento'] [data-card-columns],
+html[data-layout='swiss'] [data-card-columns] {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-layout='editorial'] [data-card-columns] {
+  display: grid;
+  gap: 2rem;
+  max-width: 48rem;
+}
+html[data-layout='minimal'] [data-card-columns] {
+  display: grid;
+  gap: 2.25rem;
+}
+html[data-layout='maximal'] [data-card-columns] {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  html[data-layout='bento'] [data-card-columns],
+  html[data-layout='swiss'] [data-card-columns],
+  html[data-layout='maximal'] [data-card-columns] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+html[data-layout='bento'] [data-card-columns] > *,
+html[data-layout='swiss'] [data-card-columns] > *,
+html[data-layout='editorial'] [data-card-columns] > *,
+html[data-layout='minimal'] [data-card-columns] > *,
+html[data-layout='maximal'] [data-card-columns] > * {
+  display: contents;
+}
+
+html[data-layout='editorial'] h1,
+html[data-layout='editorial'] [data-slot='card-title'] {
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+html[data-layout='swiss'] {
+  letter-spacing: -0.01em;
+}
+html[data-layout='minimal'] main {
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-style] .glass-surface {
+    background-color: hsl(var(--background));
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html[data-style] svg.lucide,
+  html[data-style] .milkdown svg {
+    filter: none;
+  }
+}

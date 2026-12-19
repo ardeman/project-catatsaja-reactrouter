@@ -7,7 +7,14 @@ import {
   ReactNode,
 } from 'react'
 
+import { lookLayout, TLook, TLookLayout } from '~/lib/constants/looks'
 import { favicons, themeColors } from '~/lib/constants/metadata'
+import {
+  applyLook,
+  isSignedInAppPath,
+  readSavedLook,
+  rememberLook,
+} from '~/lib/utils/look'
 
 // A new tag instead of a changed one: some browsers (Safari) only repaint
 // their bars for a new tag.
@@ -49,15 +56,37 @@ type ThemeProviderProperties = {
 type ThemeProviderState = {
   theme: Theme
   size: Size
+  style: TLook
+  previewStyle: TLook | null
+  hasPlusLooks: boolean
+  isStylesActive: boolean
+  effectiveStyle: TLook
+  layoutFamily: TLookLayout
   setTheme: (theme: Theme) => void
   setSize: (size: Size) => void
+  setStyle: (style: TLook) => void
+  startPreview: (style: TLook) => void
+  endPreview: () => void
+  setHasPlusLooks: (hasPlusLooks: boolean) => void
+  setIsStylesActive: (isStylesActive: boolean) => void
 }
 
 const initialState: ThemeProviderState = {
   theme: 'system',
   size: 'medium',
+  style: 'default',
+  previewStyle: null,
+  hasPlusLooks: false,
+  isStylesActive: false,
+  effectiveStyle: 'default',
+  layoutFamily: 'default',
   setTheme: () => null,
   setSize: () => null,
+  setStyle: () => null,
+  startPreview: () => null,
+  endPreview: () => null,
+  setHasPlusLooks: () => null,
+  setIsStylesActive: () => null,
 }
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
@@ -82,6 +111,25 @@ export const ThemeProvider = ({
   const [size, setSizeState] = useState<Size>(
     () => (readStorage(sizeStorageKey) as Size | undefined) || defaultSize,
   )
+  const [style, setStyleState] = useState<TLook>(() =>
+    typeof localStorage === 'undefined' ? 'default' : readSavedLook(),
+  )
+  const [previewStyle, setPreviewStyle] = useState<TLook | null>(null)
+  // The saved look is kept in this browser only while Plus is on, so a
+  // stored look means it may apply until the profile says otherwise.
+  const [hasPlusLooks, setHasPlusLooks] = useState(
+    () => typeof localStorage !== 'undefined' && readSavedLook() !== 'default',
+  )
+  const [isStylesActive, setIsStylesActive] = useState(() =>
+    typeof location === 'undefined'
+      ? false
+      : isSignedInAppPath(location.pathname),
+  )
+
+  const wornStyle = hasPlusLooks ? style : 'default'
+  const previewOrWorn = previewStyle ?? wornStyle
+  const effectiveStyle: TLook = isStylesActive ? previewOrWorn : 'default'
+  const layoutFamily = lookLayout[effectiveStyle]
 
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)')
@@ -111,6 +159,10 @@ export const ThemeProvider = ({
     root.dataset.size = size
   }, [size])
 
+  useEffect(() => {
+    applyLook(effectiveStyle)
+  }, [effectiveStyle])
+
   const setTheme = useCallback(
     (newTheme: Theme) => {
       localStorage.setItem(themeStorageKey, newTheme)
@@ -127,11 +179,35 @@ export const ThemeProvider = ({
     [sizeStorageKey],
   )
 
+  const setStyle = useCallback((newStyle: TLook) => {
+    rememberLook(newStyle)
+    setStyleState(newStyle)
+  }, [])
+
+  const startPreview = useCallback((newStyle: TLook) => {
+    setPreviewStyle(newStyle === 'default' ? null : newStyle)
+  }, [])
+
+  const endPreview = useCallback(() => {
+    setPreviewStyle(null)
+  }, [])
+
   const value = {
     theme,
     size,
+    style,
+    previewStyle,
+    hasPlusLooks,
+    isStylesActive,
+    effectiveStyle,
+    layoutFamily,
     setTheme,
     setSize,
+    setStyle,
+    startPreview,
+    endPreview,
+    setHasPlusLooks,
+    setIsStylesActive,
   }
 
   return (

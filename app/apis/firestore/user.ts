@@ -122,6 +122,27 @@ export const fetchUserData = async () => {
   } as TUserResponse
 }
 
+// Pulls the server's profile into this browser's copy, so a trial the
+// server just wrote is what the next load reads.
+export const readUserProfileFromServer = async () => {
+  const uid = auth?.currentUser?.uid
+  if (!firestore || !uid) return
+  await getDocFromServer(doc(firestore, 'users', uid))
+}
+
+export const finishLookOnboarding = async () => {
+  if (!firestore) {
+    throw new Error('Firebase Firestore is not initialized.')
+  }
+  if (!auth?.currentUser) {
+    throw new Error('No user is currently signed in.')
+  }
+  await updateDoc(doc(firestore, 'users', auth.currentUser.uid), {
+    lookOnboardingDone: true,
+    updatedAt: new Date(),
+  })
+}
+
 // After the profile came from this browser's copy: fetches the server's,
 // which also updates that copy. True when it differs, so the app loads it
 // again.

@@ -201,6 +201,18 @@ export const signInAndUnlock = async (browser, email, passphrase) => {
   return device
 }
 
+// When the Functions emulator granted the new-account Plus trial, the look
+// step follows encryption. Suites that run without Functions never see it.
+const dismissLookOnboarding = async (page) => {
+  const look = page.getByRole('heading', {
+    name: 'Choose how the app looks',
+  })
+  if (await look.isVisible()) {
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+    await look.waitFor({ state: 'hidden', timeout: 15_000 })
+  }
+}
+
 // The setup new accounts get: passphrase, recovery code, no passkey.
 export const setUpEncryption = async (page, passphrase, scope = page) => {
   await scope.locator('input[name=passphrase]').fill(passphrase)
@@ -211,9 +223,16 @@ export const setUpEncryption = async (page, passphrase, scope = page) => {
     .textContent()
   await scope.getByLabel(/saved my recovery code/).click()
   await scope.getByRole('button', { name: 'Turn on encryption' }).click()
-  await scope
-    .getByRole('button', { name: 'Not now' })
-    .click({ timeout: 30_000 })
+  const look = page.getByRole('heading', {
+    name: 'Choose how the app looks',
+  })
+  const notNow = scope.getByRole('button', { name: 'Not now' })
+  await Promise.race([
+    look.waitFor({ timeout: 30_000 }),
+    notNow.waitFor({ timeout: 30_000 }),
+  ])
+  await dismissLookOnboarding(page)
+  await notNow.click({ timeout: 30_000 })
   return code.trim()
 }
 
@@ -265,6 +284,7 @@ export const skipEncryptionSetup = async (page) => {
     .getByRole('button', { name: 'Continue without encryption' })
     .click()
   await setup.waitFor({ state: 'hidden', timeout: 30_000 })
+  await dismissLookOnboarding(page)
 }
 
 // Prepare the dev server before encryption or sharing scenarios start.
