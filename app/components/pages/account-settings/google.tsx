@@ -6,10 +6,10 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { appName } from '~/lib/constants/metadata'
 import { useAuthUser } from '~/lib/hooks/use-auth-user'
 import { useLinkGoogle } from '~/lib/hooks/use-link-google'
@@ -46,16 +46,18 @@ export const Google = () => {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle className="flex items-center space-x-1">
+        <CardTitle className="flex items-center gap-1">
           {t('settings.google.title')}
+          <Hint
+            label={t('actions.about', { name: t('settings.google.title') })}
+          >
+            <Trans
+              i18nKey="settings.google.description"
+              values={{ appName }}
+              components={{ span: <span className="text-primary" /> }}
+            />
+          </Hint>
         </CardTitle>
-        <CardDescription>
-          <Trans
-            i18nKey="settings.google.description"
-            values={{ appName }}
-            components={{ span: <span className="text-primary" /> }}
-          />
-        </CardDescription>
       </CardHeader>
       <CardContent>
         <Button

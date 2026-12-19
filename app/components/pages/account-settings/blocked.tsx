@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Button } from '~/components/ui/button'
 import { useGetBlocked } from '~/lib/hooks/use-get-blocked'
@@ -24,8 +24,12 @@ export const Blocked = () => {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>{t('block.settings.title')}</CardTitle>
-        <CardDescription>{t('block.settings.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('block.settings.title')}
+          <Hint label={t('actions.about', { name: t('block.settings.title') })}>
+            {t('block.settings.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         {(blockedIds ?? []).length === 0 ? (

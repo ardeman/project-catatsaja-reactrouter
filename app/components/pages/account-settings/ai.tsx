@@ -5,10 +5,10 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useUpdateAiConsent } from '~/lib/hooks/use-update-ai-consent'
 
@@ -31,8 +31,12 @@ export const Ai = () => {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>{t('settings.ai.title')}</CardTitle>
-        <CardDescription>{t('settings.ai.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.ai.title')}
+          <Hint label={t('actions.about', { name: t('settings.ai.title') })}>
+            {t('settings.ai.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
         <p

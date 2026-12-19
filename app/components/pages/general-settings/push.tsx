@@ -4,10 +4,10 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Label } from '~/components/ui/label'
 import { useInstallApp, useIsStandalone } from '~/lib/hooks/use-install-app'
@@ -40,8 +40,12 @@ export const Push = () => {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>{t('settings.push.title')}</CardTitle>
-        <CardDescription>{t('settings.push.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.push.title')}
+          <Hint label={t('actions.about', { name: t('settings.push.title') })}>
+            {t('settings.push.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
         <p

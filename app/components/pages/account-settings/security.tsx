@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/base/input'
 import { Modal } from '~/components/base/modal'
 import {
@@ -217,6 +218,15 @@ export const Security = () => {
         <CardTitle className="flex items-center gap-2">
           <LockKeyhole className="size-5 text-primary" />
           {t('encryption.settings.title')}
+          {!hasKeys && (
+            <Hint
+              label={t('actions.about', {
+                name: t('encryption.settings.title'),
+              })}
+            >
+              {t('encryption.settings.howItWorks')}
+            </Hint>
+          )}
         </CardTitle>
         <CardDescription>
           {t(
@@ -322,9 +332,6 @@ export const Security = () => {
           </>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground">
-              {t('encryption.settings.howItWorks')}
-            </p>
             <Button
               type="button"
               className="w-fit gap-2"

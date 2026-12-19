@@ -6,11 +6,11 @@ import { Trans, useTranslation } from 'react-i18next'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { ChoiceCards } from '~/components/base/choice-cards'
+import { Hint } from '~/components/base/hint'
 import { LookPicker } from '~/components/base/look-picker'
 import { PlusNote } from '~/components/base/plus-note'
 import { SaveStatus, TSaveStatus } from '~/components/base/save-status'
@@ -106,18 +106,24 @@ export const Appearance = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2">
-          {t('settings.appearance.title')}
+          <span className="flex items-center gap-1">
+            {t('settings.appearance.title')}
+            <Hint
+              label={t('actions.about', {
+                name: t('settings.appearance.title'),
+              })}
+            >
+              <Trans
+                i18nKey="settings.appearance.description"
+                values={{ appName }}
+                components={{ span: <span className="text-primary" /> }}
+              />
+            </Hint>
+          </span>
           <span className="text-xs font-normal text-muted-foreground">
             <SaveStatus status={status} />
           </span>
         </CardTitle>
-        <CardDescription>
-          <Trans
-            i18nKey="settings.appearance.description"
-            values={{ appName }}
-            components={{ span: <span className="text-primary" /> }}
-          />
-        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <ChoiceCards<Theme>

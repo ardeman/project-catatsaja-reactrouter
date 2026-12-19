@@ -5,12 +5,12 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { ChoiceCards } from '~/components/base/choice-cards'
+import { Hint } from '~/components/base/hint'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useUpdateDateFormat } from '~/lib/hooks/use-update-date-format'
 import { TDateFormat } from '~/lib/types/date'
@@ -25,10 +25,16 @@ export const DateFormat = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.dateFormat.title')}</CardTitle>
-        <CardDescription>
-          {t('settings.dateFormat.description')}
-        </CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.dateFormat.title')}
+          <Hint
+            label={t('actions.about', {
+              name: t('settings.dateFormat.title'),
+            })}
+          >
+            {t('settings.dateFormat.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <ChoiceCards

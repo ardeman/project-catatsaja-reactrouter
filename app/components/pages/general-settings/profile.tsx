@@ -7,11 +7,11 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/base/input'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useUpdateProfile } from '~/lib/hooks/use-update-profile'
@@ -40,8 +40,14 @@ export const Profile = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.profile.title')}</CardTitle>
-        <CardDescription>{t('settings.profile.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.profile.title')}
+          <Hint
+            label={t('actions.about', { name: t('settings.profile.title') })}
+          >
+            {t('settings.profile.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <FormProvider {...formMethods}>
         <form onSubmit={onSubmit}>

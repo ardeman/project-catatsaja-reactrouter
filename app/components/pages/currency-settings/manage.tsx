@@ -8,11 +8,11 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { Checkbox } from '~/components/base/checkbox'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/base/input'
 import { NumberInput } from '~/components/base/number-input'
 import {
@@ -174,10 +174,16 @@ export const ManageCurrencies = () => {
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col space-y-1.5">
-              <CardTitle>{t('settings.manageCurrencies.title')}</CardTitle>
-              <CardDescription>
-                {t('settings.manageCurrencies.description')}
-              </CardDescription>
+              <CardTitle className="flex items-center gap-1">
+                {t('settings.manageCurrencies.title')}
+                <Hint
+                  label={t('actions.about', {
+                    name: t('settings.manageCurrencies.title'),
+                  })}
+                >
+                  {t('settings.manageCurrencies.description')}
+                </Hint>
+              </CardTitle>
             </div>
             <Button
               onClick={() => handleOpenDialog()}

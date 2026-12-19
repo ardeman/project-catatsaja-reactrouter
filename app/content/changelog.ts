@@ -21,6 +21,13 @@ export const releases: TRelease[] = [
     },
     changes: [
       {
+        kind: 'improved',
+        text: {
+          en: 'Settings cards keep their explanations behind an info button, so the cards are shorter. Tap or hover the button to read them.',
+          id: 'Kartu Pengaturan menyimpan keterangannya di tombol info, jadi kartunya lebih pendek. Ketuk atau arahkan kursor ke tombol itu untuk membacanya.',
+        },
+      },
+      {
         kind: 'new',
         text: {
           en: 'Settings → Appearance has visual styles for the signed-in app. The current look stays free; other styles need Plus, and you can preview them first. Icons follow the style you pick. A new account gets 3 days of Plus, and after the encryption step you choose a theme and a style. The menu, icon bar, badges, language tags and account sheet now follow the style’s corners too.',

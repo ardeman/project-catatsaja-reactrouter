@@ -1643,7 +1643,8 @@
     "redo": "Redo",
     "archive": "Archive",
     "unarchive": "Move back from archive",
-    "cardStyle": "Colour and emoji"
+    "cardStyle": "Colour and emoji",
+    "about": "About {{name}}"
   },
   "collection": {
     "pinned": "Pinned",

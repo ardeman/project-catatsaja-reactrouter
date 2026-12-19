@@ -8,12 +8,12 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { ChoiceCards } from '~/components/base/choice-cards'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/base/input'
 import { useGetCurrencies } from '~/lib/hooks/use-get-currencies'
 import { useUserData } from '~/lib/hooks/use-get-user'
@@ -117,10 +117,16 @@ export const CurrencyFormat = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.currencyFormat.title')}</CardTitle>
-        <CardDescription>
-          {t('settings.currencyFormat.description')}
-        </CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.currencyFormat.title')}
+          <Hint
+            label={t('actions.about', {
+              name: t('settings.currencyFormat.title'),
+            })}
+          >
+            {t('settings.currencyFormat.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <FormProvider {...formMethods}>
         <form onSubmit={onSubmit}>

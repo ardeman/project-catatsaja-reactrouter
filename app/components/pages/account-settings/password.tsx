@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/base/input'
 import { PasswordToggle } from '~/components/base/password-toggle'
 import { useAuthUser } from '~/lib/hooks/use-auth-user'
@@ -65,14 +66,21 @@ export const Password = () => {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>{t('settings.password.title')}</CardTitle>
-        <CardDescription>
-          {t(
-            userPasswordProvider
-              ? 'settings.password.description'
-              : 'settings.password.googleOnly',
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.password.title')}
+          {userPasswordProvider && (
+            <Hint
+              label={t('actions.about', {
+                name: t('settings.password.title'),
+              })}
+            >
+              {t('settings.password.description')}
+            </Hint>
           )}
-        </CardDescription>
+        </CardTitle>
+        {!userPasswordProvider && (
+          <CardDescription>{t('settings.password.googleOnly')}</CardDescription>
+        )}
       </CardHeader>
       {userPasswordProvider && (
         <FormProvider {...formMethods}>

@@ -1643,7 +1643,8 @@
     "redo": "Ulangi",
     "archive": "Arsipkan",
     "unarchive": "Keluarkan dari arsip",
-    "cardStyle": "Warna dan emoji"
+    "cardStyle": "Warna dan emoji",
+    "about": "Tentang {{name}}"
   },
   "collection": {
     "pinned": "Disematkan",

@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { ChoiceCards } from '~/components/base/choice-cards'
+import { Hint } from '~/components/base/hint'
 import { SaveStatus, TSaveStatus } from '~/components/base/save-status'
 import { Button } from '~/components/ui/button'
 import {
@@ -72,14 +72,20 @@ export const Navigation = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2">
-          {t('settings.navigation.title')}
+          <span className="flex items-center gap-1">
+            {t('settings.navigation.title')}
+            <Hint
+              label={t('actions.about', {
+                name: t('settings.navigation.title'),
+              })}
+            >
+              {t('settings.navigation.description')}
+            </Hint>
+          </span>
           <span className="text-xs font-normal text-muted-foreground">
             <SaveStatus status={status} />
           </span>
         </CardTitle>
-        <CardDescription>
-          {t('settings.navigation.description')}
-        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid gap-2">

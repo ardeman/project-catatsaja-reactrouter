@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { ChoiceCards } from '~/components/base/choice-cards'
+import { Hint } from '~/components/base/hint'
 import { SaveStatus, TSaveStatus } from '~/components/base/save-status'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useUpdateHealthSettings } from '~/lib/hooks/use-update-health-settings'
@@ -51,12 +51,18 @@ export const Health = () => {
     <Card className="xl:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2">
-          {t('settings.health.title')}
+          <span className="flex items-center gap-1">
+            {t('settings.health.title')}
+            <Hint
+              label={t('actions.about', { name: t('settings.health.title') })}
+            >
+              {t('settings.health.description')}
+            </Hint>
+          </span>
           <span className="text-xs font-normal text-muted-foreground">
             <SaveStatus status={status} />
           </span>
         </CardTitle>
-        <CardDescription>{t('settings.health.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <ChoiceCards<TBmiStandard>

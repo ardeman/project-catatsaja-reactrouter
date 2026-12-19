@@ -9,11 +9,11 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/base/input'
 import {
   Tooltip,
@@ -121,8 +121,12 @@ export const Email = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.email.title')}</CardTitle>
-        <CardDescription>{t('settings.email.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('settings.email.title')}
+          <Hint label={t('actions.about', { name: t('settings.email.title') })}>
+            {t('settings.email.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <FormProvider {...formMethods}>
         <form onSubmit={onSubmit}>

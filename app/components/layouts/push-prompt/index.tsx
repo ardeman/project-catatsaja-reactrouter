@@ -2,6 +2,7 @@ import { Bell } from 'lucide-react'
 import { ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Hint } from '~/components/base/hint'
 import { LoadingScreen } from '~/components/base/loading-screen'
 import { Button } from '~/components/ui/button'
 import { useUserData } from '~/lib/hooks/use-get-user'
@@ -48,10 +49,12 @@ const Ask = ({
             <Bell className="size-5" />
           </span>
           <div className="grid gap-1">
-            <h2 className="font-semibold">{t('pushPrompt.title')}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t('settings.push.description')}
-            </p>
+            <h2 className="flex items-center gap-1 font-semibold">
+              {t('pushPrompt.title')}
+              <Hint label={t('actions.about', { name: t('pushPrompt.title') })}>
+                {t('settings.push.description')}
+              </Hint>
+            </h2>
           </div>
         </div>
         {needsInstall && (
