@@ -98,15 +98,18 @@ export const createKeyring = async (
     ),
   }
   await setDoc(keyringReference(), keyring)
-  await updateDoc(doc(database, 'users', uid), {
-    publicKey: pair.publicKeyBase64,
-  })
-  // Use a non-extractable copy from here on.
+  // Unlock before the profile gets the public key. The app treats that key
+  // as "encryption is on" and, until this device is unlocked, replaces the
+  // page with the unlock screen. Publishing the key first let a profile
+  // reload land in between and close the setup (the passkey step) early.
   await startSession(
     uid,
     await openWithPassword(keyring.passphrase, passphrase),
     keyring.publicKey,
   )
+  await updateDoc(doc(database, 'users', uid), {
+    publicKey: pair.publicKeyBase64,
+  })
   return keyring
 }
 

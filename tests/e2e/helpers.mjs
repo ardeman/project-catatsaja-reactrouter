@@ -214,6 +214,7 @@ const dismissLookOnboarding = async (page) => {
 }
 
 // The setup new accounts get: passphrase, recovery code, no passkey.
+// The look step, when Functions granted the trial, comes after that skip.
 export const setUpEncryption = async (page, passphrase, scope = page) => {
   await scope.locator('input[name=passphrase]').fill(passphrase)
   await scope.locator('input[name=confirm]').fill(passphrase)
@@ -223,16 +224,10 @@ export const setUpEncryption = async (page, passphrase, scope = page) => {
     .textContent()
   await scope.getByLabel(/saved my recovery code/).click()
   await scope.getByRole('button', { name: 'Turn on encryption' }).click()
-  const look = page.getByRole('heading', {
-    name: 'Choose how the app looks',
-  })
-  const notNow = scope.getByRole('button', { name: 'Not now' })
-  await Promise.race([
-    look.waitFor({ timeout: 30_000 }),
-    notNow.waitFor({ timeout: 30_000 }),
-  ])
+  await scope
+    .getByRole('button', { name: 'Not now', exact: true })
+    .click({ timeout: 30_000 })
   await dismissLookOnboarding(page)
-  await notNow.click({ timeout: 30_000 })
   return code.trim()
 }
 
