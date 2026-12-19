@@ -4,6 +4,7 @@ Architectural choices, one line each: date, decision, reason. Read the ones that
 
 ## Decisions
 
+- 2026-12-19: A newer production deploy stops an older workflow run still going, and a push deploy uploads only while its commit is still the tip of `main`. Two deploys close together once let the older run finish last and put the previous site back.
 - 2026-12-19: Signed-in visual styles are a Plus look on the profile (`style`), chosen in Settings → Appearance. Default stays the free look; public pages never wear a style. Free accounts can preview a style in the signed-in app without saving it. When Plus ends the app shows the default look and keeps the saved style so it returns with Plus.
 - 2026-12-19: Each style option is that look’s card, and its Aa sample is that look’s button. `data-style` on the sample scopes the look’s tokens and card surface, so the sample matches the card and button after the style is applied even while the page wears another look.
 - 2026-12-19: A new account gets 3 days of Plus from a Cloud Function when its profile is created, recorded in server-only `plusTrials/{uid}` so a deleted and recreated profile does not start another trial. `plan`, `planEndsAt` and `plusTrial` stay unwritable by the person. After encryption, an account with `plusTrial` and without `lookOnboardingDone` chooses a theme and a style before the app; existing accounts have no trial marker and skip that step.

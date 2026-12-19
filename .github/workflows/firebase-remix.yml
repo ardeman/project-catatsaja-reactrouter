@@ -24,6 +24,13 @@ on:
 permissions:
   contents: read
 
+# A newer push or hand-started run on main stops the older one, so a slow
+# older run cannot finish later and replace the newer release. Pull requests
+# and the weekly check keep their own runs.
+concurrency:
+  group: ${{ (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && 'deploy-production' || format('{0}-{1}', github.workflow, github.run_id) }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+
 jobs:
   validation:
     runs-on: ubuntu-latest
@@ -255,10 +262,10 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # One deploy at a time, in order.
+    # One deploy at a time. A newer deploy stops the one already uploading.
     concurrency:
-      group: deploy-production
-      cancel-in-progress: false
+      group: deploy-production-upload
+      cancel-in-progress: true
     permissions:
       contents: read
       checks: write
@@ -277,7 +284,25 @@ jobs:
         with:
           name: hosting
           path: build/client
+      # Cancelling the older run can race. A push that is no longer the tip
+      # of main stops here instead of replacing a newer release.
+      - name: Stop if main has moved on
+        id: current
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin main
+          tip=$(git rev-parse origin/main)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "main is $tip, this deploy is $GITHUB_SHA; stopping."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy
+        if: steps.current.outputs.deploy == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
