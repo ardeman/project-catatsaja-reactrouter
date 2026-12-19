@@ -1538,7 +1538,15 @@
       "title": "Accounts",
       "description": "Name, email, Plus, and how many items they own. Open a person to change their Plus.",
       "empty": "No accounts yet.",
-      "more": "Show more"
+      "more": "Show more",
+      "sort": "Sort",
+      "sorts": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "name": "Name A to Z",
+        "email": "Email A to Z",
+        "recent": "Recently signed in"
+      }
     },
     "maintenance": {
       "title": "Maintenance",

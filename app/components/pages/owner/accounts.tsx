@@ -11,11 +11,28 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/base/select'
 import { StaffUsage } from '~/components/base/staff-usage'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
+import { Label } from '~/components/ui/label'
 import { useListStaffAccounts } from '~/lib/hooks/use-list-staff-accounts'
-import { TStaffAccount } from '~/lib/types/staff'
+import { TStaffAccount, TStaffAccountSort } from '~/lib/types/staff'
 import { cn } from '~/lib/utils/shadcn'
+
+const sorts: TStaffAccountSort[] = [
+  'newest',
+  'oldest',
+  'name',
+  'email',
+  'recent',
+]
 
 const plusEnd = (account: TStaffAccount, now: number) => {
   if (account.plan !== 'plus' || !account.planEndsAt) return
@@ -29,10 +46,11 @@ export const Accounts = () => {
   const { accounts, nextCursor, loaded, mutate, isPending } =
     useListStaffAccounts()
   const [now] = useState(() => Date.now())
+  const [sort, setSort] = useState<TStaffAccountSort>('newest')
 
   useEffect(() => {
-    void mutate()
-  }, [mutate])
+    void mutate({ sort })
+  }, [mutate, sort])
 
   return (
     <Card>
@@ -41,6 +59,38 @@ export const Accounts = () => {
         <CardDescription>{t('staff.accounts.description')}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor="staff-accounts-sort">
+            {t('staff.accounts.sort')}
+          </Label>
+          <Select
+            value={sort}
+            disabled={isPending}
+            onValueChange={(next) => {
+              if (sorts.includes(next as TStaffAccountSort))
+                setSort(next as TStaffAccountSort)
+            }}
+          >
+            <SelectTrigger
+              id="staff-accounts-sort"
+              className="w-full sm:w-64"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {sorts.map((option) => (
+                  <SelectItem
+                    key={option}
+                    value={option}
+                  >
+                    {t(`staff.accounts.sorts.${option}`)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
         {!loaded && isPending ? (
           <p className="text-sm text-muted-foreground">{t('loading')}</p>
         ) : accounts.length === 0 ? (
@@ -112,7 +162,7 @@ export const Accounts = () => {
             variant="secondary"
             disabled={isPending}
             isLoading={isPending}
-            onClick={() => void mutate(nextCursor)}
+            onClick={() => void mutate({ cursor: nextCursor, sort })}
           >
             {t('staff.accounts.more')}
           </Button>

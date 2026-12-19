@@ -1538,7 +1538,15 @@
       "title": "Akun",
       "description": "Nama, email, Plus, dan berapa item yang mereka miliki. Buka seseorang untuk mengubah Plus-nya.",
       "empty": "Belum ada akun.",
-      "more": "Tampilkan lagi"
+      "more": "Tampilkan lagi",
+      "sort": "Urutkan",
+      "sorts": {
+        "newest": "Terbaru dulu",
+        "oldest": "Terlama dulu",
+        "name": "Nama A ke Z",
+        "email": "Email A ke Z",
+        "recent": "Baru saja masuk"
+      }
     },
     "maintenance": {
       "title": "Perawatan",

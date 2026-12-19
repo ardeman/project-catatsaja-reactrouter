@@ -44,6 +44,9 @@ export type TStaffLookup = {
   deliveries: TStaffDelivery[]
 }
 
+export type TStaffAccountSort =
+  'newest' | 'oldest' | 'name' | 'email' | 'recent'
+
 export type TStaffAccountPage = {
   accounts: TStaffAccount[]
   nextCursor: string | null

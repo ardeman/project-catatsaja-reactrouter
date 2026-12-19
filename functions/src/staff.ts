@@ -1,10 +1,5 @@
 import { getAuth } from 'firebase-admin/auth'
-import {
-  FieldPath,
-  FieldValue,
-  getFirestore,
-  Timestamp,
-} from 'firebase-admin/firestore'
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
 import {
   CallableRequest,
   HttpsError,
@@ -42,8 +37,10 @@ type TAccount = {
   }
 }
 
-const pageSize = 20
+const pageSize = 5
 const plusMonths = new Set([1, 3, 12])
+const accountSorts = ['newest', 'oldest', 'name', 'email', 'recent'] as const
+type TAccountSort = (typeof accountSorts)[number]
 
 const database = () => getFirestore()
 
@@ -66,6 +63,11 @@ const asUid = (value: unknown) =>
   typeof value === 'string' && value.length > 0 && value.length <= 128
     ? value
     : undefined
+
+const asSort = (value: unknown): TAccountSort =>
+  accountSorts.includes(value as TAccountSort)
+    ? (value as TAccountSort)
+    : 'newest'
 
 const requireAuth = (request: CallableRequest) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in required')
@@ -120,6 +122,60 @@ const lastSignInAt = async (uid: string) => {
     return Number.isNaN(signedIn.getTime()) ? null : signedIn.toISOString()
   } catch {
     return null
+  }
+}
+
+const lastSignInMs = (value: string | undefined) => {
+  if (!value) return 0
+  const signedIn = new Date(value).getTime()
+  return Number.isNaN(signedIn) ? 0 : signedIn
+}
+
+const lastSignIns = async (uids: string[]) => {
+  const signed = new Map<string, number>()
+  for (let index = 0; index < uids.length; index += 100) {
+    const batch = uids.slice(index, index + 100)
+    const result = await getAuth().getUsers(batch.map((uid) => ({ uid })))
+    for (const user of result.users)
+      signed.set(user.uid, lastSignInMs(user.metadata.lastSignInTime))
+  }
+  return signed
+}
+
+const pageByRecentSignIn = async (cursor: string | undefined) => {
+  const snapshot = await database().collection('users').select().get()
+  const uids = snapshot.docs.map((document) => document.id)
+  const signed = await lastSignIns(uids)
+  uids.sort((left, right) => {
+    const delta = (signed.get(right) ?? 0) - (signed.get(left) ?? 0)
+    return delta === 0 ? left.localeCompare(right) : delta
+  })
+  const start = cursor ? Math.max(0, uids.indexOf(cursor) + 1) : 0
+  const page = uids.slice(start, start + pageSize)
+  return {
+    uids: page,
+    nextCursor: start + pageSize < uids.length ? (page.at(-1) ?? null) : null,
+  }
+}
+
+const pageByField = async (sort: TAccountSort, cursor: string | undefined) => {
+  const field =
+    sort === 'name' ? 'displayName' : sort === 'email' ? 'email' : 'createdAt'
+  const direction = ['oldest', 'name', 'email'].includes(sort) ? 'asc' : 'desc'
+  let query = database()
+    .collection('users')
+    .orderBy(field, direction)
+    .limit(pageSize + 1)
+  if (cursor) {
+    const cursorSnap = await database().doc(`users/${cursor}`).get()
+    if (cursorSnap.exists) query = query.startAfter(cursorSnap)
+  }
+  const snapshot = await query.get()
+  const documents = snapshot.docs.slice(0, pageSize)
+  return {
+    uids: documents.map((document) => document.id),
+    nextCursor:
+      snapshot.docs.length > pageSize ? (documents.at(-1)?.id ?? null) : null,
   }
 }
 
@@ -216,22 +272,15 @@ export const staffLookup = onCall(async (request) => {
 
 export const staffListAccounts = onCall(async (request) => {
   await requireOwner(request)
-  const cursor = asUid(asRecord(request.data).cursor)
-  let query = database()
-    .collection('users')
-    .orderBy(FieldPath.documentId())
-    .limit(pageSize + 1)
-  if (cursor) query = query.startAfter(cursor)
-  const snapshot = await query.get()
-  const documents = snapshot.docs.slice(0, pageSize)
-  const accounts = await Promise.all(
-    documents.map((document) => accountOf(document.id)),
-  )
-  return {
-    accounts,
-    nextCursor:
-      snapshot.docs.length > pageSize ? (documents.at(-1)?.id ?? null) : null,
-  }
+  const body = asRecord(request.data)
+  const cursor = asUid(body.cursor)
+  const sort = asSort(body.sort)
+  const page =
+    sort === 'recent'
+      ? await pageByRecentSignIn(cursor)
+      : await pageByField(sort, cursor)
+  const accounts = await Promise.all(page.uids.map((uid) => accountOf(uid)))
+  return { accounts, nextCursor: page.nextCursor }
 })
 
 export const staffOverview = onCall(async (request) => {

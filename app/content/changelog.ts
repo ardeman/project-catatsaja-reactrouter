@@ -114,6 +114,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'Manage site loads a shorter account list first, and the owner can sort it by when people joined, their name, email, or when they last signed in.',
+          id: 'Kelola situs memuat daftar akun yang lebih pendek dulu, dan pemilik bisa mengurutkannya menurut kapan orang bergabung, nama, email, atau kapan terakhir masuk.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'How to use now covers the side menu and phone tabs, Page guide, medicines, dictation and photos, card colours, finance analysis and Plus, and notifications. Its pictures match the app, and the section list stays readable while you scroll.',
           id: 'Cara pakai kini mencakup menu samping dan tab ponsel, Panduan halaman, obat, dikte dan foto, warna kartu, analisis keuangan dan Plus, serta notifikasi. Gambarnya mengikuti aplikasi, dan daftar bagian tetap mudah dibaca saat kamu menggulir.',
         },

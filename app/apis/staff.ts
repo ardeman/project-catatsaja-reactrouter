@@ -4,6 +4,7 @@ import { functions } from '~/lib/configs/functions'
 import {
   TStaffAccount,
   TStaffAccountPage,
+  TStaffAccountSort,
   TStaffLookup,
   TStaffOverview,
 } from '~/lib/types/staff'
@@ -17,11 +18,10 @@ const call = async <TRequest, TResponse>(name: string, data: TRequest) => {
 export const lookupStaffAccount = (email: string) =>
   call<{ email: string }, TStaffLookup>('staffLookup', { email })
 
-export const listStaffAccounts = (cursor?: string) =>
-  call<{ cursor?: string }, TStaffAccountPage>(
-    'staffListAccounts',
-    cursor ? { cursor } : {},
-  )
+export const listStaffAccounts = (request: {
+  cursor?: string
+  sort: TStaffAccountSort
+}) => call<typeof request, TStaffAccountPage>('staffListAccounts', request)
 
 export const getStaffOverview = () =>
   call<Record<string, never>, TStaffOverview>('staffOverview', {})
