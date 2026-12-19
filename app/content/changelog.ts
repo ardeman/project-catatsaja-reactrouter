@@ -79,6 +79,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'People who run Catat Saja can see how many notes, task lists, books and health logs an account owns, when it last signed in, and how many times it has used the Gemini features. The content of those items, and what was sent to Gemini, stays unreadable.',
+          id: 'Orang yang menjalankan Catat Saja bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, dan berapa kali akun itu memakai fitur Gemini. Isi item itu, dan apa yang dikirim ke Gemini, tetap tidak terbaca.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'How to use now covers the side menu and phone tabs, Page guide, medicines, dictation and photos, card colours, finance analysis and Plus, and notifications. Its pictures match the app, and the section list stays readable while you scroll.',
           id: 'Cara pakai kini mencakup menu samping dan tab ponsel, Panduan halaman, obat, dikte dan foto, warna kartu, analisis keuangan dan Plus, serta notifikasi. Gambarnya mengikuti aplikasi, dan daftar bagian tetap mudah dibaca saat kamu menggulir.',
         },

@@ -19,6 +19,17 @@ export type TStaffAccount = {
   plan: 'plus' | null
   planEndsAt: string | null
   staffRole: TStaffRole | null
+  // Absent until the staff Functions that count usage are deployed.
+  lastSignInAt?: string | null
+  usage?: {
+    notes: number
+    tasks: number
+    finances: number
+    healthLogs: number
+    aiThisMonth?: number
+    aiTotal?: number
+    aiLastUsedAt?: string | null
+  }
 }
 
 export type TStaffDelivery = {

@@ -314,6 +314,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Gemini call counts per account. Written only by Cloud Functions.
+    // Clients never read or write them; staff see the counts through
+    // the staff Functions, never the prompts or answers.
+    match /aiUsage/{userId} {
+      allow read, write: if false;
+    }
+
     match /notes/{noteId} {
       allow read: if canReadShared();
       allow create: if isValidNewShared();

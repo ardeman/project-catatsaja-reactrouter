@@ -1,3 +1,4 @@
+import { recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TReceipt } from '~/lib/types/finance'
@@ -73,6 +74,7 @@ export const readReceipt = async (
     instructions(language),
     { type: 'inlineData', inlineData: image },
   ])
+  recordAiUse('receipt')
   let parsed
   try {
     parsed = receiptSchema.safeParse(JSON.parse(result.response.text()))

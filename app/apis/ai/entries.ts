@@ -1,3 +1,4 @@
+import { recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TTypedEntries } from '~/lib/types/finance'
@@ -58,6 +59,7 @@ export const readTypedEntries = async ({
   const result = await model.generateContent(
     instructions(today, weekday) + text,
   )
+  recordAiUse('entries')
   let parsed
   try {
     parsed = typedEntriesSchema.safeParse(JSON.parse(result.response.text()))

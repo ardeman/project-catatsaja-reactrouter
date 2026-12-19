@@ -29,6 +29,17 @@ type TAccount = {
   plan: 'plus' | null
   planEndsAt: string | null
   staffRole: TRole | null
+  lastSignInAt: string | null
+  // Counts of items this account owns. Content is never read.
+  usage: {
+    notes: number
+    tasks: number
+    finances: number
+    healthLogs: number
+    aiThisMonth: number
+    aiTotal: number
+    aiLastUsedAt: string | null
+  }
 }
 
 const pageSize = 20
@@ -93,10 +104,44 @@ const uidForEmail = async (email: string) => {
   }
 }
 
+const ownedCount = async (collection: string, uid: string) => {
+  const snapshot = await database()
+    .collection(collection)
+    .where('owner', '==', uid)
+    .count()
+    .get()
+  return snapshot.data().count
+}
+
+const lastSignInAt = async (uid: string) => {
+  try {
+    const user = await getAuth().getUser(uid)
+    const signedIn = new Date(user.metadata.lastSignInTime)
+    return Number.isNaN(signedIn.getTime()) ? null : signedIn.toISOString()
+  } catch {
+    return null
+  }
+}
+
 const accountOf = async (uid: string): Promise<TAccount> => {
-  const [profile, staff] = await Promise.all([
+  const [
+    profile,
+    staff,
+    notes,
+    tasks,
+    finances,
+    healthLogs,
+    signedIn,
+    aiUsage,
+  ] = await Promise.all([
     database().doc(`users/${uid}`).get(),
     database().doc(`staff/${uid}`).get(),
+    ownedCount('notes', uid),
+    ownedCount('tasks', uid),
+    ownedCount('finances', uid),
+    ownedCount('healthLogs', uid),
+    lastSignInAt(uid),
+    database().doc(`aiUsage/${uid}`).get(),
   ])
   if (!profile.exists) throw new HttpsError('not-found', 'Unknown account')
   const role = staff.get('role')
@@ -110,6 +155,19 @@ const accountOf = async (uid: string): Promise<TAccount> => {
     plan: profile.get('plan') === 'plus' ? 'plus' : null,
     planEndsAt: iso(profile.get('planEndsAt')),
     staffRole: role === 'owner' || role === 'admin' ? role : null,
+    lastSignInAt: signedIn,
+    usage: {
+      notes,
+      tasks,
+      finances,
+      healthLogs,
+      aiThisMonth:
+        aiUsage.get('month') === new Date().toISOString().slice(0, 7)
+          ? Number(aiUsage.get('monthCount')) || 0
+          : 0,
+      aiTotal: Number(aiUsage.get('total')) || 0,
+      aiLastUsedAt: iso(aiUsage.get('lastUsedAt')),
+    },
   }
 }
 

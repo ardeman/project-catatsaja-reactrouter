@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { StaffUsage } from '~/components/base/staff-usage'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { useSetStaffPlus } from '~/lib/hooks/use-set-staff-plus'
@@ -88,6 +89,12 @@ export const Account = (properties: {
               <dd>{t(`staff.role.${account.staffRole}`)}</dd>
             </div>
           )}
+          <div className="sm:col-span-2">
+            <dt className="text-muted-foreground">{t('staff.usage.title')}</dt>
+            <dd>
+              <StaffUsage account={account} />
+            </dd>
+          </div>
         </dl>
         <div className="grid gap-2">
           <p className="text-sm font-medium">{t('staff.plus.grant')}</p>

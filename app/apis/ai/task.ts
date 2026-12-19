@@ -1,3 +1,4 @@
+import { recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TTaskHelper, TTaskHelperResult } from '~/lib/types/task'
@@ -52,6 +53,7 @@ export const runTaskHelper = async ({
       ? `${instructions[helper]}\n\nText:\n${text}`
       : `${instructions[helper]}\n\nTitle: ${title}\n\nItems:\n${list}`,
   )
+  recordAiUse('task')
   let parsed
   try {
     parsed = taskHelperSchema.safeParse(JSON.parse(result.response.text()))

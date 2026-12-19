@@ -1117,8 +1117,8 @@
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu.",
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
-    "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke Gemini milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
-    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka tetap tidak bisa membaca isi item yang terenkripsi. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
+    "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke Gemini milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
+    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, dan berapa kali akun itu memakai fitur Gemini. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke Gemini. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
     "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, atau pengingat kesehatan atau dosis obat jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka). Teksnya, seperti judul item atau nama obat, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
@@ -1487,6 +1487,24 @@
       "plusNone": "Tidak ada Plus",
       "role": "Peran situs"
     },
+    "usage": {
+      "title": "Pemakaian",
+      "notes_one": "{{count}} catatan",
+      "notes_other": "{{count}} catatan",
+      "tasks_one": "{{count}} daftar tugas",
+      "tasks_other": "{{count}} daftar tugas",
+      "books_one": "{{count}} buku",
+      "books_other": "{{count}} buku",
+      "health_one": "{{count}} catatan kesehatan",
+      "health_other": "{{count}} catatan kesehatan",
+      "aiThisMonth_one": "{{count}} pemakaian AI bulan ini",
+      "aiThisMonth_other": "{{count}} pemakaian AI bulan ini",
+      "aiTotal_one": "{{count}} pemakaian AI seluruhnya",
+      "aiTotal_other": "{{count}} pemakaian AI seluruhnya",
+      "lastSignIn": "Terakhir masuk {{date}}",
+      "neverSignedIn": "Belum pernah masuk",
+      "unknown": "Data pemakaian belum tersedia."
+    },
     "role": {
       "owner": "Pemilik",
       "admin": "Admin"
@@ -1518,7 +1536,7 @@
     },
     "accounts": {
       "title": "Akun",
-      "description": "Nama, email, dan Plus. Buka seseorang untuk mengubah Plus-nya.",
+      "description": "Nama, email, Plus, dan berapa item yang mereka miliki. Buka seseorang untuk mengubah Plus-nya.",
       "empty": "Belum ada akun.",
       "more": "Tampilkan lagi"
     },

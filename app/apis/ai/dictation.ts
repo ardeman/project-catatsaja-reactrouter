@@ -1,3 +1,4 @@
+import { recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TDictationKind } from '~/lib/types/ai'
@@ -35,6 +36,7 @@ export const transcribeAudio = async (
     instructions[kind],
     { type: 'inlineData', inlineData: audio },
   ])
+  recordAiUse('dictation')
   let parsed
   try {
     parsed = dictationSchema.safeParse(JSON.parse(result.response.text()))

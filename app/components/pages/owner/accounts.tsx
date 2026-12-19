@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { StaffUsage } from '~/components/base/staff-usage'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { useListStaffAccounts } from '~/lib/hooks/use-list-staff-accounts'
 import { TStaffAccount } from '~/lib/types/staff'
@@ -55,44 +56,49 @@ export const Accounts = () => {
                 <li key={account.uid}>
                   <Link
                     to={`/admin?email=${encodeURIComponent(account.email)}`}
-                    className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
+                    className="grid gap-1.5 px-3 py-2.5 text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
                   >
-                    <Avatar className="size-9 shrink-0">
-                      <AvatarImage src={account.photoURL} />
-                      <AvatarFallback>
-                        <CircleUser className="size-5" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="grid min-w-0 flex-1">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate font-medium">{name}</span>
-                        {account.staffRole && (
-                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                            {t(`staff.role.${account.staffRole}`)}
+                    <span className="flex items-center gap-3">
+                      <Avatar className="size-9 shrink-0">
+                        <AvatarImage src={account.photoURL} />
+                        <AvatarFallback>
+                          <CircleUser className="size-5" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="grid min-w-0 flex-1">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate font-medium">{name}</span>
+                          {account.staffRole && (
+                            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                              {t(`staff.role.${account.staffRole}`)}
+                            </span>
+                          )}
+                        </span>
+                        {account.displayName && (
+                          <span className="truncate text-muted-foreground">
+                            {account.email}
                           </span>
                         )}
                       </span>
-                      {account.displayName && (
-                        <span className="truncate text-muted-foreground">
-                          {account.email}
-                        </span>
-                      )}
+                      <span
+                        className={cn(
+                          'shrink-0 text-right text-xs',
+                          ends
+                            ? 'font-medium text-foreground'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {ends
+                          ? t('staff.account.plusUntil', {
+                              date: new Intl.DateTimeFormat(i18n.language, {
+                                dateStyle: 'medium',
+                              }).format(ends),
+                            })
+                          : t('staff.account.plusNone')}
+                      </span>
                     </span>
-                    <span
-                      className={cn(
-                        'shrink-0 text-right text-xs',
-                        ends
-                          ? 'font-medium text-foreground'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      {ends
-                        ? t('staff.account.plusUntil', {
-                            date: new Intl.DateTimeFormat(i18n.language, {
-                              dateStyle: 'medium',
-                            }).format(ends),
-                          })
-                        : t('staff.account.plusNone')}
+                    <span className="pl-12 text-xs">
+                      <StaffUsage account={account} />
                     </span>
                   </Link>
                 </li>

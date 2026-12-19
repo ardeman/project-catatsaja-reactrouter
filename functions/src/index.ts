@@ -21,6 +21,7 @@ import {
 } from './plus.js'
 import { invitationText, reminderText, TKind, TLang } from './text.js'
 
+export { recordAiUse } from './ai-usage.js'
 export { grantPlusTrial } from './plus-trial.js'
 
 export {

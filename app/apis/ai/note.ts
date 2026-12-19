@@ -1,3 +1,4 @@
+import { recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TNoteHelper, TNoteHelperResult } from '~/lib/types/note'
@@ -45,6 +46,7 @@ export const runNoteHelper = async ({
   const result = await model.generateContent(
     `${instructions[helper]}\n\nTitle: ${title}\n\nNote:\n${content}`,
   )
+  recordAiUse('note')
   let parsed
   try {
     parsed = noteHelperSchema.safeParse(JSON.parse(result.response.text()))
