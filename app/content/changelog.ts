@@ -23,6 +23,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'On Manage site, Overview shows accounts and Plus as one bar, and the notes, task lists, books and health logs that have been created as another, with how many times AI has been used.',
+          id: 'Di Kelola situs, Ringkasan menampilkan akun dan Plus sebagai satu batang, serta catatan, daftar tugas, buku, dan catatan kesehatan yang sudah dibuat sebagai batang lain, beserta berapa kali AI sudah dipakai.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'On Manage site, the account list opens on Default: Plus that ends latest, then the most usage, then the most recent sign-in. You can still choose another order.',
           id: 'Di Kelola situs, daftar akun terbuka pada Default: Plus yang berakhir paling lama, lalu pemakaian terbanyak, lalu yang paling baru masuk. Kamu tetap bisa memilih urutan lain.',
         },

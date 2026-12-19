@@ -1,5 +1,10 @@
 import { getAuth } from 'firebase-admin/auth'
-import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
+import {
+  AggregateField,
+  FieldValue,
+  getFirestore,
+  Timestamp,
+} from 'firebase-admin/firestore'
 import {
   CallableRequest,
   HttpsError,
@@ -467,17 +472,37 @@ export const staffListAccounts = onCall(async (request) => {
   return { accounts, nextCursor: page.nextCursor }
 })
 
+const collectionCount = async (collection: string) => {
+  const snapshot = await database().collection(collection).count().get()
+  return snapshot.data().count
+}
+
 export const staffOverview = onCall(async (request) => {
   await requireOwner(request)
-  const [users, plus, config] = await Promise.all([
-    database().collection('users').count().get(),
-    database().collection('users').where('plan', '==', 'plus').count().get(),
-    database().doc('config/app').get(),
-  ])
+  const [users, plus, config, notes, tasks, finances, healthLogs, ai] =
+    await Promise.all([
+      database().collection('users').count().get(),
+      database().collection('users').where('plan', '==', 'plus').count().get(),
+      database().doc('config/app').get(),
+      collectionCount('notes'),
+      collectionCount('tasks'),
+      collectionCount('finances'),
+      collectionCount('healthLogs'),
+      database()
+        .collection('aiUsage')
+        .aggregate({ total: AggregateField.sum('total') })
+        .get(),
+    ])
   return {
     accounts: users.data().count,
     plus: plus.data().count,
     maintenance: config.get('maintenance') === true,
+    notes,
+    tasks,
+    finances,
+    healthLogs,
+    // How many Gemini calls have been recorded, never what was sent.
+    ai: Number(ai.data().total) || 0,
   }
 })
 

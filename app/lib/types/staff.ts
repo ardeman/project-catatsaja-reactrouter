@@ -67,6 +67,12 @@ export type TStaffOverview = {
   accounts: number
   plus: number
   maintenance: boolean
+  // Absent until the staff Functions that count these are deployed.
+  notes?: number
+  tasks?: number
+  finances?: number
+  healthLogs?: number
+  ai?: number
 }
 
 export type TStaffAudit = {
