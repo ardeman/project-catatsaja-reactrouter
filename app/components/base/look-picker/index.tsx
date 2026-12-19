@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import { looks, TLook } from '~/lib/constants/looks'
 import { loadLookPickerFonts } from '~/lib/utils/look'
-import { cn } from '~/lib/utils/shadcn'
 
 // Each option is that look's card, so the sample matches the card after the
 // style is applied. data-style scopes the look to the sample.
@@ -36,11 +35,7 @@ export const LookPicker = ({
             role="radio"
             aria-checked={isSelected}
             onClick={() => onChange(look)}
-            className={cn(
-              'relative rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-              isSelected &&
-                'ring-2 ring-ring ring-offset-2 ring-offset-background',
-            )}
+            className="relative rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           >
             {isSelected && (
               <span

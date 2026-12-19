@@ -44,6 +44,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'The selected style keeps its own card edge, without an extra outline around it.',
+          id: 'Gaya yang dipilih tetap memakai tepi kartunya sendiri, tanpa garis luar tambahan.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'Settings cards keep their explanations behind an info button, so the cards are shorter. Tap or hover the button to read them.',
           id: 'Kartu Pengaturan menyimpan keterangannya di tombol info, jadi kartunya lebih pendek. Ketuk atau arahkan kursor ke tombol itu untuk membacanya.',
         },
