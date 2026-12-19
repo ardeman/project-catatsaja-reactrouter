@@ -107,54 +107,55 @@ export const Accounts = () => {
               const name = account.displayName || account.email
               const ends = plusEnd(account, now)
               return (
-                <li key={account.uid}>
+                <li
+                  key={account.uid}
+                  className="grid gap-1.5 px-3 py-2.5 text-sm hover:bg-muted/60"
+                >
                   <Link
                     to={`/admin?email=${encodeURIComponent(account.email)}`}
-                    className="grid gap-1.5 px-3 py-2.5 text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
+                    className="flex items-center gap-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   >
-                    <span className="flex items-center gap-3">
-                      <Avatar className="size-9 shrink-0">
-                        <AvatarImage src={account.photoURL} />
-                        <AvatarFallback>
-                          <CircleUser className="size-5" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="grid min-w-0 flex-1">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className="truncate font-medium">{name}</span>
-                          {account.staffRole && (
-                            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                              {t(`staff.role.${account.staffRole}`)}
-                            </span>
-                          )}
-                        </span>
-                        {account.displayName && (
-                          <span className="truncate text-muted-foreground">
-                            {account.email}
+                    <Avatar className="size-9 shrink-0">
+                      <AvatarImage src={account.photoURL} />
+                      <AvatarFallback>
+                        <CircleUser className="size-5" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="grid min-w-0 flex-1">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="truncate font-medium">{name}</span>
+                        {account.staffRole && (
+                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                            {t(`staff.role.${account.staffRole}`)}
                           </span>
                         )}
                       </span>
-                      <span
-                        className={cn(
-                          'shrink-0 text-right text-xs',
-                          ends
-                            ? 'font-medium text-foreground'
-                            : 'text-muted-foreground',
-                        )}
-                      >
-                        {ends
-                          ? t('staff.account.plusUntil', {
-                              date: new Intl.DateTimeFormat(i18n.language, {
-                                dateStyle: 'medium',
-                              }).format(ends),
-                            })
-                          : t('staff.account.plusNone')}
-                      </span>
+                      {account.displayName && (
+                        <span className="truncate text-muted-foreground">
+                          {account.email}
+                        </span>
+                      )}
                     </span>
-                    <span className="pl-12 text-xs">
-                      <StaffUsage account={account} />
+                    <span
+                      className={cn(
+                        'shrink-0 text-right text-xs',
+                        ends
+                          ? 'font-medium text-foreground'
+                          : 'text-muted-foreground',
+                      )}
+                    >
+                      {ends
+                        ? t('staff.account.plusUntil', {
+                            date: new Intl.DateTimeFormat(i18n.language, {
+                              dateStyle: 'medium',
+                            }).format(ends),
+                          })
+                        : t('staff.account.plusNone')}
                     </span>
                   </Link>
+                  <div className="pl-12 text-xs">
+                    <StaffUsage account={account} />
+                  </div>
                 </li>
               )
             })}

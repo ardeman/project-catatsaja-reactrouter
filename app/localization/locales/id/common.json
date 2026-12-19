@@ -1489,6 +1489,15 @@
     },
     "usage": {
       "title": "Pemakaian",
+      "labels": {
+        "notes": "Catatan",
+        "tasks": "Daftar tugas",
+        "books": "Buku",
+        "health": "Catatan kesehatan",
+        "aiThisMonth": "AI bulan ini",
+        "aiEarlier": "AI sebelumnya",
+        "aiTotal": "AI seluruhnya"
+      },
       "notes_one": "{{count}} catatan",
       "notes_other": "{{count}} catatan",
       "tasks_one": "{{count}} daftar tugas",
@@ -1499,6 +1508,8 @@
       "health_other": "{{count}} catatan kesehatan",
       "aiThisMonth_one": "{{count}} pemakaian AI bulan ini",
       "aiThisMonth_other": "{{count}} pemakaian AI bulan ini",
+      "aiEarlier_one": "{{count}} pemakaian AI sebelumnya",
+      "aiEarlier_other": "{{count}} pemakaian AI sebelumnya",
       "aiTotal_one": "{{count}} pemakaian AI seluruhnya",
       "aiTotal_other": "{{count}} pemakaian AI seluruhnya",
       "lastSignIn": "Terakhir masuk {{date}}",

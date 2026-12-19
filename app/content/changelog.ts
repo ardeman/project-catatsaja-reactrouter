@@ -23,6 +23,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'On Find account and Manage site, an account’s usage is one bar. Each count has its own colour, and pointing at the bar shows the numbers.',
+          id: 'Di Cari akun dan Kelola situs, pemakaian sebuah akun tampil sebagai satu batang. Setiap jumlah punya warnanya sendiri, dan mengarahkan ke batang itu menampilkan angkanya.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'Each style in Settings → Appearance is drawn as that style’s card, and the Aa sample is drawn as that style’s button, so you can see the look before you pick it.',
           id: 'Setiap gaya di Pengaturan → Tampilan digambar sebagai kartu gaya itu, dan contoh Aa digambar sebagai tombol gaya itu, jadi kamu bisa melihat tampilannya sebelum memilih.',
         },

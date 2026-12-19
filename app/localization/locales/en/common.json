@@ -1489,6 +1489,15 @@
     },
     "usage": {
       "title": "Usage",
+      "labels": {
+        "notes": "Notes",
+        "tasks": "Task lists",
+        "books": "Books",
+        "health": "Health logs",
+        "aiThisMonth": "AI this month",
+        "aiEarlier": "Earlier AI",
+        "aiTotal": "AI in total"
+      },
       "notes_one": "{{count}} note",
       "notes_other": "{{count}} notes",
       "tasks_one": "{{count}} task list",
@@ -1499,6 +1508,8 @@
       "health_other": "{{count}} health logs",
       "aiThisMonth_one": "{{count}} AI use this month",
       "aiThisMonth_other": "{{count}} AI uses this month",
+      "aiEarlier_one": "{{count}} earlier AI use",
+      "aiEarlier_other": "{{count}} earlier AI uses",
       "aiTotal_one": "{{count}} AI use in total",
       "aiTotal_other": "{{count}} AI uses in total",
       "lastSignIn": "Last signed in {{date}}",
