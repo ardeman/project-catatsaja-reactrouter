@@ -69,6 +69,13 @@ export const releases: TRelease[] = [
           id: 'Cari akun dan Kelola situs memakai lebar yang sama dengan Pengaturan, dan di layar lebar kartunya tersusun dua kolom.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'How to use now covers the side menu and phone tabs, Page guide, medicines, dictation and photos, card colours, finance analysis and Plus, and notifications. Its pictures match the app, and the section list stays readable while you scroll.',
+          id: 'Cara pakai kini mencakup menu samping dan tab ponsel, Panduan halaman, obat, dikte dan foto, warna kartu, analisis keuangan dan Plus, serta notifikasi. Gambarnya mengikuti aplikasi, dan daftar bagian tetap mudah dibaca saat kamu menggulir.',
+        },
+      },
     ],
   },
   {

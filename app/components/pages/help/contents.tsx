@@ -15,12 +15,34 @@ export const HelpContents = () => {
   const [stuck, setStuck] = useState(false)
 
   useEffect(() => {
+    const nav = navReference.current
+    if (!nav) return
+    const setHeight = () => {
+      document.documentElement.style.setProperty(
+        '--help-contents-height',
+        `${nav.offsetHeight}px`,
+      )
+    }
+    setHeight()
+    const observer = new ResizeObserver(setHeight)
+    observer.observe(nav)
+    return () => {
+      observer.disconnect()
+      document.documentElement.style.removeProperty('--help-contents-height')
+    }
+  }, [])
+
+  useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
-      const top = navReference.current?.getBoundingClientRect().top
-      setStuck(top !== undefined && top <= 0 && scrollY > 0)
-      const offset = (navReference.current?.offsetHeight ?? 0) + 32
+      const nav = navReference.current
+      const top = nav?.getBoundingClientRect().top
+      const stickyTop = nav
+        ? Number(getComputedStyle(nav).top.replace(/px$/, '')) || 0
+        : 0
+      setStuck(top !== undefined && top <= stickyTop + 1 && scrollY > 0)
+      const offset = (nav?.offsetHeight ?? 0) + 32
       let current: string | undefined
       for (const key of sections) {
         const heading = document.querySelector(`#help-${CSS.escape(key)}`)
@@ -64,8 +86,8 @@ export const HelpContents = () => {
       ref={navReference}
       aria-labelledby="help-contents"
       className={cn(
-        'sticky top-0 z-10 -mx-6 grid gap-2 border-b border-transparent px-6 py-3 md:-mx-8 md:px-8',
-        stuck && 'border-border bg-background',
+        'sticky top-(--top-inset) z-10 -mx-6 grid gap-2 border-b border-transparent px-6 py-3 md:-mx-8 md:px-8',
+        stuck && 'glass-surface glass-thick border-border',
       )}
     >
       <h2

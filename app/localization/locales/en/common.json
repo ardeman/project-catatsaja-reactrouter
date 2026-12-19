@@ -926,6 +926,8 @@
         "Sign up with your email and a password (then open the link in the verification email), or sign in with Google.",
         "New accounts are offered end-to-end encryption right after signing up: choose a passphrase and save the recovery code somewhere safe, or continue without it and turn it on later.",
         "A new account includes 3 days of Plus. After the encryption step you choose a theme and a style; you can change both later in Settings.",
+        "On a computer the menu runs down the side. On a phone the pages sit in tabs at the bottom, with Search beside them.",
+        "The first time you open a page, Page guide points out its main buttons. Open it again from the account menu.",
         "Choose Install app on the home page or in the account menu to add Catat Saja to your phone or computer. It opens even when you are offline.",
         "Everything saves itself as you type. The \"Saving…\" and \"Saved\" status next to the date shows when it is done."
       ]
@@ -936,18 +938,22 @@
       "steps": [
         "On the Notes page, choose New note and start typing. Choose Format or right-click for bold text, headings and lists.",
         "Leaving a note keeps it, even if you never pressed Save.",
-        "Pin a note to the top of the list with the pin on its card. In an open note, use the icon bar at the top to archive it to tidy your list (it moves to Archived at the bottom, only for you), share it, undo or redo changes, or delete it.",
-        "The Gemini menu (the sparkles icon) can summarise a note, tidy it up, translate it between English and Indonesian, or turn it into a new task list."
+        "Pin a note to the top of the list with the pin on its card. Give it a colour and a background emoji with Colour and emoji.",
+        "In an open note, the icon bar archives it to tidy your list (it moves to Archived at the bottom, only for you), shares it, undoes or redoes changes, or deletes it. Deleting also offers Archive instead.",
+        "The Gemini menu can dictate, add text from a photo, summarise a note, tidy it up, translate it between English and Indonesian, or turn it into a new task list."
       ]
     },
     "tasks": {
       "title": "Tasks",
       "description": "Checklists for shopping, packing, chores or anything with steps.",
       "steps": [
-        "On the Tasks page, choose New task, give it a title and type each item in Add item.",
+        "On the Tasks page, choose New task, give it a title and type each item in Add item. Press Enter or Add.",
         "Paste several lines at once to add one item per line.",
-        "Tap an item to edit it, move it up or down to reorder, and use Check all or Uncheck all for the whole list.",
-        "Checked items move to Completed at the bottom. If you remove an item by mistake, undo it from the message that appears."
+        "Tap an item to edit it. Hold and drag the grip to reorder, or use Move up and Move down while editing. Indent an item to make it a subtask of the one above.",
+        "Use Check all or Uncheck all for the whole list. Checked items move to Completed at the bottom. Uncheck a completed item to edit or move it again.",
+        "If you remove an item by mistake, undo it from the message that appears.",
+        "The Gemini menu can dictate items, read items from a photo, make items from pasted text, break the list into steps, suggest more items, or translate it.",
+        "Pin a list, give it a colour and emoji, or archive it the same way as a note."
       ]
     },
     "finances": {
@@ -955,12 +961,14 @@
       "description": "Keep a book for a month, a trip or a project, with income, expenses and the balance.",
       "steps": [
         "On the Finances page, choose New book and pick the book's currency.",
-        "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000.",
+        "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000. The calculator in the icon bar works out amounts too.",
+        "Tick Repeat every month for salary, rent or bills. When one is due, the book asks you to add or skip it.",
         "Categories are suggested from your own past entries, worked out on your device. You can always change them.",
         "An entry can be in another currency: it keeps the rate you used, so the book's totals never shift. Set your currencies and rates in Settings → Currency.",
-        "Add Your accounts (wallets, bank accounts) to check them against the book's balance.",
-        "The book shows cash flow, the balance over time and spending by category, as charts or as a table.",
-        "Open the Gemini menu and choose Scan receipt or Type entries. Scan receipt reads a photo into entries, offers clearer product names in your language when the printed wording is cryptic or in another language, and Type entries turns typed text like \"lunch 45rb, salary 8jt yesterday\" into entries. Both use Gemini, and you check the entries before they are added."
+        "Add Your accounts (wallets, bank accounts) to check them against the book's balance. Move money between accounts when you take cash out or top one up.",
+        "Filter entries by type, category and period. Switch to Analysis for cash flow, the balance over time and spending by category, as charts or as a table, and compare with the period before or a year earlier.",
+        "With Plus (yours, or the book owner's): groups of categories, budgets, savings goals and keywords. You can copy them from another book.",
+        "Open the Gemini menu and choose Scan receipt or Type entries. Scan receipt reads a photo into entries and can offer clearer product names in your language. Type entries turns typed text like \"lunch 45rb, salary 8jt yesterday\" into entries. You check them before they are added."
       ]
     },
     "health": {
@@ -968,10 +976,12 @@
       "description": "Keep a health log for yourself, a child or a parent.",
       "steps": [
         "On the Health page, create a log with a name, sex and birth date.",
-        "Choose Add measurement to record weight and height (with BMI), blood sugar, uric acid, cholesterol, calories or a period.",
+        "Each kind of measurement has its own tab. Overview shows the latest of each. Choose Add measurement to record weight and height (with BMI), blood sugar, uric acid, cholesterol, calories or a period.",
         "For a child, growth is compared with the WHO standards from birth to 19 years, with percentiles and the Kemenkes status.",
         "Results are shown against reference ranges, never as a diagnosis. Ask a doctor about anything that worries you.",
-        "Add reminder to be reminded to measure every few days or before an expected period. Due reminders show in the app, and turn on notifications in Settings to be alerted on time.",
+        "Add reminder to be reminded to measure every few days or before an expected period. Log now on a due reminder opens the form to add that measurement.",
+        "Add medicine to keep a list of medicines and tick off each dose. Due reminders and doses show in the log, on its card, under the bell and on the Health menu.",
+        "Turn on notifications in Settings → General to be alerted on time. On iPhone and iPad, notifications work in the installed app.",
         "Settings → Health chooses the adult BMI categories and the units results are shown in."
       ]
     },
@@ -988,7 +998,7 @@
       "description": "Share any note, task list, finance book or health log with other people who use Catat Saja.",
       "steps": [
         "Choose Share in the icon bar, find someone by their email, and give them read-only or edit access. They get an invitation, and the item is added to their list once they accept.",
-        "Something shared with you shows as an invitation at the top of your lists and under the bell beside your photo: Accept to add it to your list, Decline, or Block to also stop that person inviting you (unblock them in Settings → Account).",
+        "Something shared with you shows as an invitation at the top of your lists and under the bell: Accept to add it to your list, Decline, or Block to also stop that person inviting you (unblock them in Settings → Account).",
         "Changes show up for everyone straight away. People with read-only access can't change anything.",
         "You can copy a link to the item, and undo removing someone.",
         "Something shared with you can be taken off your own list with Remove from my list; it stays for everyone else."
@@ -1000,7 +1010,7 @@
       "steps": [
         "New accounts can set it up right after signing up. If you skipped it, or your account is older, turn it on in Settings → Account → Security.",
         "Unlock your data on each device with your passphrase, your recovery code, or a passkey (fingerprint, face or device PIN).",
-        "Keep your recovery code safe: if you forget your passphrase, it is the only way back into your encrypted items.",
+        "Keep your recovery code safe. If you forget your passphrase, the recovery code opens your encrypted items. A passkey you added can also reset a forgotten passphrase.",
         "Choose Lock this device in the account menu when you are done on a shared computer."
       ]
     },
@@ -1010,7 +1020,7 @@
       "steps": [
         "The first time you use one, a notice explains what is sent. Nothing is sent until you choose a photo, press a button or stop a recording.",
         "You always see the result first, and nothing is added or changed until you accept it. Gemini's changes can be undone.",
-        "Gemini's free tier lets Google use what is sent to improve its services, even for encrypted items, so don't send what you'd rather keep private.",
+        "What you use a helper on is sent to Google, even for encrypted items, so leave out anything you'd rather keep private. The privacy policy has the details.",
         "You can stop using Gemini at any time in Settings → Account → AI features."
       ]
     },
@@ -1018,14 +1028,20 @@
       "title": "Settings",
       "description": "Open Settings from the side menu, or from the account menu (your photo) on a phone.",
       "steps": [
-        "General: your name and photo; light, dark or system theme; text size, language and style; the menu order and the page the app opens on.",
-        "Account: your email, password, linking Google, encryption and passkeys, and the AI features.",
+        "General: your name and photo; light, dark or system theme; text size, language and style; the menu order and the page the app opens on; notifications on this device; and how dates are written.",
+        "Account: your email, password, linking Google, encryption and passkeys, blocked people, and the AI features. Your plan is in the account menu.",
         "Currency: your currencies and their rates, and how amounts are written.",
         "Health: how health results are judged and shown."
       ]
     },
     "sample": {
-      "email": "rina@example.com"
+      "email": "rina@example.com",
+      "computer": "On a computer",
+      "phone": "On a phone",
+      "noteGemini": "Gemini in a note",
+      "taskGemini": "Gemini in a task list",
+      "bookGemini": "Gemini in a book",
+      "arrange": "Drag to reorder"
     }
   },
   "guide": {
