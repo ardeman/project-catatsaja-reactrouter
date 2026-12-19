@@ -23,8 +23,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'On Manage site, each account in the list shows whether encryption is on.',
-          id: 'Di Kelola situs, setiap akun di daftar menampilkan apakah enkripsinya nyala.',
+          en: 'On Manage site, each account in the list has a lock icon. Point at it to see whether encryption is on.',
+          id: 'Di Kelola situs, setiap akun di daftar punya ikon gembok. Arahkan ke ikon itu untuk melihat apakah enkripsinya nyala.',
         },
       },
       {

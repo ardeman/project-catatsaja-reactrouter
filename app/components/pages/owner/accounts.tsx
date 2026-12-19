@@ -1,4 +1,4 @@
-import { CircleUser } from 'lucide-react'
+import { CircleUser, LockKeyhole, LockKeyholeOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -20,7 +20,14 @@ import {
   SelectValue,
 } from '~/components/base/select'
 import { StaffUsage } from '~/components/base/staff-usage'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '~/components/base/tooltip'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
+import { Button as IconButton } from '~/components/ui/button'
 import { Label } from '~/components/ui/label'
 import { useListStaffAccounts } from '~/lib/hooks/use-list-staff-accounts'
 import {
@@ -48,6 +55,45 @@ const plusEnd = (account: TStaffAccount, now: number) => {
   const ends = new Date(account.planEndsAt)
   if (Number.isNaN(ends.getTime()) || ends.getTime() <= now) return
   return ends
+}
+
+// Icon only: the words show on hover, focus, or tap.
+const EncryptionMark = ({ encrypted }: { encrypted: boolean }) => {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const label = t(
+    encrypted ? 'staff.accounts.encryptionOn' : 'staff.accounts.encryptionOff',
+  )
+  const Icon = encrypted ? LockKeyhole : LockKeyholeOpen
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <Tooltip
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <TooltipTrigger asChild>
+          <IconButton
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={cn(
+              'size-7 shrink-0',
+              encrypted ? 'text-foreground' : 'text-muted-foreground',
+            )}
+            aria-label={label}
+            title={label}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <Icon className="size-4" />
+          </IconButton>
+        </TooltipTrigger>
+        <TooltipContent className="text-sm leading-snug">
+          {label}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
 }
 
 export const Accounts = () => {
@@ -159,34 +205,35 @@ export const Accounts = () => {
                   key={account.uid}
                   className="grid gap-1.5 px-3 py-2.5 text-sm hover:bg-muted/60"
                 >
-                  <Link
-                    to={`/admin?email=${encodeURIComponent(account.email)}`}
-                    className="flex items-center gap-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-                  >
-                    <Avatar className="size-9 shrink-0">
-                      <AvatarImage src={account.photoURL} />
-                      <AvatarFallback>
-                        <CircleUser className="size-5" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="grid min-w-0 flex-1">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate font-medium">{name}</span>
-                        {account.staffRole && (
-                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                            {t(`staff.role.${account.staffRole}`)}
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={`/admin?email=${encodeURIComponent(account.email)}`}
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                    >
+                      <Avatar className="size-9 shrink-0">
+                        <AvatarImage src={account.photoURL} />
+                        <AvatarFallback>
+                          <CircleUser className="size-5" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="grid min-w-0 flex-1">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate font-medium">{name}</span>
+                          {account.staffRole && (
+                            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                              {t(`staff.role.${account.staffRole}`)}
+                            </span>
+                          )}
+                        </span>
+                        {account.displayName && (
+                          <span className="truncate text-muted-foreground">
+                            {account.email}
                           </span>
                         )}
                       </span>
-                      {account.displayName && (
-                        <span className="truncate text-muted-foreground">
-                          {account.email}
-                        </span>
-                      )}
-                    </span>
-                    <span className="grid shrink-0 justify-items-end gap-0.5 text-right text-xs">
                       <span
                         className={cn(
+                          'shrink-0 text-right text-xs',
                           ends
                             ? 'font-medium text-foreground'
                             : 'text-muted-foreground',
@@ -200,21 +247,9 @@ export const Accounts = () => {
                             })
                           : t('staff.account.plusNone')}
                       </span>
-                      <span
-                        className={cn(
-                          account.encrypted
-                            ? 'font-medium text-foreground'
-                            : 'text-muted-foreground',
-                        )}
-                      >
-                        {t(
-                          account.encrypted
-                            ? 'staff.accounts.encryptionOn'
-                            : 'staff.accounts.encryptionOff',
-                        )}
-                      </span>
-                    </span>
-                  </Link>
+                    </Link>
+                    <EncryptionMark encrypted={account.encrypted} />
+                  </div>
                   <div className="pl-12 text-xs">
                     <StaffUsage account={account} />
                   </div>
