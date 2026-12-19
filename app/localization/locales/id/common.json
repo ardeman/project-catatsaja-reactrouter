@@ -1502,7 +1502,7 @@
     },
     "accounts": {
       "title": "Akun",
-      "description": "Email, nama, dan Plus. Buka Cari akun untuk mengubah Plus seseorang.",
+      "description": "Nama, email, dan Plus. Buka seseorang untuk mengubah Plus-nya.",
       "empty": "Belum ada akun.",
       "more": "Tampilkan lagi"
     },
@@ -1513,6 +1513,7 @@
       "offNow": "Mode perawatan sedang mati.",
       "message": "Pesan",
       "until": "Perkiraan selesai",
+      "time": "Jam",
       "minAppVersion": "Versi aplikasi tertua yang diizinkan",
       "turnOn": "Nyalakan perawatan",
       "turnOff": "Matikan perawatan"
@@ -1787,6 +1788,14 @@
     "yesterday": "Kemarin",
     "invalid": "Masukkan tanggal yang valid dalam format {{format}}.",
     "openCalendar": "Buka kalender"
+  },
+  "timePicker": {
+    "choose": "Pilih jam",
+    "now": "Sekarang",
+    "invalid": "Masukkan jam yang valid dalam format HH:MM.",
+    "open": "Buka pemilih jam",
+    "hour": "Jam",
+    "minute": "Menit"
   },
   "numberInput": {
     "calculator": "Keyboard kalkulator: ketik perhitungan seperti (24/22)*28500000"

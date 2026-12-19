@@ -26,7 +26,7 @@ export const CardColumns = (properties: TCardColumnsProperties) => {
             .map((card) => (
               <div
                 key={card.key}
-                className="grid min-w-0"
+                className="grid min-w-0 [&>*]:min-w-0"
                 style={{ order: card.order }}
               >
                 {card.node}

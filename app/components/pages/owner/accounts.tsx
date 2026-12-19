@@ -1,5 +1,7 @@
-import { useEffect } from 'react'
+import { CircleUser } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Button } from '~/components/base/button'
 import {
@@ -9,12 +11,23 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { useListStaffAccounts } from '~/lib/hooks/use-list-staff-accounts'
+import { TStaffAccount } from '~/lib/types/staff'
+import { cn } from '~/lib/utils/shadcn'
+
+const plusEnd = (account: TStaffAccount, now: number) => {
+  if (account.plan !== 'plus' || !account.planEndsAt) return
+  const ends = new Date(account.planEndsAt)
+  if (Number.isNaN(ends.getTime()) || ends.getTime() <= now) return
+  return ends
+}
 
 export const Accounts = () => {
   const { t, i18n } = useTranslation()
   const { accounts, nextCursor, loaded, mutate, isPending } =
     useListStaffAccounts()
+  const [now] = useState(() => Date.now())
 
   useEffect(() => {
     void mutate()
@@ -34,27 +47,57 @@ export const Accounts = () => {
             {t('staff.accounts.empty')}
           </p>
         ) : (
-          <ul className="grid gap-2">
-            {accounts.map((account) => (
-              <li
-                key={account.uid}
-                className="grid gap-0.5 rounded-lg border px-3 py-2 text-sm"
-              >
-                <p className="font-medium">
-                  {account.displayName || account.email}
-                </p>
-                <p className="text-muted-foreground">{account.email}</p>
-                <p className="text-muted-foreground">
-                  {account.plan === 'plus' && account.planEndsAt
-                    ? t('staff.account.plusUntil', {
-                        date: new Intl.DateTimeFormat(i18n.language, {
-                          dateStyle: 'medium',
-                        }).format(new Date(account.planEndsAt)),
-                      })
-                    : t('staff.account.plusNone')}
-                </p>
-              </li>
-            ))}
+          <ul className="divide-y overflow-hidden rounded-lg border">
+            {accounts.map((account) => {
+              const name = account.displayName || account.email
+              const ends = plusEnd(account, now)
+              return (
+                <li key={account.uid}>
+                  <Link
+                    to={`/admin?email=${encodeURIComponent(account.email)}`}
+                    className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
+                  >
+                    <Avatar className="size-9 shrink-0">
+                      <AvatarImage src={account.photoURL} />
+                      <AvatarFallback>
+                        <CircleUser className="size-5" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="grid min-w-0 flex-1">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="truncate font-medium">{name}</span>
+                        {account.staffRole && (
+                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                            {t(`staff.role.${account.staffRole}`)}
+                          </span>
+                        )}
+                      </span>
+                      {account.displayName && (
+                        <span className="truncate text-muted-foreground">
+                          {account.email}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        'shrink-0 text-right text-xs',
+                        ends
+                          ? 'font-medium text-foreground'
+                          : 'text-muted-foreground',
+                      )}
+                    >
+                      {ends
+                        ? t('staff.account.plusUntil', {
+                            date: new Intl.DateTimeFormat(i18n.language, {
+                              dateStyle: 'medium',
+                            }).format(ends),
+                          })
+                        : t('staff.account.plusNone')}
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         )}
         {nextCursor && (

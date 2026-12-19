@@ -1502,7 +1502,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "description": "Email, name and Plus. Open Find account to change Plus for one person.",
+      "description": "Name, email and Plus. Open a person to change their Plus.",
       "empty": "No accounts yet.",
       "more": "Show more"
     },
@@ -1513,6 +1513,7 @@
       "offNow": "Maintenance is off.",
       "message": "Message",
       "until": "Expected end",
+      "time": "Time",
       "minAppVersion": "Oldest app version allowed",
       "turnOn": "Turn maintenance on",
       "turnOff": "Turn maintenance off"
@@ -1787,6 +1788,14 @@
     "yesterday": "Yesterday",
     "invalid": "Enter a valid date in {{format}} format.",
     "openCalendar": "Open calendar"
+  },
+  "timePicker": {
+    "choose": "Choose a time",
+    "now": "Now",
+    "invalid": "Enter a valid time in HH:MM format.",
+    "open": "Open time picker",
+    "hour": "Hour",
+    "minute": "Minute"
   },
   "numberInput": {
     "calculator": "Calculator keyboard: type a calculation such as (24/22)*28500000"

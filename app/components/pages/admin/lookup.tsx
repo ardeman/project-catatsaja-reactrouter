@@ -1,5 +1,6 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { Button } from '~/components/base/button'
 import {
@@ -12,13 +13,23 @@ import {
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { useLookupStaffAccount } from '~/lib/hooks/use-lookup-staff-account'
+import { cn } from '~/lib/utils/shadcn'
 
 import { Account } from './account'
 
 export const Lookup = () => {
   const { t } = useTranslation()
-  const [email, setEmail] = useState('')
+  const [searchParameters] = useSearchParams()
+  const linkedEmail = searchParameters.get('email')?.trim() ?? ''
+  const [email, setEmail] = useState(linkedEmail)
   const { data, setData, mutate, isPending } = useLookupStaffAccount()
+  const lookedUp = useRef(false)
+
+  useEffect(() => {
+    if (!linkedEmail || lookedUp.current) return
+    lookedUp.current = true
+    void mutate(linkedEmail)
+  }, [linkedEmail, mutate])
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -26,7 +37,12 @@ export const Lookup = () => {
   }
 
   return (
-    <div className="grid gap-4">
+    <div
+      className={cn(
+        'grid items-start gap-6 [&>*]:min-w-0',
+        data && 'xl:grid-cols-2',
+      )}
+    >
       <Card>
         <CardHeader>
           <CardTitle>{t('staff.lookup.title')}</CardTitle>

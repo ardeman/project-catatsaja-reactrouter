@@ -1,4 +1,5 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/base/button'
@@ -9,45 +10,89 @@ import {
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { DatePicker } from '~/components/base/date-picker'
+import { TimePicker } from '~/components/base/time-picker'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Textarea } from '~/components/ui/textarea'
 import { useGetAppConfig } from '~/lib/hooks/use-get-app-config'
 import { useSetStaffMaintenance } from '~/lib/hooks/use-set-staff-maintenance'
+import { useToast } from '~/lib/hooks/use-toast'
+import { parseDateInput } from '~/lib/utils/date-input'
 
-const localValue = (seconds?: number) => {
-  if (!seconds) return ''
+type TUntilForm = {
+  untilDate: string
+  untilTime: string
+}
+
+const untilParts = (seconds?: number): TUntilForm => {
+  if (!seconds) return { untilDate: '', untilTime: '' }
   const date = new Date(seconds * 1000)
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  return {
+    untilDate: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+    untilTime: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+  }
+}
+
+const untilIso = (date: string, time: string) => {
+  if (!date) return null
+  if (parseDateInput(date, 'YYYY-MM-DD') !== date) return
+  const stamp = new Date(`${date}T${time === '' ? '00:00' : time}`)
+  if (Number.isNaN(stamp.getTime())) return
+  return stamp.toISOString()
 }
 
 export const Maintenance = () => {
   const { t } = useTranslation()
+  const { toast } = useToast()
   const { data: config } = useGetAppConfig()
   const { mutate, isPending } = useSetStaffMaintenance()
   const [message, setMessage] = useState<string>()
-  const [until, setUntil] = useState<string>()
   const [minAppVersion, setMinAppVersion] = useState<string>()
+  const formElement = useRef<HTMLFormElement>(null)
+  const form = useForm<TUntilForm>({
+    defaultValues: { untilDate: '', untilTime: '' },
+  })
   const messageValue = message ?? config.message ?? ''
-  const untilValue = until ?? localValue(config.until?.seconds)
   const versionValue =
     minAppVersion ??
     (config.minAppVersion === undefined ? '' : String(config.minAppVersion))
   const isMaintenanceOn = config.maintenance === true
+  const untilSeconds = config.until?.seconds
+  const isUntilDirty = form.formState.isDirty
+
+  useEffect(() => {
+    if (isUntilDirty) return
+    form.reset(untilParts(untilSeconds))
+  }, [form, isUntilDirty, untilSeconds])
 
   const save = (isOn: boolean) => {
+    // Turn on and off are not submit, so an unfinished date still has to
+    // stop the save the same way Save does.
+    if (formElement.current && !formElement.current.reportValidity()) return
+    const until = untilIso(
+      form.getValues('untilDate'),
+      form.getValues('untilTime'),
+    )
+    if (until === undefined) {
+      toast({
+        variant: 'destructive',
+        description: t('errors.staffInvalid'),
+      })
+      return
+    }
     const version = versionValue.trim()
     void mutate({
       maintenance: isOn,
       message: messageValue,
-      until: untilValue ? new Date(untilValue).toISOString() : null,
+      until,
       minAppVersion: version ? Number(version) : null,
     }).then((ok) => {
       if (!ok) return
       setMessage(undefined)
-      setUntil(undefined)
       setMinAppVersion(undefined)
+      form.reset(form.getValues())
     })
   }
 
@@ -63,82 +108,88 @@ export const Maintenance = () => {
         <CardDescription>{t('staff.maintenance.description')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form
-          className="grid gap-3"
-          onSubmit={onSubmit}
-        >
-          <p className="text-sm">
-            {t(
-              isMaintenanceOn
-                ? 'staff.maintenance.onNow'
-                : 'staff.maintenance.offNow',
-            )}
-          </p>
-          <div className="grid gap-1.5">
-            <Label htmlFor="staff-maintenance-message">
-              {t('staff.maintenance.message')}
-            </Label>
-            <Textarea
-              id="staff-maintenance-message"
-              value={messageValue}
-              maxLength={280}
-              onChange={(event) => setMessage(event.target.value)}
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="staff-maintenance-until">
-              {t('staff.maintenance.until')}
-            </Label>
-            <Input
-              id="staff-maintenance-until"
-              type="datetime-local"
-              value={untilValue}
-              onChange={(event) => setUntil(event.target.value)}
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="staff-maintenance-version">
-              {t('staff.maintenance.minAppVersion')}
-            </Label>
-            <Input
-              id="staff-maintenance-version"
-              type="number"
-              min={1}
-              step={1}
-              value={versionValue}
-              onChange={(event) => setMinAppVersion(event.target.value)}
-            />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={isPending}
-              isLoading={isPending}
-            >
-              {t('form.save')}
-            </Button>
-            {isMaintenanceOn ? (
+        <FormProvider {...form}>
+          <form
+            ref={formElement}
+            className="grid gap-3"
+            onSubmit={onSubmit}
+          >
+            <p className="text-sm">
+              {t(
+                isMaintenanceOn
+                  ? 'staff.maintenance.onNow'
+                  : 'staff.maintenance.offNow',
+              )}
+            </p>
+            <div className="grid gap-1.5">
+              <Label htmlFor="staff-maintenance-message">
+                {t('staff.maintenance.message')}
+              </Label>
+              <Textarea
+                id="staff-maintenance-message"
+                value={messageValue}
+                maxLength={280}
+                onChange={(event) => setMessage(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap items-start gap-2.5">
+              <div className="w-44">
+                <DatePicker
+                  name="untilDate"
+                  label={t('staff.maintenance.until')}
+                />
+              </div>
+              <div className="w-36">
+                <TimePicker
+                  name="untilTime"
+                  label={t('staff.maintenance.time')}
+                />
+              </div>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="staff-maintenance-version">
+                {t('staff.maintenance.minAppVersion')}
+              </Label>
+              <Input
+                id="staff-maintenance-version"
+                type="number"
+                min={1}
+                step={1}
+                value={versionValue}
+                onChange={(event) => setMinAppVersion(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
               <Button
-                type="button"
+                type="submit"
+                variant="secondary"
                 disabled={isPending}
                 isLoading={isPending}
-                onClick={() => save(false)}
               >
-                {t('staff.maintenance.turnOff')}
+                {t('form.save')}
               </Button>
-            ) : (
-              <Button
-                type="button"
-                disabled={isPending}
-                isLoading={isPending}
-                onClick={() => save(true)}
-              >
-                {t('staff.maintenance.turnOn')}
-              </Button>
-            )}
-          </div>
-        </form>
+              {isMaintenanceOn ? (
+                <Button
+                  type="button"
+                  disabled={isPending}
+                  isLoading={isPending}
+                  onClick={() => save(false)}
+                >
+                  {t('staff.maintenance.turnOff')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled={isPending}
+                  isLoading={isPending}
+                  onClick={() => save(true)}
+                >
+                  {t('staff.maintenance.turnOn')}
+                </Button>
+              )}
+            </div>
+          </form>
+        </FormProvider>
       </CardContent>
     </Card>
   )

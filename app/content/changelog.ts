@@ -48,6 +48,27 @@ export const releases: TRelease[] = [
           id: 'Orang yang menjalankan Catat Saja punya Cari akun dan Kelola situs: mencari akun, mengatur Plus, dan untuk pemilik, melihat daftar akun, menyalakan atau mematikan perawatan, serta menunjuk admin. Catatan terenkripsi dan isi lainnya tetap tidak terbaca.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'The account list on Manage site is easier to scan: each person is one row, Plus shows on the right, and opening a row looks that account up.',
+          id: 'Daftar akun di Kelola situs lebih mudah dibaca: tiap orang satu baris, Plus ada di kanan, dan membuka baris langsung mencari akun itu.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Expected end on Manage site uses the same date field as the rest of the app, and the time beside it is entered the same way.',
+          id: 'Perkiraan selesai di Kelola situs memakai kolom tanggal yang sama dengan bagian lain aplikasi, dan jam di sampingnya diisi dengan cara yang sama.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Find account and Manage site use the same width as Settings, and on a wide screen the cards sit in two columns.',
+          id: 'Cari akun dan Kelola situs memakai lebar yang sama dengan Pengaturan, dan di layar lebar kartunya tersusun dua kolom.',
+        },
+      },
     ],
   },
   {
