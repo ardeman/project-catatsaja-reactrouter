@@ -23,6 +23,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'On Manage site, each account in the list shows whether encryption is on.',
+          id: 'Di Kelola situs, setiap akun di daftar menampilkan apakah enkripsinya nyala.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'On Manage site and Find account, usage details show AI this month and AI in total.',
           id: 'Di Kelola situs dan Cari akun, rincian pemakaian menampilkan AI bulan ini dan AI seluruhnya.',
         },

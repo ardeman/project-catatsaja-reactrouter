@@ -184,21 +184,35 @@ export const Accounts = () => {
                         </span>
                       )}
                     </span>
-                    <span
-                      className={cn(
-                        'shrink-0 text-right text-xs',
-                        ends
-                          ? 'font-medium text-foreground'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      {ends
-                        ? t('staff.account.plusUntil', {
-                            date: new Intl.DateTimeFormat(i18n.language, {
-                              dateStyle: 'medium',
-                            }).format(ends),
-                          })
-                        : t('staff.account.plusNone')}
+                    <span className="grid shrink-0 justify-items-end gap-0.5 text-right text-xs">
+                      <span
+                        className={cn(
+                          ends
+                            ? 'font-medium text-foreground'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {ends
+                          ? t('staff.account.plusUntil', {
+                              date: new Intl.DateTimeFormat(i18n.language, {
+                                dateStyle: 'medium',
+                              }).format(ends),
+                            })
+                          : t('staff.account.plusNone')}
+                      </span>
+                      <span
+                        className={cn(
+                          account.encrypted
+                            ? 'font-medium text-foreground'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {t(
+                          account.encrypted
+                            ? 'staff.accounts.encryptionOn'
+                            : 'staff.accounts.encryptionOff',
+                        )}
+                      </span>
                     </span>
                   </Link>
                   <div className="pl-12 text-xs">
