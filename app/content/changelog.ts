@@ -51,8 +51,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'Settings cards keep their explanations behind an info button, so the cards are shorter. Tap or hover the button to read them.',
-          id: 'Kartu Pengaturan menyimpan keterangannya di tombol info, jadi kartunya lebih pendek. Ketuk atau arahkan kursor ke tombol itu untuk membacanya.',
+          en: 'Settings cards keep their explanations behind an info button, so the cards are shorter. Tap or hover the button to read them. Find account and Manage site do the same.',
+          id: 'Kartu Pengaturan menyimpan keterangannya di tombol info, jadi kartunya lebih pendek. Ketuk atau arahkan kursor ke tombol itu untuk membacanya. Cari akun dan Kelola situs juga begitu.',
         },
       },
       {

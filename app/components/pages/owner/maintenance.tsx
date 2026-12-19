@@ -6,11 +6,11 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
 import { DatePicker } from '~/components/base/date-picker'
+import { Hint } from '~/components/base/hint'
 import { TimePicker } from '~/components/base/time-picker'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -104,8 +104,14 @@ export const Maintenance = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('staff.maintenance.title')}</CardTitle>
-        <CardDescription>{t('staff.maintenance.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('staff.maintenance.title')}
+          <Hint
+            label={t('actions.about', { name: t('staff.maintenance.title') })}
+          >
+            {t('staff.maintenance.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <FormProvider {...form}>

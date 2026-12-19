@@ -6,10 +6,10 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { useLookupStaffAccount } from '~/lib/hooks/use-lookup-staff-account'
@@ -45,8 +45,12 @@ export const Lookup = () => {
     >
       <Card>
         <CardHeader>
-          <CardTitle>{t('staff.lookup.title')}</CardTitle>
-          <CardDescription>{t('staff.lookup.description')}</CardDescription>
+          <CardTitle className="flex items-center gap-1">
+            {t('staff.lookup.title')}
+            <Hint label={t('actions.about', { name: t('staff.lookup.title') })}>
+              {t('staff.lookup.description')}
+            </Hint>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <form

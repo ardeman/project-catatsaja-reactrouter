@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { useGetStaffAudit } from '~/lib/hooks/use-get-staff-audit'
 
 export const Audit = () => {
@@ -16,8 +16,12 @@ export const Audit = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('staff.audit.title')}</CardTitle>
-        <CardDescription>{t('staff.audit.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('staff.audit.title')}
+          <Hint label={t('actions.about', { name: t('staff.audit.title') })}>
+            {t('staff.audit.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (

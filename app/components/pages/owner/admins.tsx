@@ -5,10 +5,10 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { useGetStaffMembers } from '~/lib/hooks/use-get-staff-members'
@@ -30,8 +30,12 @@ export const Admins = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('staff.admins.title')}</CardTitle>
-        <CardDescription>{t('staff.admins.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('staff.admins.title')}
+          <Hint label={t('actions.about', { name: t('staff.admins.title') })}>
+            {t('staff.admins.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">
         <form

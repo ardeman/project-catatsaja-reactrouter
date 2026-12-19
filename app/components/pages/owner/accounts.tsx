@@ -7,10 +7,10 @@ import { Button } from '~/components/base/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import {
   Select,
   SelectContent,
@@ -55,8 +55,12 @@ export const Accounts = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('staff.accounts.title')}</CardTitle>
-        <CardDescription>{t('staff.accounts.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('staff.accounts.title')}
+          <Hint label={t('actions.about', { name: t('staff.accounts.title') })}>
+            {t('staff.accounts.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
         <div className="grid gap-1.5">

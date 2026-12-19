@@ -4,10 +4,10 @@ import { Link } from 'react-router'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '~/components/base/card'
+import { Hint } from '~/components/base/hint'
 import { Button } from '~/components/ui/button'
 import { useGetAppConfig } from '~/lib/hooks/use-get-app-config'
 import { useGetStaffOverview } from '~/lib/hooks/use-get-staff-overview'
@@ -20,8 +20,12 @@ export const Overview = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('staff.overview.title')}</CardTitle>
-        <CardDescription>{t('staff.overview.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+          {t('staff.overview.title')}
+          <Hint label={t('actions.about', { name: t('staff.overview.title') })}>
+            {t('staff.overview.description')}
+          </Hint>
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">
         <dl className="grid gap-3 sm:grid-cols-3">
