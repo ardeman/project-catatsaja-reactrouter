@@ -12,6 +12,7 @@ import {
 type TProperties = {
   value: string
   label: string
+  name?: string
   required?: boolean
   onChange: (value: string) => void
   onBlur: () => void
@@ -25,6 +26,7 @@ type TProperties = {
 export const TimeInput = ({
   value,
   label,
+  name,
   required,
   onChange,
   onBlur,
@@ -53,6 +55,7 @@ export const TimeInput = ({
           )
         }}
         value={text}
+        name={name}
         aria-label={label}
         aria-invalid={invalid || undefined}
         placeholder="HH:MM"

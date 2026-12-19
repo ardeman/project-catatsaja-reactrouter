@@ -137,6 +137,7 @@ export const DatePicker = (properties: TProperties) => {
                   <DateInput
                     key={selection}
                     value={value}
+                    name={name}
                     format={dateFormat}
                     label={label ?? t('datePicker.choose')}
                     required={required}

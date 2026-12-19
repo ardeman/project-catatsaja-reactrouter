@@ -133,6 +133,7 @@ export const TimePicker = (properties: TProperties) => {
                   <TimeInput
                     key={selection}
                     value={value}
+                    name={name}
                     label={label ?? t('timePicker.choose')}
                     required={required}
                     onChange={field.onChange}

@@ -14,6 +14,7 @@ type TProperties = {
   value: string
   format: TDateFormat
   label: string
+  name?: string
   required?: boolean
   onChange: (value: string) => void
   onBlur: () => void
@@ -28,6 +29,7 @@ export const DateInput = ({
   value,
   format,
   label,
+  name,
   required,
   onChange,
   onBlur,
@@ -68,6 +70,7 @@ export const DateInput = ({
           )
         }}
         value={text}
+        name={name}
         aria-label={label}
         aria-invalid={invalid || undefined}
         placeholder={format}

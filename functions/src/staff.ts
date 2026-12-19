@@ -38,9 +38,9 @@ type TAccount = {
 }
 
 // An older app sends no page size and still gets five. The current app asks
-// for 10, 20 or 50.
+// for 5, 10, 20 or 50.
 const legacyPageSize = 5
-const pageSizes = new Set([10, 20, 50])
+const pageSizes = new Set([5, 10, 20, 50])
 const plusMonths = new Set([1, 3, 12])
 const accountSorts = [
   'newest',

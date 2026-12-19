@@ -41,7 +41,7 @@ const sorts: TStaffAccountSort[] = [
   'usage',
 ]
 
-const defaultPageSize: TStaffAccountPageSize = 10
+const defaultPageSize: TStaffAccountPageSize = 5
 
 const plusEnd = (account: TStaffAccount, now: number) => {
   if (account.plan !== 'plus' || !account.planEndsAt) return

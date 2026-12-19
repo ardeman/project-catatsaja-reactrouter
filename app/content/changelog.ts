@@ -58,8 +58,8 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
-          en: 'On Manage site, the account list starts with 10 people. Next to the sort, you can choose 10, 20 or 50 per load.',
-          id: 'Di Kelola situs, daftar akun mulai dengan 10 orang. Di samping urutan, kamu bisa memilih 10, 20, atau 50 per muat.',
+          en: 'On Manage site, the account list starts with 5 people. Next to the sort, you can choose 5, 10, 20 or 50 per load.',
+          id: 'Di Kelola situs, daftar akun mulai dengan 5 orang. Di samping urutan, kamu bisa memilih 5, 10, 20, atau 50 per muat.',
         },
       },
       {
