@@ -81,25 +81,25 @@ export const Overview = () => {
           bars={[
             {
               key: 'notes',
-              label: t('staff.usage.labels.notes'),
+              label: t('navigation.notes'),
               value: data?.notes,
               color: 'var(--cat-1)',
             },
             {
               key: 'tasks',
-              label: t('staff.usage.labels.tasks'),
+              label: t('navigation.tasks'),
               value: data?.tasks,
               color: 'var(--cat-2)',
             },
             {
               key: 'books',
-              label: t('staff.usage.labels.books'),
+              label: t('navigation.finances'),
               value: data?.finances,
               color: 'var(--cat-3)',
             },
             {
               key: 'health',
-              label: t('staff.usage.labels.health'),
+              label: t('navigation.health'),
               value: data?.healthLogs,
               color: 'var(--cat-4)',
             },

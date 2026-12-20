@@ -1525,17 +1525,15 @@
       "encrypted": "Nyala",
       "plain": "Mati",
       "plus": "Plus",
-      "plusUntil": "Sampai {{date}}",
-      "plusNone": "Tidak ada Plus",
-      "role": "Peran situs"
+      "plusUntil": "Plus hingga",
+      "plusUntilNamed": "Plus sampai {{date}}",
+      "plusNone": "Gratis",
+      "role": "Peran situs",
+      "lastSignIn": "Terakhir masuk"
     },
     "usage": {
       "title": "Pemakaian",
       "labels": {
-        "notes": "Catatan",
-        "tasks": "Daftar tugas",
-        "books": "Buku",
-        "health": "Catatan kesehatan",
         "aiThisMonth": "AI bulan ini",
         "aiTotal": "AI seluruhnya"
       },
@@ -1577,15 +1575,15 @@
     },
     "overview": {
       "title": "Ringkasan",
-      "description": "Berapa akun yang ada, berapa catatan, daftar tugas, buku, dan catatan kesehatan yang sudah dibuat, serta berapa kali AI sudah dipakai. Isi item tidak termasuk.",
+      "description": "Berapa akun yang ada, berapa catatan, tugas, keuangan, dan kesehatan yang sudah dibuat, serta berapa kali AI sudah dipakai. Isi item tidak termasuk.",
       "accounts": "Akun",
-      "accountsAndPlus": "Akun dan Plus",
-      "plus": "Punya Plus",
+      "accountsAndPlus": "Akun",
+      "plus": "Plus",
       "maintenance": "Perawatan",
       "maintenanceOn": "Nyala",
       "maintenanceOff": "Mati",
       "ai": "AI",
-      "created": "Dibuat",
+      "created": "Konten",
       "findAccount": "Cari akun"
     },
     "accounts": {

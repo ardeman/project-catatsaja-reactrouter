@@ -241,7 +241,7 @@ export const Accounts = () => {
                         )}
                       >
                         {ends
-                          ? t('staff.account.plusUntil', {
+                          ? t('staff.account.plusUntilNamed', {
                               date: new Intl.DateTimeFormat(i18n.language, {
                                 dateStyle: 'medium',
                               }).format(ends),

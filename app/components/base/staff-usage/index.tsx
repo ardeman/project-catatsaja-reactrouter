@@ -24,8 +24,11 @@ type TPart = {
   color: string
 }
 
-export const StaffUsage = (properties: { account: TStaffAccount }) => {
-  const { account } = properties
+export const StaffUsage = (properties: {
+  account: TStaffAccount
+  isSignInShown?: boolean
+}) => {
+  const { account, isSignInShown = true } = properties
   const { t, i18n } = useTranslation()
   const usage = account.usage
   const [open, setOpen] = useState(false)
@@ -41,28 +44,28 @@ export const StaffUsage = (properties: { account: TStaffAccount }) => {
   const parts: TPart[] = [
     {
       key: 'notes',
-      label: t('staff.usage.labels.notes'),
+      label: t('navigation.notes'),
       count: usage.notes,
       text: t('staff.usage.notes', { count: usage.notes }),
       color: 'var(--cat-1)',
     },
     {
       key: 'tasks',
-      label: t('staff.usage.labels.tasks'),
+      label: t('navigation.tasks'),
       count: usage.tasks,
       text: t('staff.usage.tasks', { count: usage.tasks }),
       color: 'var(--cat-2)',
     },
     {
       key: 'books',
-      label: t('staff.usage.labels.books'),
+      label: t('navigation.finances'),
       count: usage.finances,
       text: t('staff.usage.books', { count: usage.finances }),
       color: 'var(--cat-3)',
     },
     {
       key: 'health',
-      label: t('staff.usage.labels.health'),
+      label: t('navigation.health'),
       count: usage.healthLogs,
       text: t('staff.usage.health', { count: usage.healthLogs }),
       color: 'var(--cat-4)',
@@ -93,7 +96,7 @@ export const StaffUsage = (properties: { account: TStaffAccount }) => {
   const summary = [
     ...parts.map((part) => part.text),
     ...(hasAi ? [t('staff.usage.aiTotal', { count: aiTotal })] : []),
-    signedIn,
+    ...(isSignInShown ? [signedIn] : []),
   ].join('. ')
 
   const rows = [
@@ -183,7 +186,7 @@ export const StaffUsage = (properties: { account: TStaffAccount }) => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <span>{signedIn}</span>
+      {isSignInShown && <span>{signedIn}</span>}
     </span>
   )
 }

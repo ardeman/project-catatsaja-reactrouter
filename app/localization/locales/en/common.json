@@ -1525,17 +1525,15 @@
       "encrypted": "On",
       "plain": "Off",
       "plus": "Plus",
-      "plusUntil": "Until {{date}}",
-      "plusNone": "No Plus",
-      "role": "Site role"
+      "plusUntil": "Plus until",
+      "plusUntilNamed": "Plus until {{date}}",
+      "plusNone": "Free",
+      "role": "Site role",
+      "lastSignIn": "Last signed in"
     },
     "usage": {
       "title": "Usage",
       "labels": {
-        "notes": "Notes",
-        "tasks": "Task lists",
-        "books": "Books",
-        "health": "Health logs",
         "aiThisMonth": "AI this month",
         "aiTotal": "AI in total"
       },
@@ -1577,15 +1575,15 @@
     },
     "overview": {
       "title": "Overview",
-      "description": "How many accounts there are, how many notes, task lists, books and health logs have been created, and how many times AI has been used. Item content is not included.",
+      "description": "How many accounts there are, how many notes, tasks, finances and health items have been created, and how many times AI has been used. Item content is not included.",
       "accounts": "Accounts",
-      "accountsAndPlus": "Accounts and Plus",
-      "plus": "With Plus",
+      "accountsAndPlus": "Accounts",
+      "plus": "Plus",
       "maintenance": "Maintenance",
       "maintenanceOn": "On",
       "maintenanceOff": "Off",
       "ai": "AI",
-      "created": "Created",
+      "created": "Content",
       "findAccount": "Find an account"
     },
     "accounts": {

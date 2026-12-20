@@ -66,6 +66,13 @@ export const Account = (properties: {
   const language = i18n.language
   const plusUntil = formatWhen(account.planEndsAt, language)
   const created = formatWhen(account.createdAt, language)
+  const lastSignIn =
+    formatWhen(account.lastSignInAt ?? null, language) ??
+    t(
+      account.lastSignInAt === null
+        ? 'staff.usage.neverSignedIn'
+        : 'staff.account.unknown',
+    )
   const hasPlus =
     account.plan === 'plus' &&
     !!account.planEndsAt &&
@@ -116,11 +123,15 @@ export const Account = (properties: {
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">{t('staff.account.plus')}</dt>
+            <dt className="text-muted-foreground">
+              {t(
+                hasPlus && plusUntil
+                  ? 'staff.account.plusUntil'
+                  : 'staff.account.plus',
+              )}
+            </dt>
             <dd>
-              {hasPlus && plusUntil
-                ? t('staff.account.plusUntil', { date: plusUntil })
-                : t('staff.account.plusNone')}
+              {hasPlus && plusUntil ? plusUntil : t('staff.account.plusNone')}
             </dd>
           </div>
           {account.staffRole && (
@@ -131,10 +142,19 @@ export const Account = (properties: {
               <dd>{t(`staff.role.${account.staffRole}`)}</dd>
             </div>
           )}
-          <div className="sm:col-span-2">
+          <div>
+            <dt className="text-muted-foreground">
+              {t('staff.account.lastSignIn')}
+            </dt>
+            <dd>{lastSignIn}</dd>
+          </div>
+          <div className={account.staffRole ? undefined : 'sm:col-span-2'}>
             <dt className="text-muted-foreground">{t('staff.usage.title')}</dt>
             <dd>
-              <StaffUsage account={account} />
+              <StaffUsage
+                account={account}
+                isSignInShown={false}
+              />
             </dd>
           </div>
         </dl>

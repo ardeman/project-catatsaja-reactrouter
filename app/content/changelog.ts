@@ -34,6 +34,55 @@ export const releases: TRelease[] = [
           id: 'Laporkan masalah atau kirim saran di aplikasi, dan sertakan beberapa gambar. Gambar dikecilkan sebelum dikirim. Laporan masalah yang valid memberimu 7 hari Plus.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Manage site and Find account, the labels now say Plus and Free, and the overview headings say Accounts and Content.',
+          id: 'Di Kelola situs dan Cari akun, labelnya sekarang Plus dan Gratis, dan judul di ringkasan menjadi Akun dan Konten.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Find account, the usage bar sits beside Plus when that row still has room.',
+          id: 'Di Cari akun, batang pemakaian berada di samping Plus kalau baris itu masih punya ruang.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Manage site, the overview and usage bars name Notes, Tasks, Finances and Health, the same as the menu.',
+          id: 'Di Kelola situs, ringkasan dan batang pemakaian memakai nama Catatan, Tugas, Keuangan, dan Kesehatan, sama seperti menu.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Find account, last signed in is its own line, next to Joined and Plus, and no longer sits under the usage bar.',
+          id: 'Di Cari akun, terakhir masuk punya baris sendiri, sejajar dengan Bergabung dan Plus, dan tidak lagi di bawah batang pemakaian.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'The loading icon changes again when opening the app takes more than a moment.',
+          id: 'Ikon pemuatan berganti lagi kalau membuka aplikasi perlu beberapa saat.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Manage site, an account with Plus now says Plus until the date it ends.',
+          id: 'Di Kelola situs, akun yang punya Plus sekarang tertulis Plus sampai tanggal berakhirnya.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Find account, Plus until is the label and the end date sits under it.',
+          id: 'Di Cari akun, labelnya Plus hingga dan tanggal berakhirnya ada di bawahnya.',
+        },
+      },
     ],
   },
   {

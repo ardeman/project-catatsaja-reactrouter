@@ -4,6 +4,7 @@ Architectural choices, one line each: date, decision, reason. Read the ones that
 
 ## Decisions
 
+- 2026-12-20: The loading icon keeps one animation cycle across remounts. Startup swaps the spinner several times, and a cycle tied to one mount never reached the moment the icon changes, so the first drawing stayed on screen.
 - 2026-12-19: Removing stored data asks for confirmation first, including an entry, a list item, a reminder or a share. Empty task rows cleared from the keyboard stay silent: there is nothing to lose. Undo and redo on a detail page cover those removals because they change the same form the history watches.
 - 2026-12-19: A book's accounts keep the order set on the device when a save from elsewhere arrives. Their items are unchanged by a reorder, so the usual merge by id would follow the stored order and undo it.
 - 2026-12-19: A newer production deploy stops an older workflow run still going, and a push deploy uploads only while its commit is still the tip of `main`. Two deploys close together once let the older run finish last and put the previous site back.
