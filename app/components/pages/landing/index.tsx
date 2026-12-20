@@ -4,6 +4,7 @@ import {
   LockKeyhole,
   LucideIcon,
   MonitorSmartphone,
+  Sparkles,
   StickyNote,
   Wallet,
 } from 'lucide-react'
@@ -23,7 +24,10 @@ import {
 import { AboutFooter } from '~/components/layouts/about-footer'
 import { Button } from '~/components/ui/button'
 import { appName } from '~/lib/constants/metadata'
+import { useInviteCode } from '~/lib/hooks/use-remember-referral'
+import { signUpHref } from '~/lib/utils/referral'
 
+import { LandingReferral } from './referral'
 import { LandingStories } from './stories'
 import { LandingVideo } from './video'
 
@@ -37,12 +41,15 @@ const features: TFeature[] = [
   { key: 'tasks', icon: ListTodo },
   { key: 'finances', icon: Wallet },
   { key: 'health', icon: HeartPulse },
+  { key: 'ai', icon: Sparkles },
   { key: 'private', icon: LockKeyhole },
   { key: 'everywhere', icon: MonitorSmartphone },
 ]
 
 export const LandingPage = () => {
   const { t } = useTranslation()
+  const inviteCode = useInviteCode()
+  const createAccountTo = signUpHref(inviteCode)
 
   return (
     <div className="app-background flex min-h-dvh flex-col">
@@ -67,7 +74,7 @@ export const LandingPage = () => {
             variant="ghost"
             className="hidden sm:inline-flex"
           >
-            <Link to="/auth/sign-up">{t('landing.getStarted')}</Link>
+            <Link to={createAccountTo}>{t('landing.getStarted')}</Link>
           </Button>
           <Button
             asChild
@@ -94,13 +101,20 @@ export const LandingPage = () => {
                 components={{ span: <span className="text-primary" /> }}
               />
             </p>
+            <p className="text-sm text-muted-foreground">
+              {t(
+                inviteCode
+                  ? 'landing.referral.invitedNotice'
+                  : 'landing.hero.trial',
+              )}
+            </p>
             <div className="flex flex-wrap gap-3">
               <Button
                 asChild
                 size="lg"
                 className="glass-surface glass-primary border"
               >
-                <Link to="/auth/sign-up">{t('landing.getStarted')}</Link>
+                <Link to={createAccountTo}>{t('landing.getStarted')}</Link>
               </Button>
               <Button
                 asChild
@@ -139,6 +153,8 @@ export const LandingPage = () => {
         <LandingStories />
 
         <LandingVideo />
+
+        <LandingReferral inviteCode={inviteCode} />
 
         <section
           aria-labelledby="features-title"
@@ -186,7 +202,7 @@ export const LandingPage = () => {
             size="lg"
             className="glass-surface glass-primary mt-6 border"
           >
-            <Link to="/auth/sign-up">{t('landing.getStarted')}</Link>
+            <Link to={createAccountTo}>{t('landing.getStarted')}</Link>
           </Button>
         </section>
       </main>

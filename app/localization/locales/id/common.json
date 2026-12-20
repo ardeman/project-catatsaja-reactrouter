@@ -1797,7 +1797,8 @@
     "hero": {
       "eyebrow": "Catatan · Tugas · Keuangan · Kesehatan",
       "title": "Catat saja.",
-      "description": "<span>{{appName}}</span> menyimpan catatan, daftar tugas, keuangan, dan kesehatanmu di satu tempat sederhana, di ponsel maupun komputer, terenkripsi sehingga hanya kamu dan orang yang kamu ajak berbagi yang bisa membacanya."
+      "description": "<span>{{appName}}</span> menyimpan catatan, daftar tugas, keuangan, dan kesehatanmu di satu tempat sederhana, di ponsel maupun komputer, terenkripsi sehingga hanya kamu dan orang yang kamu ajak berbagi yang bisa membacanya.",
+      "trial": "Akun baru mendapat Plus selama 3 hari."
     },
     "features": {
       "title": "Semua yang perlu kamu ingat, tanpa ribet",
@@ -1816,6 +1817,10 @@
       "health": {
         "title": "Kesehatan untuk seluruh keluarga",
         "description": "Berat badan dan IMT, tumbuh kembang anak menurut standar WHO, gula darah, asam urat, kolesterol, kalori, dan menstruasi, dengan rentang normal yang jelas."
+      },
+      "ai": {
+        "title": "AI saat kamu minta",
+        "description": "Pindai struk, ketik belanja dengan beberapa kata, atau minta AI merangkum, merapikan, atau menerjemahkan catatan. Kamu memeriksa hasilnya sebelum ada yang berubah."
       },
       "private": {
         "title": "Privat, dan berbagi sesukamu",
@@ -1864,9 +1869,19 @@
       "play": "Putar video",
       "note": "Video diputar dari YouTube, yang baru dimuat saat kamu menekan putar."
     },
+    "referral": {
+      "eyebrow": "Undang teman",
+      "title": "Bagikan Catat Saja, kalian berdua dapat Plus",
+      "description": "Buat akun, lalu buka Undang teman di menu akun dan bagikan tautanmu ke orang yang belum punya akun.",
+      "invitedTitle": "Kalau kamu diundang",
+      "invitedDescription": "Buat akun dari tautan undangan. Setelah emailmu terverifikasi, kamu dan yang mengundang masing-masing mendapat 7 hari Plus.",
+      "inviterTitle": "Kalau kamu mengundang",
+      "inviterDescription": "Setiap akun baru yang terverifikasi menambah 7 hari Plus untuk kalian berdua. Jika mereka kemudian membeli Plus, kamu mendapat 20% dari harganya, dibayar setelah masa pengembalian 7 hari.",
+      "invitedNotice": "Kamu membuka tautan undangan. Buat akun: setelah emailmu terverifikasi, kamu dan yang mengundang masing-masing mendapat 7 hari Plus."
+    },
     "cta": {
       "title": "Siap mencatat?",
-      "description": "Buat akun dalam semenit dan mulai catatan pertamamu."
+      "description": "Buat akun dalam semenit. Akun baru mendapat Plus selama 3 hari, lalu fitur inti tetap gratis."
     },
     "preview": {
       "note": {

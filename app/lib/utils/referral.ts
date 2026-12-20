@@ -26,6 +26,9 @@ export const savedReferralCode = () => {
   }
 }
 
+export const readReferralCode = (value: string | null | undefined) =>
+  normalizeReferralCode(value) ?? savedReferralCode()
+
 export const forgetReferralCode = () => {
   try {
     sessionStorage.removeItem(storageKey)
@@ -34,5 +37,11 @@ export const forgetReferralCode = () => {
   }
 }
 
-export const referralLink = (code: string) =>
-  `${location.origin}/auth/sign-up?ref=${code}`
+// Invite links open the landing page so the person can see the app first.
+// `useRememberReferral` keeps `?ref=` until they create an account.
+export const referralLink = (code: string) => `${location.origin}/?ref=${code}`
+
+export const signUpHref = (code?: string) => {
+  const normalized = normalizeReferralCode(code)
+  return normalized ? `/auth/sign-up?ref=${normalized}` : '/auth/sign-up'
+}

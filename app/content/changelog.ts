@@ -28,6 +28,13 @@ export const releases: TRelease[] = [
         },
       },
       {
+        kind: 'improved',
+        text: {
+          en: 'The home page now mentions AI, the 3 days of Plus for a new account, and inviting friends. An invite link opens that page, so the person can see the app before creating an account.',
+          id: 'Halaman depan sekarang menyebut AI, Plus 3 hari untuk akun baru, dan undang teman. Tautan undangan membuka halaman itu, jadi orangnya bisa melihat aplikasinya dulu sebelum membuat akun.',
+        },
+      },
+      {
         kind: 'new',
         text: {
           en: 'Report a problem or send a suggestion in the app, and drop several images with it. Images are shrunk before they are sent. A valid problem report gives you 7 days of Plus.',

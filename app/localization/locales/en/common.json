@@ -1797,7 +1797,8 @@
     "hero": {
       "eyebrow": "Notes · Tasks · Finances · Health",
       "title": "Just write it down.",
-      "description": "<span>{{appName}}</span> keeps your notes, checklists, money and health in one simple place, on your phone and your computer, encrypted so only you and the people you share with can read it."
+      "description": "<span>{{appName}}</span> keeps your notes, checklists, money and health in one simple place, on your phone and your computer, encrypted so only you and the people you share with can read it.",
+      "trial": "A new account includes 3 days of Plus."
     },
     "features": {
       "title": "Everything you need to remember, nothing you don't",
@@ -1816,6 +1817,10 @@
       "health": {
         "title": "Health, for the whole family",
         "description": "Weight and BMI, a child's growth against the WHO standards, blood sugar, uric acid, cholesterol, calories and periods, with clear normal ranges."
+      },
+      "ai": {
+        "title": "AI when you ask",
+        "description": "Scan a receipt, type spending in a few words, or ask AI to summarise, tidy or translate a note. You check the result before anything changes."
       },
       "private": {
         "title": "Private, and shared your way",
@@ -1864,9 +1869,19 @@
       "play": "Play the video",
       "note": "The video plays from YouTube, which loads only when you press play."
     },
+    "referral": {
+      "eyebrow": "Invite friends",
+      "title": "Share Catat Saja, and you both get Plus",
+      "description": "Create an account, then open Invite friends in the account menu and share your link with someone who does not have an account yet.",
+      "invitedTitle": "If you were invited",
+      "invitedDescription": "Create an account from the invite link. After you verify your email, you and the person who invited you each get 7 days of Plus.",
+      "inviterTitle": "If you invite someone",
+      "inviterDescription": "Each verified new account adds 7 days of Plus for both of you. If they later buy Plus, you get 20% of the price, paid after the 7-day refund window.",
+      "invitedNotice": "You opened an invite link. Create an account: after your email is verified, you and the person who invited you each get 7 days of Plus."
+    },
     "cta": {
       "title": "Ready to write it down?",
-      "description": "Create an account in a minute and start your first note."
+      "description": "Create an account in a minute. New accounts get 3 days of Plus, then the core of the app stays free."
     },
     "preview": {
       "note": {
