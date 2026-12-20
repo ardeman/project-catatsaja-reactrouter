@@ -1,30 +1,27 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { deleteTask } from '~/apis/firestore/task'
+import { restoreTask, trashTask } from '~/apis/firestore/task'
 import { ToastAction } from '~/components/ui/toast'
 import { TTaskResponse } from '~/lib/types/task'
 import { getErrorMessage } from '~/lib/utils/firebase-error'
 
-import { useCreateTask } from './use-create-task'
 import { toast } from './use-toast'
 
 export const useDeleteTask = () => {
   const [isPending, setIsPending] = useState(false)
-  const { mutate: mutateCreateTask } = useCreateTask()
   const { t } = useTranslation()
 
   const mutate = async (task: TTaskResponse) => {
     setIsPending(true)
     try {
-      const { isPinned: _isPinned, id: _id, ...data } = task
-      await deleteTask(task)
+      await trashTask(task)
       toast({
         description: t('tasks.toast.deleted'),
         action: (
           <ToastAction
             altText={t('form.undo')}
-            onClick={() => mutateCreateTask(data)}
+            onClick={() => void restoreTask(task)}
           >
             {t('form.undo')}
           </ToastAction>

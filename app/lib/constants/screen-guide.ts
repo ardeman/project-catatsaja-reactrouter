@@ -7,7 +7,7 @@ export const screenGuides = {
   notes: ['create', 'search', 'account'],
   note: ['format', 'ai', 'undo', 'share', 'delete'],
   tasks: ['create', 'search', 'account'],
-  task: ['add-item', 'check-all', 'ai', 'share'],
+  task: ['add-item', 'due', 'check-all', 'ai', 'share'],
   finances: ['create', 'search', 'account'],
   finance: ['add-entry', 'quick-add', 'view', 'share'],
   health: ['create', 'search', 'account'],
@@ -15,6 +15,7 @@ export const screenGuides = {
   settings: ['settings-sections', 'account'],
   referral: ['referral-link', 'referral-share'],
   feedback: ['feedback-images', 'feedback-send'],
+  trash: ['trash-list'],
 } as const
 
 export type TScreenGuide = keyof typeof screenGuides

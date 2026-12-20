@@ -584,6 +584,20 @@ for (const [collection, fields] of Object.entries(collections)) {
       await assertFails(as(OWNER).doc(path).update({ owner: STRANGER }))
     })
 
+    test('the owner moves it to the trash and back; a writer cannot', async () => {
+      await seed(path, shared)
+      await assertSucceeds(
+        as(OWNER).doc(path).update({ deletedAt: new Date() }),
+      )
+      await assertSucceeds(
+        as(OWNER)
+          .doc(path)
+          .update({ deletedAt: firebase.firestore.FieldValue.delete() }),
+      )
+      await assertFails(as(WRITER).doc(path).update({ deletedAt: new Date() }))
+      await assertFails(as(READER).doc(path).update({ deletedAt: new Date() }))
+    })
+
     test('a writer changes the content, not the sharing', async () => {
       await seed(path, shared)
       await assertSucceeds(
@@ -1194,6 +1208,71 @@ describe('health reminder push schedules', () => {
       { updatedAt: new Date(2020, 0, 1) },
       { medicine: 'Paracetamol' },
       { ownerOnly: 'yes' },
+    ]
+    for (const overrides of refused)
+      await assertFails(as(OWNER).doc(path).set(schedule(overrides)))
+  })
+})
+
+describe('task due-date push schedules', () => {
+  const list = 'tasks/list'
+  const path = `${list}/pushSchedule/item`
+  const people = {
+    title: 'Shopping',
+    owner: OWNER,
+    permissions: { read: [OWNER, WRITER, READER], write: [OWNER, WRITER] },
+    invites: { read: [STRANGER], write: [] },
+    pinnedBy: [],
+  }
+  const at = new Date(2030, 0, 1, 9)
+  const schedule = (overrides = {}) => ({
+    kind: 'task',
+    times: [at],
+    next: at,
+    sealed: { device: 'sealed' },
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    ...overrides,
+  })
+
+  test('the people who can edit the list keep them', async () => {
+    await seed(list, people)
+    await assertSucceeds(as(OWNER).doc(path).set(schedule()))
+    await assertSucceeds(as(WRITER).doc(path).set(schedule()))
+    await assertSucceeds(as(WRITER).collection(`${list}/pushSchedule`).get())
+    await assertSucceeds(as(OWNER).doc(path).delete())
+  })
+
+  test("readers, people invited and strangers can't see or change them", async () => {
+    await seed(list, people)
+    await seed(path, schedule({ updatedAt: new Date() }))
+    for (const uid of [READER, STRANGER, undefined]) {
+      await assertFails(as(uid).doc(path).get())
+      await assertFails(as(uid).doc(path).set(schedule()))
+      await assertFails(as(uid).doc(path).delete())
+    }
+  })
+
+  test('are refused for a list that is gone', async () => {
+    await assertFails(as(OWNER).doc(path).set(schedule()))
+  })
+
+  test('keep their shape', async () => {
+    await seed(list, people)
+    const refused = [
+      { kind: 'reminder' },
+      { kind: 'medicine' },
+      { times: [] },
+      { times: Array.from({ length: 65 }, () => at) },
+      { next: new Date(2030, 0, 2) },
+      { sealed: 'sealed' },
+      {
+        sealed: Object.fromEntries(
+          Array.from({ length: 51 }, (_, index) => [`d${index}`, 'x']),
+        ),
+      },
+      { updatedAt: new Date(2020, 0, 1) },
+      { ownerOnly: true },
+      { item: 'Pay rent' },
     ]
     for (const overrides of refused)
       await assertFails(as(OWNER).doc(path).set(schedule(overrides)))

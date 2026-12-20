@@ -8,6 +8,19 @@ export const taskSchema = (t: TFunction) => {
     }),
     // A subtask of the item before it (`~/lib/utils/task-items`).
     level: z.literal(1).optional(),
+    // Stable id for a due reminder (`tasks/{id}/pushSchedule/{itemId}`).
+    id: z.string().min(1).optional(),
+    // YYYY-MM-DD, and HH:MM (09:00 when a date is set with no time).
+    due: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional()
+      .or(z.literal('')),
+    time: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+      .optional()
+      .or(z.literal('')),
   })
   return z.object({
     title: z.string(),

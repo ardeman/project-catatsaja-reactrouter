@@ -13,6 +13,7 @@ import {
 
 import {
   createShared,
+  setDeleted,
   setSharedPermission,
   subscribeShared,
   subscribeSharedOne,
@@ -48,6 +49,12 @@ export const pinNote = async (data: TPinNoteRequest) => {
     pinnedBy: [...pinnedBy],
   })
 }
+
+export const trashNote = (note: TNoteResponse) =>
+  setDeleted('notes', note.id, true)
+
+export const restoreNote = (note: Pick<TNoteResponse, 'id'>) =>
+  setDeleted('notes', note.id, false)
 
 export const deleteNote = async (note: TNoteResponse) => {
   const { id } = note

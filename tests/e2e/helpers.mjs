@@ -161,6 +161,7 @@ export const newDevice = async (browser, options = {}) => {
           'settings',
           'referral',
           'feedback',
+          'trash',
         ]),
       )
     } catch {

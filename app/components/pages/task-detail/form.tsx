@@ -9,7 +9,7 @@ import {
   Plus,
   Trash,
 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +27,7 @@ import { Button } from '~/components/ui/button'
 import { ToastAction } from '~/components/ui/toast'
 import { auth } from '~/lib/configs/firebase'
 import { useAutosave } from '~/lib/hooks/use-autosave'
+import { useClock } from '~/lib/hooks/use-clock'
 import { useCreateTask } from '~/lib/hooks/use-create-task'
 import { useDocumentTitle } from '~/lib/hooks/use-document-title'
 import { useUserData } from '~/lib/hooks/use-get-user'
@@ -40,6 +41,11 @@ import { TTaskForm, TTaskItem } from '~/lib/types/task'
 import { toCardStyle } from '~/lib/utils/card-style'
 import { getDateLabel } from '~/lib/utils/parser'
 import { cn } from '~/lib/utils/shadcn'
+import {
+  defaultDueTime,
+  isDueDate,
+  toStoredTaskContent,
+} from '~/lib/utils/task-due'
 import {
   TArrangement,
   canIndentItem,
@@ -57,6 +63,7 @@ import { taskSchema } from '~/lib/validations/task'
 
 import { AiHelpers } from './ai-helpers'
 import { getClickedCaret } from './click-caret.client'
+import { DueFields, DueLabel } from './due-fields'
 import { ReorderHandle } from './reorder-handle'
 import { SidePanel } from './side-panel'
 import { TDragPreview, TFormProperties, TTaskList } from './type'
@@ -66,14 +73,7 @@ type TItem = TTaskItem
 const inputClassName =
   'border-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 rounded-none px-0 py-1 focus-visible:shadow-none focus:outline-hidden resize-none min-h-7'
 
-// Items as stored: empty ones are dropped, and `level` is kept only on
-// subtasks.
-const toStoredContent = (content: TItem[]) =>
-  content
-    .filter((item) => item.item.trim().length > 0)
-    .map(({ checked, item, level }, index) =>
-      level === 1 && index > 0 ? { checked, item, level } : { checked, item },
-    )
+const toStoredContent = (content: TItem[]) => toStoredTaskContent(content)
 
 // Keep native navigation inside wrapped text; cross items only from the
 // first or last visual line, preserving the character column.
@@ -208,6 +208,25 @@ export const Form = (properties: TFormProperties) => {
   const watchContent = useWatch({ control, name: 'content' })
   const isCreating = useRef(false)
   const [saveStatus, setSaveStatus] = useState<TSaveStatus>('idle')
+  const { today, now } = useClock()
+
+  // A due date gets a time and a stable id, so its reminder can be kept.
+  useEffect(() => {
+    if (isReadOnly) return
+    for (const [index, item] of watchContent.entries()) {
+      if (isDueDate(item.due)) {
+        if (!item.id)
+          setValue(`content.${index}.id`, crypto.randomUUID(), {
+            shouldDirty: true,
+          })
+        if (!item.time)
+          setValue(`content.${index}.time`, defaultDueTime, {
+            shouldDirty: true,
+          })
+      } else if (item.time)
+        setValue(`content.${index}.time`, undefined, { shouldDirty: true })
+    }
+  }, [watchContent, isReadOnly, setValue])
 
   // Open items first, then the completed ones, each with its subtasks;
   // indexes stay those of the stored list.
@@ -805,22 +824,44 @@ export const Form = (properties: TFormProperties) => {
               )}
             >
               {isEditing ? (
-                <Textarea
-                  name={`content.${index}.item`}
-                  className="mt-1.5 w-full min-w-0 flex-1 sm:mt-0"
-                  inputClassName={inputClassName}
-                  rows={1}
-                  aria-label={t('tasks.form.item.label')}
-                  onKeyDown={(event) => handleContentKeyDown(event, index)}
-                />
+                <div className="grid w-full min-w-0 flex-1 gap-2">
+                  <Textarea
+                    name={`content.${index}.item`}
+                    className="mt-1.5 w-full min-w-0 flex-1 sm:mt-0"
+                    inputClassName={inputClassName}
+                    rows={1}
+                    aria-label={t('tasks.form.item.label')}
+                    onKeyDown={(event) => handleContentKeyDown(event, index)}
+                  />
+                  <DueFields
+                    index={index}
+                    due={item.due}
+                    onClear={() => {
+                      setValue(`content.${index}.due`, '', {
+                        shouldDirty: true,
+                      })
+                      setValue(`content.${index}.time`, undefined, {
+                        shouldDirty: true,
+                      })
+                    }}
+                  />
+                </div>
               ) : isDone ? (
-                <span className="min-w-0 flex-1 py-1 text-sm wrap-break-word whitespace-pre-wrap text-muted-foreground line-through">
-                  {item.item}
+                <span className="grid min-w-0 flex-1 gap-0.5 py-1">
+                  <span className="text-sm wrap-break-word whitespace-pre-wrap text-muted-foreground line-through">
+                    {item.item}
+                  </span>
+                  <DueLabel
+                    item={item}
+                    today={today}
+                    now={now}
+                  />
                 </span>
               ) : (
                 <button
                   type="button"
                   disabled={isReadOnly}
+                  data-guide={index === openIndexes[0] ? 'due' : undefined}
                   onPointerDown={(event) => {
                     if (!event.isPrimary) return
                     pointerCaret.current = {
@@ -855,11 +896,18 @@ export const Form = (properties: TFormProperties) => {
                     )
                   }}
                   className={cn(
-                    'min-w-0 flex-1 cursor-text py-1 text-left text-sm wrap-break-word whitespace-pre-wrap disabled:cursor-default',
+                    'grid min-w-0 flex-1 cursor-text gap-0.5 py-1 text-left disabled:cursor-default',
                     item.checked && 'text-muted-foreground line-through',
                   )}
                 >
-                  {item.item}
+                  <span className="text-sm wrap-break-word whitespace-pre-wrap">
+                    {item.item}
+                  </span>
+                  <DueLabel
+                    item={item}
+                    today={today}
+                    now={now}
+                  />
                 </button>
               )}
               {!isReadOnly && isEditing && (

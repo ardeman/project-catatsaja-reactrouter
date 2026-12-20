@@ -1,4 +1,11 @@
-import { doc, updateDoc, deleteDoc } from 'firebase/firestore'
+import {
+  collection,
+  doc,
+  getDocs,
+  serverTimestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore'
 
 import { auth } from '~/lib/configs/firebase'
 import { firestore } from '~/lib/configs/firestore'
@@ -13,6 +20,7 @@ import {
 
 import {
   createShared,
+  setDeleted,
   setSharedPermission,
   subscribeShared,
   subscribeSharedOne,
@@ -49,6 +57,28 @@ export const pinTask = async (data: TPinTaskRequest) => {
   })
 }
 
+const schedulesOf = async (id: string) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  return getDocs(collection(firestore, 'tasks', id, 'pushSchedule'))
+}
+
+// The list stays, hidden from lists, and its due-date pushes stop.
+export const trashTask = async (task: TTaskResponse) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  if (!auth?.currentUser) throw new Error('No user is currently signed in.')
+  const schedules = await schedulesOf(task.id)
+  const batch = writeBatch(firestore)
+  batch.update(doc(firestore, 'tasks', task.id), {
+    deletedAt: serverTimestamp(),
+  })
+  for (const schedule of schedules.docs) batch.delete(schedule.ref)
+  await batch.commit()
+  return task
+}
+
+export const restoreTask = (task: Pick<TTaskResponse, 'id'>) =>
+  setDeleted('tasks', task.id, false)
+
 export const deleteTask = async (task: TTaskResponse) => {
   const { id } = task
   if (!firestore) {
@@ -58,7 +88,11 @@ export const deleteTask = async (task: TTaskResponse) => {
     throw new Error('No user is currently signed in.')
   }
   const reference = doc(firestore, 'tasks', id)
-  await deleteDoc(reference)
+  const schedules = await schedulesOf(id)
+  const batch = writeBatch(firestore)
+  for (const schedule of schedules.docs) batch.delete(schedule.ref)
+  batch.delete(reference)
+  await batch.commit()
   return task
 }
 

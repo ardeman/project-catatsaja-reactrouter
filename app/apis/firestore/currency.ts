@@ -157,6 +157,19 @@ export const deleteCurrency = async (id: string): Promise<void> => {
   }
 }
 
+export const readCurrencies = async (uid: string) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  const snap = await getDocs(
+    query(
+      collection(firestore, 'users', uid, 'currencies'),
+      orderBy('createdAt', 'desc'),
+    ),
+  )
+  return snap.docs.map(
+    (document) => ({ ...document.data(), id: document.id }) as TCurrency,
+  )
+}
+
 export const subscribeToCurrencies: TLiveSubscription<TCurrency[]> = (
   uid,
   onData,

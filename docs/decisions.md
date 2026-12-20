@@ -4,6 +4,8 @@ Architectural choices, one line each: date, decision, reason. Read the ones that
 
 ## Decisions
 
+- 2026-12-20: A task item can have a due date, a time (09:00 when none is chosen) and a stable id. Those fields sit in the encrypted `content`, so old apps that save a list would drop them: `appVersion` went to 18. Reminders use `tasks/{id}/pushSchedule`, the same sealed push as health reminders, and stop when the list is checked, trashed or deleted. Due dates are free.
+- 2026-12-20: Deleting a note, task list, book or health log sets `deletedAt` and keeps the document for 30 days, so Undo and Trash restore the same item, with its sharing and encryption. Lists hide it. The rules still let people who can read it read a trashed item: refusing that read would make the existing list queries fail. A backup file is built and decrypted on the device, and is free. Older apps would still show trashed items, so `appVersion` went to 17.
 - 2026-12-20: Find account and Manage site live at `/find-account` and `/manage-site`, matching their names in the menu. On a computer they sit in the side menu with Settings; phones keep them in the account sheet. `/admin` and `/owner` still open those pages.
 - 2026-12-20: Link previews use a 1200×630 picture of the landing page (`public/og.png`), not the square app icon. Chat apps drew that icon as a huge tile; a landscape picture of the page matches the other sites.
 - 2026-12-20: The loading icon keeps one animation cycle across remounts. Startup swaps the spinner several times, and a cycle tied to one mount never reached the moment the icon changes, so the first drawing stayed on screen.

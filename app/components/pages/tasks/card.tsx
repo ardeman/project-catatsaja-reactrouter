@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, Lock } from 'lucide-react'
+import { BellRing, Circle, CircleCheck, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -12,12 +12,14 @@ import {
 } from '~/components/base/card'
 import { CardStyleLayer } from '~/components/base/card-style'
 import { auth } from '~/lib/configs/firebase'
+import { useClock } from '~/lib/hooks/use-clock'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useUpdateArchive } from '~/lib/hooks/use-update-archive'
 import { useUpdateCardStyle } from '~/lib/hooks/use-update-card-style'
 import { toCardStyle } from '~/lib/utils/card-style'
 import { getDateLabel } from '~/lib/utils/parser'
 import { cn } from '~/lib/utils/shadcn'
+import { isTaskDue } from '~/lib/utils/task-due'
 import { getSections, isSubtask } from '~/lib/utils/task-items'
 
 import { useTask } from './context'
@@ -32,6 +34,7 @@ export const Card = (properties: TCardProperties) => {
   const { handleDeleteTask, handlePinTask, handleShareTask, handleUnlinkTask } =
     useTask()
   const { data: userData } = useUserData()
+  const { today, now } = useClock()
   const isPinned = task.isPinned
   const canWrite = task.permissions?.write?.includes(userData?.uid || '')
   const isOwner = task.owner === userData?.uid
@@ -43,6 +46,9 @@ export const Card = (properties: TCardProperties) => {
     locale: i18n.language,
   })
   const content = task.content || []
+  const dueCount = isEditable
+    ? content.filter((item) => isTaskDue(item, today, now)).length
+    : 0
   const { open, done } = getSections(content)
   const preview = [...open, ...done].slice(0, 3).map((index) => ({
     ...content[index],
@@ -106,6 +112,15 @@ export const Card = (properties: TCardProperties) => {
             )}
           </Link>
         </CardTitle>
+        {dueCount > 0 && (
+          <p className="flex items-center gap-1 text-xs font-medium text-foreground">
+            <BellRing
+              aria-hidden="true"
+              className="size-3.5"
+            />
+            {t('tasks.due.dueCount', { count: dueCount })}
+          </p>
+        )}
       </CardHeader>
       {task.content && task.content.length > 0 && (
         <CardContent className="flex flex-col gap-1 sm:pb-8">

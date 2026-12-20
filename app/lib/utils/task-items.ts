@@ -32,20 +32,28 @@ export const getSections = (content: TTaskItem[]) => {
 // their new order, and `content` the items at those places.
 export type TArrangement = { order: number[]; content: TTaskItem[] }
 
-type TEntry = { from: number; checked: boolean; item: string }
+type TEntry = { from: number; item: TTaskItem }
 
 const toEntryBlocks = (content: TTaskItem[]) =>
   getBlocks(content).map((block) =>
     block.map((from) => ({
       from,
-      checked: content[from].checked,
-      item: content[from].item,
+      item: { ...content[from] },
     })),
   )
 
 const syncParent = (block: TEntry[]) => {
   if (block.length > 1)
-    block[0].checked = block.slice(1).every((entry) => entry.checked)
+    block[0].item.checked = block.slice(1).every((entry) => entry.item.checked)
+}
+
+const storedItem = (item: TTaskItem, isSubtask: boolean): TTaskItem => {
+  const stored: TTaskItem = { checked: item.checked, item: item.item }
+  if (isSubtask) stored.level = 1
+  if (item.id) stored.id = item.id
+  if (item.due) stored.due = item.due
+  if (item.time) stored.time = item.time
+  return stored
 }
 
 // Blocks stay whole; their order otherwise doesn't matter, as open ones
@@ -56,9 +64,7 @@ const flatten = (blocks: TEntry[][]): TArrangement => {
   )
   return {
     order: entries.map(({ from }) => from),
-    content: entries.map(({ checked, item, isSubtask }) =>
-      isSubtask ? { checked, item, level: 1 } : { checked, item },
-    ),
+    content: entries.map(({ item, isSubtask }) => storedItem(item, isSubtask)),
   }
 }
 
@@ -77,17 +83,17 @@ export const toggleItem = (
   const blocks = toEntryBlocks(content)
   const block = findBlock(blocks, index)
   if (!block) return
-  const wasDone = block[0].checked
+  const wasDone = block[0].item.checked
   for (const entry of block)
     if (block[0].from === index || entry.from === index)
-      entry.checked = isChecked
+      entry.item.checked = isChecked
   syncParent(block)
-  const isDone = block[0].checked
+  const isDone = block[0].item.checked
   if (isDone === wasDone) return flatten(blocks)
   const others = blocks.filter((other) => other !== block)
   const target = isDone
-    ? others.findIndex((other) => other[0].checked)
-    : others.findLastIndex((other) => !other[0].checked) + 1
+    ? others.findIndex((other) => other[0].item.checked)
+    : others.findLastIndex((other) => !other[0].item.checked) + 1
   if (target < (isDone ? 0 : 1)) return flatten(blocks)
   others.splice(target, 0, block)
   return flatten(others)
@@ -100,10 +106,10 @@ const findIndentTarget = (blocks: TEntry[][], index: number) => {
     (block) => block.length === 1 && block[0].from === index,
   )
   if (position === -1) return
-  const isDone = blocks[position][0].checked
+  const isDone = blocks[position][0].item.checked
   const parent = blocks
     .slice(0, position)
-    .findLast((block) => block[0].checked === isDone)
+    .findLast((block) => block[0].item.checked === isDone)
   return parent ? { position, parent } : undefined
 }
 

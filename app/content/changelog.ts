@@ -16,10 +16,31 @@ export const releases: TRelease[] = [
   {
     date: '2026-12-20',
     title: {
-      en: 'Invite friends and report an issue',
-      id: 'Undang teman dan laporkan masalah',
+      en: 'Trash, a backup file, task due dates',
+      id: 'Sampah, berkas cadangan, jatuh tempo tugas',
     },
     changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'Deleting a note, task list, book or health log moves it to Trash for 30 days. Restore it from the account menu, or delete it forever. After 30 days it is removed.',
+          id: 'Menghapus catatan, daftar tugas, buku, atau catatan kesehatan memindahkannya ke Sampah selama 30 hari. Kembalikan dari menu akun, atau hapus selamanya. Setelah 30 hari item itu dihapus.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'Download a copy of your notes, tasks, books, health logs and currencies from Settings → Account. The file is opened on your device.',
+          id: 'Unduh salinan catatan, tugas, buku, catatan kesehatan, dan mata uangmu dari Pengaturan → Akun. Berkas itu dibuka di perangkatmu.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'Give a task item a due date and time. Due items show in the bell and on the Tasks menu, and a notification is sent at that time if this device has notifications on.',
+          id: 'Beri item tugas tanggal dan waktu jatuh tempo. Item yang jatuh tempo muncul di lonceng dan di menu Tugas, dan notifikasi dikirim pada waktu itu jika perangkat ini menyalakan notifikasi.',
+        },
+      },
       {
         kind: 'new',
         text: {

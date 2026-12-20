@@ -167,9 +167,8 @@ const ownedCount = async (collection: string, uid: string) => {
   const snapshot = await database()
     .collection(collection)
     .where('owner', '==', uid)
-    .count()
     .get()
-  return snapshot.data().count
+  return snapshot.docs.filter((document) => !document.get('deletedAt')).length
 }
 
 const lastSignInAt = async (uid: string) => {
@@ -604,8 +603,13 @@ export const staffListAccounts = onCall(async (request) => {
 })
 
 const collectionCount = async (collection: string) => {
-  const snapshot = await database().collection(collection).count().get()
-  return snapshot.data().count
+  const total = await database().collection(collection).count().get()
+  const trashed = await database()
+    .collection(collection)
+    .where('deletedAt', '>', Timestamp.fromMillis(0))
+    .count()
+    .get()
+  return total.data().count - trashed.data().count
 }
 
 export const staffOverview = onCall(async (request) => {

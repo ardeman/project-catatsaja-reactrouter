@@ -10,20 +10,28 @@ import {
 import { fetchPushKeys, TPushKey } from '~/apis/firestore/push-token'
 import { auth } from '~/lib/configs/firebase'
 import { firestore } from '~/lib/configs/firestore'
-import { THealthLogResponse } from '~/lib/types/health'
+import { TPermissions } from '~/lib/types/common'
 import { sealForDevice } from '~/lib/utils/push-seal'
 
-// When a health log's reminders and medicine doses are pushed
-// (`healthLogs/{id}/pushSchedule/{reminderId}`, sent by a Cloud Function):
-// one document per reminder or medicine, with its upcoming times and its
+// When a health log's reminders, medicine doses or a task's due dates are
+// pushed (`{collection}/{id}/pushSchedule/{reminderId}`, sent by a Cloud
+// Function): one document per reminder, with its upcoming times and its
 // text sealed for each device of everyone with access (or only the owner's,
 // `ownerOnly`), in that device's language. The server sees only the times,
-// whether it is a medicine and whether it is for the owner only.
+// whether it is a medicine or a task, and whether it is for the owner only.
+
+export type TPushCollection = 'healthLogs' | 'tasks'
+
+export type TPushParent = {
+  id: string
+  owner: string
+  permissions?: TPermissions
+}
 
 export type TPushReminder = {
-  // The reminder's or the medicine's id.
+  // The reminder's, the medicine's or the task item's id.
   id: string
-  kind: 'medicine' | 'reminder'
+  kind: 'medicine' | 'reminder' | 'task'
   // Milliseconds, soonest first, all still to come.
   times: number[]
   text: Record<TPushKey['lang'], string>
@@ -68,18 +76,19 @@ const hashOf = async (text: string) => {
 const sameList = (a: string[], b: string[]) =>
   a.length === b.length && a.every((item, index) => item === b[index])
 
-// Brings a log's schedules in line with its reminders: new and changed ones
-// written, ones with nothing to come (or nobody with push) removed. Reads
-// from the server only, so offline it throws rather than work from an old
-// copy.
+// Brings an item's schedules in line with its reminders: new and changed
+// ones written, ones with nothing to come (or nobody with push) removed.
+// Reads from the server only, so offline it throws rather than work from an
+// old copy.
 export const syncPushSchedule = async (
-  log: Pick<THealthLogResponse, 'id' | 'owner' | 'permissions'>,
+  collectionName: TPushCollection,
+  log: TPushParent,
   reminders: TPushReminder[],
 ) => {
   if (!firestore) throw new Error('Firebase Firestore is not initialized.')
   if (!auth?.currentUser) throw new Error('No user is currently signed in.')
   const database = firestore
-  const reference = collection(database, 'healthLogs', log.id, 'pushSchedule')
+  const reference = collection(database, collectionName, log.id, 'pushSchedule')
   const stored = await getDocsFromServer(reference)
   const due = reminders.filter((reminder) => reminder.times.length > 0)
   if (stored.empty && due.length === 0) return
@@ -106,12 +115,12 @@ export const syncPushSchedule = async (
   for (const document of stored.docs)
     if (wanted.every((reminder) => reminder.id !== document.id)) {
       batch.delete(document.ref)
-      delete written[`${log.id}/${document.id}`]
+      delete written[`${collectionName}/${log.id}/${document.id}`]
       changes++
     }
 
   for (const reminder of wanted) {
-    const key = `${log.id}/${reminder.id}`
+    const key = `${collectionName}/${log.id}/${reminder.id}`
     const times = reminder.times.slice(0, MAX_TIMES)
     const targets = devicesFor(reminder)
     const deviceIds = targets

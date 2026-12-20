@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 
 import { navs } from '~/lib/constants/navigation'
 import { useGetDueReminders } from '~/lib/hooks/use-get-due-reminders'
+import { useGetDueTasks } from '~/lib/hooks/use-get-due-tasks'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { cn } from '~/lib/utils/shadcn'
 
@@ -36,6 +37,7 @@ export const Navigation = (properties: TProperties) => {
   const isBottom = variant === 'bottom'
   const items = navs(t, userData?.navOrder)
   const { count: dueCount } = useGetDueReminders()
+  const { count: dueTaskCount } = useGetDueTasks()
   const activeIndex = items.findIndex(
     (nav) => pathname.split('/', 2)[1] === nav.href.split('/', 2)[1],
   )
@@ -217,7 +219,8 @@ export const Navigation = (properties: TProperties) => {
                   aria-hidden="true"
                   className={cn('size-4', isBottom && 'size-5')}
                 />
-                {nav.href === '/health' && dueCount > 0 && (
+                {((nav.href === '/health' && dueCount > 0) ||
+                  (nav.href === '/tasks' && dueTaskCount > 0)) && (
                   <span
                     aria-hidden="true"
                     className="absolute -top-1 -right-1.5 size-2 rounded-full bg-destructive ring-2 ring-background"
@@ -233,6 +236,11 @@ export const Navigation = (properties: TProperties) => {
             {nav.href === '/health' && dueCount > 0 && (
               <span className="sr-only">
                 {t('health.reminders.dueCount', { count: dueCount })}
+              </span>
+            )}
+            {nav.href === '/tasks' && dueTaskCount > 0 && (
+              <span className="sr-only">
+                {t('tasks.due.dueCount', { count: dueTaskCount })}
               </span>
             )}
           </Link>

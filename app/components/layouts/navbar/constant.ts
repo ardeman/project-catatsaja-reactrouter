@@ -1,5 +1,5 @@
 import { TFunction } from 'i18next'
-import { Bug, Crown, Settings, Shield, UserPlus } from 'lucide-react'
+import { Bug, Crown, Settings, Shield, Trash2, UserPlus } from 'lucide-react'
 
 import { TMenu } from '~/lib/types/common'
 import { TStaffResponse } from '~/lib/types/staff'
@@ -35,6 +35,11 @@ export const userMenus = (t: TFunction): TMenu[] => [
     name: t('navigation.reportIssues'),
     href: '/feedback',
     icon: Bug,
+  },
+  {
+    name: t('navigation.trash'),
+    href: '/trash',
+    icon: Trash2,
   },
 ]
 

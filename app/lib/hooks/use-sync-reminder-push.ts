@@ -98,7 +98,7 @@ export const useSyncReminderPush = () => {
           if (log.owner !== uid && !log.permissions?.write.includes(uid))
             continue
           try {
-            await syncPushSchedule(log, remindersOf(log))
+            await syncPushSchedule('healthLogs', log, remindersOf(log))
           } catch {
             // Offline or refused: tried again on the next change or start.
           }

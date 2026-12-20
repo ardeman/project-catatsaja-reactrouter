@@ -23,6 +23,7 @@ import {
 import { auth } from '~/lib/configs/firebase'
 import { firestore } from '~/lib/configs/firestore'
 import { TCardStyle, TInvitation } from '~/lib/types/common'
+import { TTrashItem } from '~/lib/types/trash'
 import {
   canEncrypt,
   contentFields,
@@ -394,6 +395,101 @@ export const setCardStyle = async (
   return commit
 }
 
+const isDeleted = (data: DocumentData | undefined) => !!data?.deletedAt
+
+// Moving an item to the trash, or bringing it back. Only its owner does
+// this. Doesn't touch `updatedAt`: it isn't an edit. Lists hide a trashed
+// item; the document stays until it is restored or removed for good.
+export const setDeleted = async (
+  name: TCollection,
+  id: string,
+  isDeletedNow: boolean,
+) => {
+  const { database, uid } = requireUser()
+  const reference = doc(database, name, id)
+  const snap = await getDoc(reference)
+  if (!snap.exists() || snap.data().owner !== uid)
+    throw new Error('permission-denied')
+  return updateDoc(reference, {
+    deletedAt: isDeletedNow ? serverTimestamp() : deleteField(),
+  })
+}
+
+const trashTitle = (data: DocumentData) => {
+  const title = data.title ?? data.name
+  return typeof title === 'string' ? title : ''
+}
+
+// The person's own trashed items, of every kind, newest first.
+export const subscribeTrash = (
+  uid: string,
+  onData: (items: TTrashItem[]) => void,
+  onError: (error: unknown) => void,
+) => {
+  const { database } = requireUser()
+  const names = Object.keys(contentFields) as TCollection[]
+  const byName = new Map<TCollection, TTrashItem[]>()
+  const latest = new Map<TCollection, number>()
+  const send = () => {
+    if (byName.size < names.length) return
+    onData(
+      names
+        .flatMap((name) => byName.get(name) ?? [])
+        .toSorted((a, b) => b.deletedAt.seconds - a.deletedAt.seconds),
+    )
+  }
+  const listen = (name: TCollection) =>
+    onSnapshot(
+      readableBy(database, name, uid),
+      (snap) => {
+        const run = (latest.get(name) ?? 0) + 1
+        latest.set(name, run)
+        void (async () => {
+          const items: TTrashItem[] = []
+          for (const document of snap.docs) {
+            const raw = document.data()
+            if (raw.owner !== uid || !isDeleted(raw)) continue
+            const data = await decodeDocument(name, document.id, raw, uid)
+            if (!data) continue
+            const deletedAt = raw.deletedAt as
+              { seconds: number; nanoseconds: number } | undefined
+            if (!deletedAt) continue
+            items.push({
+              collection: name,
+              id: document.id,
+              title: trashTitle(data),
+              deletedAt,
+            })
+          }
+          if (latest.get(name) !== run) return
+          byName.set(name, items)
+          send()
+        })()
+      },
+      onError,
+    )
+  const unsubscribes = names.map((name) => listen(name))
+  return () => {
+    for (const unsubscribe of unsubscribes) unsubscribe()
+  }
+}
+
+// Every item the person can read, decrypted, for a backup file. Trashed
+// items stay out. A locked encrypted item stops the export.
+export const readReadable = async (name: TCollection, uid: string) => {
+  const { database } = requireUser()
+  const snap = await getDocs(readableBy(database, name, uid))
+  const items = []
+  for (const document of snap.docs) {
+    const raw = document.data()
+    if (isDeleted(raw)) continue
+    const data = await decodeDocument(name, document.id, raw, uid)
+    if (!data) throw new Error('encryption/locked')
+    items.push({ ...data, id: document.id })
+  }
+  return items
+}
+
 // Archiving or bringing back an item for the person only: it leaves their
 // main list, not anyone else's. Doesn't touch `updatedAt`: it isn't an edit.
 export const setArchived = async (
@@ -494,7 +590,9 @@ export const subscribeToInvitations = (
         latest.set(name, run)
         void (async () => {
           const invitations = await Promise.all(
-            snap.docs.map((document) => toInvitation(name, document, uid)),
+            snap.docs
+              .filter((document) => !isDeleted(document.data()))
+              .map((document) => toInvitation(name, document, uid)),
           )
           if (latest.get(name) !== run) return
           byName.set(
@@ -530,26 +628,28 @@ export const subscribeShared = <T>(
       const run = ++latest
       void (async () => {
         const items = await Promise.all(
-          snap.docs.map(async (document) => {
-            const data = await decodeDocument(
-              name,
-              document.id,
-              document.data(),
-              uid,
-            )
-            return data
-              ? ({
-                  ...data,
-                  id: document.id,
-                  isPinned: (data.pinnedBy as string[] | undefined)?.includes(
-                    uid,
-                  ),
-                  isArchived: (
-                    data.archivedBy as string[] | undefined
-                  )?.includes(uid),
-                } as T)
-              : undefined
-          }),
+          snap.docs
+            .filter((document) => !isDeleted(document.data()))
+            .map(async (document) => {
+              const data = await decodeDocument(
+                name,
+                document.id,
+                document.data(),
+                uid,
+              )
+              return data
+                ? ({
+                    ...data,
+                    id: document.id,
+                    isPinned: (data.pinnedBy as string[] | undefined)?.includes(
+                      uid,
+                    ),
+                    isArchived: (
+                      data.archivedBy as string[] | undefined
+                    )?.includes(uid),
+                  } as T)
+                : undefined
+            }),
         )
         if (run === latest)
           onData(items.filter((item): item is Awaited<T> => !!item) as T[])
@@ -574,9 +674,10 @@ export const subscribeSharedOne = <T>(
       const run = ++latest
       void (async () => {
         const raw = snap.data()
-        const data = raw
-          ? await decodeDocument(name, snap.id, raw, uid)
-          : undefined
+        const data =
+          raw && !isDeleted(raw)
+            ? await decodeDocument(name, snap.id, raw, uid)
+            : undefined
         if (run !== latest) return
         onData(
           data

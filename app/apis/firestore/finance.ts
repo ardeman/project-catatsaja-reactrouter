@@ -33,6 +33,7 @@ import {
   createShared,
   readMonths,
   refreshShared,
+  setDeleted,
   setSharedPermission,
   subscribeShared,
   subscribeSharedOne,
@@ -157,8 +158,14 @@ export const pinFinance = async (data: TPinFinanceRequest) => {
   })
 }
 
+export const trashFinance = (finance: TFinanceResponse) =>
+  setDeleted('finances', finance.id, true)
+
+export const restoreFinance = (finance: Pick<TFinanceResponse, 'id'>) =>
+  setDeleted('finances', finance.id, false)
+
 // Its months go first, in the same batch: the rules check them against the
-// book. Returns the book with its entries, so deleting can be undone.
+// book. Used when a trashed book is removed for good.
 export const deleteFinance = async (finance: TFinanceResponse) => {
   const { database } = requireFirestore()
   const reference = doc(database, 'finances', finance.id)

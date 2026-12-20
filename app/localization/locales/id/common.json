@@ -39,14 +39,15 @@
     "health": "Kesehatan",
     "admin": "Cari akun",
     "owner": "Kelola situs",
-    "referral": "Undang teman"
+    "referral": "Undang teman",
+    "trash": "Sampah"
   },
   "form": {
     "save": "Simpan",
     "delete": "Hapus <span>{{item}}</span> ini?",
     "unlink": "Hapus <span>{{item}}</span> ini dari daftarmu?",
     "archiveInstead": {
-      "description": "Atau arsipkan: keluar dari daftarmu, tetapi tetap ada di Arsip dan bisa dikembalikan.",
+      "description": "Item tetap di Sampah selama 30 hari, lalu bisa dikembalikan. Atau arsipkan: keluar dari daftarmu, tetapi tetap ada di Arsip.",
       "action": "Arsipkan saja"
     },
     "share": "Bagikan <span>{{item}}</span> ini",
@@ -176,7 +177,7 @@
       }
     },
     "toast": {
-      "deleted": "Catatan dihapus",
+      "deleted": "Catatan dipindah ke sampah",
       "created": "Catatan dibuat",
       "unlinked": "Catatan dihapus dari daftarmu",
       "notFound": "Catatan ini tidak ada atau tidak dibagikan denganmu"
@@ -263,10 +264,21 @@
       "outdent": "Jadikan item utama",
       "deleteCompleted": "Hapus yang selesai",
       "completedItems": "item yang selesai",
-      "completedDeleted": "{{count}} item yang selesai dihapus."
+      "completedDeleted": "{{count}} item yang selesai dihapus.",
+      "due": "Tanggal jatuh tempo",
+      "dueTime": "Waktu",
+      "dueHint": "Opsional. Pengingat dikirim pada waktu ini.",
+      "clearDue": "Hapus tanggal jatuh tempo",
+      "dueOn": "Jatuh tempo {{date}}, {{time}}",
+      "overdue": "Terlambat · {{date}}, {{time}}"
+    },
+    "due": {
+      "title": "Tugas jatuh tempo",
+      "dueCount_one": "{{count}} tugas jatuh tempo",
+      "dueCount_other": "{{count}} tugas jatuh tempo"
     },
     "toast": {
-      "deleted": "Tugas dihapus",
+      "deleted": "Daftar tugas dipindah ke sampah",
       "created": "Tugas dibuat",
       "unlinked": "Tugas dihapus dari daftarmu",
       "notFound": "Tugas ini tidak ada atau tidak dibagikan denganmu"
@@ -502,7 +514,7 @@
       }
     },
     "toast": {
-      "deleted": "Buku dihapus",
+      "deleted": "Buku dipindah ke sampah",
       "created": "Buku dibuat",
       "unlinked": "Buku dihapus dari daftarmu",
       "notFound": "Buku ini tidak ada atau tidak dibagikan denganmu",
@@ -956,6 +968,7 @@
         "Di halaman Tugas, pilih Tugas baru, beri judul, lalu ketik setiap item di Tambah item. Tekan Enter atau Tambah.",
         "Tempel beberapa baris sekaligus untuk menambahkan satu item per baris.",
         "Ketuk item untuk mengubahnya. Tekan lama lalu seret pegangannya untuk mengatur urutan, atau gunakan Pindah ke atas dan Pindah ke bawah saat mengedit. Inden item untuk menjadikannya subtugas dari item di atasnya.",
+        "Saat mengedit, atur tanggal dan waktu jatuh tempo. Item yang jatuh tempo muncul di lonceng, dan notifikasi dikirim pada waktu itu jika perangkat ini menyalakan notifikasi.",
         "Gunakan Centang semua atau Hapus semua centang untuk seluruh daftar. Item yang dicentang pindah ke Selesai di bagian bawah. Hapus centang item yang selesai untuk mengedit atau memindahkannya lagi.",
         "Menghapus item, atau yang sudah selesai, selalu minta konfirmasi dulu. Jika tidak sengaja menghapus, urungkan dari pesan yang muncul, atau dari tombol urungkan di bilah.",
         "Menu AI bisa mendikte item, membaca item dari foto, membuat item dari teks tempelan, memecah daftar menjadi langkah, menyarankan item lain, atau menerjemahkannya.",
@@ -1088,7 +1101,7 @@
       "ai": "AI bisa mendikte, meringkas, merapikan, atau menerjemahkan catatan, atau mengubahnya menjadi daftar tugas. Kamu melihat hasilnya sebelum ada yang berubah.",
       "undo": "Urungkan dan ulangi perubahanmu.",
       "share": "Bagikan catatan ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah.",
-      "delete": "Hapus catatan, atau arsipkan saja agar daftarmu rapi."
+      "delete": "Hapus catatan. Catatan itu tetap di Sampah selama 30 hari. Atau arsipkan saja agar daftarmu rapi."
     },
     "tasks": {
       "title": "Tugas",
@@ -1099,6 +1112,7 @@
     "task": {
       "title": "Daftar tugasmu",
       "add-item": "Ketik item lalu tekan Enter. Tempel beberapa baris untuk menambah satu item per baris.",
+      "due": "Ketuk item untuk mengeditnya, lalu atur tanggal dan waktu jatuh tempo. Item yang jatuh tempo muncul di lonceng, dan notifikasi dikirim pada waktu itu.",
       "check-all": "Centang atau hapus centang semua item sekaligus. Item yang dicentang pindah ke Selesai di bawah.",
       "ai": "AI bisa mendikte, memecah daftar menjadi langkah, menyarankan item lain, atau menerjemahkannya. Kamu melihat hasilnya sebelum ada yang berubah.",
       "share": "Bagikan daftar ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah."
@@ -1143,22 +1157,26 @@
       "title": "Laporkan masalah",
       "feedback-images": "Seret gambar ke kotak ini, atau pilih beberapa gambar. Gambar dikecilkan dulu sebelum dikirim.",
       "feedback-send": "Kirim laporan atau saran. Jika laporan masalahnya valid, kamu mendapat 7 hari Plus."
+    },
+    "trash": {
+      "title": "Sampah",
+      "trash-list": "Catatan, daftar tugas, buku, dan catatan kesehatan yang kamu hapus menunggu di sini selama 30 hari. Kembalikan, atau hapus sekarang juga."
     }
   },
   "privacyPolicy": {
     "updated": "Terakhir diperbarui: 20 Desember 2026",
     "collect": "Saat kamu membuat akun, kami menyimpan alamat email dan nama tampilanmu. Jika kamu masuk dengan Google, kami juga menyimpan foto profil Google-mu. Kami menyimpan catatan, tugas, buku keuangan, catatan kesehatan, dan pengaturan yang kamu buat. Catatan kesehatan bisa berisi hal yang sensitif, seperti menstruasi, hubungan seks (dan apakah memakai pengaman), serta obat; nyalakan enkripsi end-to-end agar kami tidak bisa membacanya.",
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
-    "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu.",
+    "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu. Catatan, tugas, buku, atau catatan kesehatan yang kamu hapus tetap tersimpan 30 hari di Sampah, lalu dihapus. Kamu bisa mengunduh salinan datamu di Pengaturan → Akun; berkas itu dibuka di perangkatmu.",
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
     "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke AI milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
     "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
-    "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, atau pengingat kesehatan atau dosis obat jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka). Teksnya, seperti judul item atau nama obat, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
+    "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, pengingat kesehatan atau dosis obat jatuh tempo, atau tugas jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan atau daftar tugas tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka). Teksnya, seperti judul item, nama obat, atau item tugas, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
     "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
     "video": "Halaman utama memuat video yang di-hosting di YouTube. Video baru dimuat saat kamu menekan putar atau memilih sebuah cerita, melalui mode privasi YouTube (youtube-nocookie.com); setelah itu kebijakan privasi YouTube berlaku untuknya.",
-    "contact": "Untuk meminta salinan datamu, atau menghapus akun beserta semua isinya, kirim email ke <a>{{email}}</a>.",
+    "contact": "Untuk menghapus akun beserta semua isinya, kirim email ke <a>{{email}}</a>.",
     "referral": "Jika kamu membuka tautan undangan, kami menyimpan kode undangan itu sampai akun dibuat, lalu mencatat akun mana yang mengundangmu. Yang mengundang melihat nama tampilanmu dan apakah hadiahnya sudah diberikan, bukan catatan atau isi lain. Jika kamu membeli Plus, kami mencatat bagian 20% untuk yang mengundang, jumlahnya, dan apakah bagian itu sudah dibayar. Orang yang menjalankan Catat Saja, saat mencari sebuah akun, melihat siapa yang mengundangnya, email akun yang diundangnya, apakah tiap hadiah sudah diberikan, dan bagiannya.",
     "feedback": "Jika kamu mengirim laporan masalah atau saran, kami menyimpan judul, ceritanya, dan gambar yang kamu lampirkan. Gambar dikecilkan di perangkatmu sebelum dikirim. Laporan dan gambarnya bisa dibaca oleh orang yang menjalankan Catat Saja, supaya mereka bisa memeriksanya; laporan tidak dienkripsi end-to-end. Jangan lampirkan frasa sandi, kode pemulihan, atau isi yang tidak ingin kamu tunjukkan."
   },
@@ -1408,7 +1426,7 @@
     "subtitle": "Profil, tampilan, akun, keamanan, kesehatan, dan mata uangmu.",
     "sections": {
       "general": "Profil, tema, gaya, ukuran teks, bahasa, dan menu",
-      "account": "Email, cara masuk, dan enkripsi",
+      "account": "Email, masuk, enkripsi, dan data kamu",
       "health": "Kategori IMT dan satuan lab",
       "currency": "Format angka dan kurs"
     },
@@ -1455,7 +1473,7 @@
     },
     "push": {
       "title": "Notifikasi",
-      "description": "Dapatkan notifikasi di perangkat ini saat seseorang mengundangmu, waktunya minum obat, atau pengingat kesehatan jatuh tempo. Judul dan nama obat dikunci khusus untuk perangkatmu: kami pun tidak bisa membacanya.",
+      "description": "Dapatkan notifikasi di perangkat ini saat seseorang mengundangmu, waktunya minum obat, pengingat kesehatan jatuh tempo, atau tugas jatuh tempo. Judul, nama obat, dan item tugas dikunci khusus untuk perangkatmu: kami pun tidak bisa membacanya.",
       "off": "Notifikasi mati di perangkat ini.",
       "on": "Notifikasi menyala di perangkat ini.",
       "blocked": "Notifikasi untuk Catat Saja diblokir.",
@@ -1478,10 +1496,11 @@
       "needsInstall": "Di iPhone dan iPad, notifikasi hanya ada di aplikasi yang terpasang. Pasang Catat Saja, buka dari Layar Utama, lalu nyalakan di sana.",
       "turnOn": "Nyalakan",
       "turnOff": "Matikan",
-      "hideDetails": "Sembunyikan judul dan nama obat di notifikasi perangkat ini, agar tidak tampil di layar kunci",
+      "hideDetails": "Sembunyikan judul, nama obat, dan item tugas di notifikasi perangkat ini, agar tidak tampil di layar kunci",
       "sealed": {
         "medicine": "{{name}}: waktunya {{medicine}}.",
-        "reminder": "{{name}}: {{reminder}}"
+        "reminder": "{{name}}: {{reminder}}",
+        "task": "{{name}}: {{item}} jatuh tempo."
       },
       "toast": {
         "on": "Notifikasi menyala di perangkat ini."
@@ -1497,6 +1516,14 @@
         "week": "Hari pertama minggu diperbarui.",
         "both": "Format tanggal dan hari pertama minggu diperbarui."
       }
+    },
+    "export": {
+      "title": "Data kamu",
+      "description": "Unduh salinan catatan, tugas, buku, catatan kesehatan, dan mata uangmu. Isinya dibuka di perangkat ini. Item di sampah tidak ikut.",
+      "action": "Unduh data",
+      "trash": "Buka sampah",
+      "locked": "Buka enkripsi dulu, supaya isi yang terenkripsi ikut ke berkas.",
+      "done": "Data diunduh"
     }
   },
   "notFound": {
@@ -1986,7 +2013,7 @@
     },
     "toast": {
       "created": "Catatan kesehatan dibuat",
-      "deleted": "Catatan kesehatan dihapus",
+      "deleted": "Catatan kesehatan dipindah ke sampah",
       "unlinked": "Catatan kesehatan dihapus dari daftarmu",
       "notFound": "Catatan kesehatan ini tidak ada atau tidak dibagikan denganmu"
     },
@@ -2618,5 +2645,26 @@
     "markDeclined": "Tidak valid",
     "markedValid": "Laporan ditandai valid.",
     "markedDeclined": "Laporan ditutup tanpa hadiah."
+  },
+  "trash": {
+    "description": "Yang kamu hapus tetap di sini selama {{days}} hari. Setelah itu dihapus selamanya.",
+    "list": "Di sampah",
+    "empty": "Sampah kosong.",
+    "untitled": "Tanpa judul",
+    "locked": "Buka enkripsi untuk melihat judul item yang terenkripsi.",
+    "daysLeft_one": "{{count}} hari lagi",
+    "daysLeft_other": "{{count}} hari lagi",
+    "restore": "Kembalikan",
+    "remove": "Hapus selamanya",
+    "kinds": {
+      "notes": "Catatan",
+      "tasks": "Daftar tugas",
+      "finances": "Buku keuangan",
+      "healthLogs": "Catatan kesehatan"
+    },
+    "toast": {
+      "restored": "Dikembalikan",
+      "removed": "Dihapus selamanya"
+    }
   }
 }

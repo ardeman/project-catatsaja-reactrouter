@@ -1,4 +1,11 @@
-import { doc, updateDoc, deleteDoc } from 'firebase/firestore'
+import {
+  collection,
+  doc,
+  getDocs,
+  serverTimestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore'
 
 import { auth } from '~/lib/configs/firebase'
 import { firestore } from '~/lib/configs/firestore'
@@ -13,6 +20,7 @@ import {
 
 import {
   createShared,
+  setDeleted,
   setSharedPermission,
   subscribeShared,
   subscribeSharedOne,
@@ -49,6 +57,28 @@ export const pinHealthLog = async (data: TPinHealthLogRequest) => {
   })
 }
 
+const schedulesOf = async (id: string) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  return getDocs(collection(firestore, 'healthLogs', id, 'pushSchedule'))
+}
+
+// The log stays, hidden from lists, and its reminder pushes stop.
+export const trashHealthLog = async (healthLog: THealthLogResponse) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  if (!auth?.currentUser) throw new Error('No user is currently signed in.')
+  const schedules = await schedulesOf(healthLog.id)
+  const batch = writeBatch(firestore)
+  batch.update(doc(firestore, 'healthLogs', healthLog.id), {
+    deletedAt: serverTimestamp(),
+  })
+  for (const schedule of schedules.docs) batch.delete(schedule.ref)
+  await batch.commit()
+  return healthLog
+}
+
+export const restoreHealthLog = (healthLog: Pick<THealthLogResponse, 'id'>) =>
+  setDeleted('healthLogs', healthLog.id, false)
+
 export const deleteHealthLog = async (healthLog: THealthLogResponse) => {
   const { id } = healthLog
   if (!firestore) {
@@ -58,7 +88,11 @@ export const deleteHealthLog = async (healthLog: THealthLogResponse) => {
     throw new Error('No user is currently signed in.')
   }
   const reference = doc(firestore, 'healthLogs', id)
-  await deleteDoc(reference)
+  const schedules = await schedulesOf(id)
+  const batch = writeBatch(firestore)
+  for (const schedule of schedules.docs) batch.delete(schedule.ref)
+  batch.delete(reference)
+  await batch.commit()
   return healthLog
 }
 

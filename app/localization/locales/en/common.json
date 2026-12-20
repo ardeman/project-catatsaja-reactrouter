@@ -39,14 +39,15 @@
     "health": "Health",
     "admin": "Find account",
     "owner": "Manage site",
-    "referral": "Invite friends"
+    "referral": "Invite friends",
+    "trash": "Trash"
   },
   "form": {
     "save": "Save",
     "delete": "Delete this <span>{{item}}</span>?",
     "unlink": "Remove this <span>{{item}}</span> from your list?",
     "archiveInstead": {
-      "description": "Or archive it: it leaves your list but stays under Archived, ready to move back.",
+      "description": "It stays in Trash for 30 days, and you can restore it from there. Or archive it: it leaves your list but stays under Archived.",
       "action": "Archive instead"
     },
     "share": "Share this <span>{{item}}</span>",
@@ -176,7 +177,7 @@
       }
     },
     "toast": {
-      "deleted": "Note deleted",
+      "deleted": "Note moved to trash",
       "created": "Note created",
       "unlinked": "Note removed from your list",
       "notFound": "This note doesn't exist or isn't shared with you"
@@ -263,10 +264,21 @@
       "outdent": "Make it a main item",
       "deleteCompleted": "Delete completed",
       "completedItems": "completed items",
-      "completedDeleted": "Deleted {{count}} completed items."
+      "completedDeleted": "Deleted {{count}} completed items.",
+      "due": "Due date",
+      "dueTime": "Time",
+      "dueHint": "Optional. A reminder is sent at this time.",
+      "clearDue": "Remove due date",
+      "dueOn": "Due {{date}}, {{time}}",
+      "overdue": "Overdue · {{date}}, {{time}}"
+    },
+    "due": {
+      "title": "Tasks due",
+      "dueCount_one": "{{count}} task due",
+      "dueCount_other": "{{count}} tasks due"
     },
     "toast": {
-      "deleted": "Task deleted",
+      "deleted": "Task list moved to trash",
       "created": "Task created",
       "unlinked": "Task removed from your list",
       "notFound": "This task doesn't exist or isn't shared with you"
@@ -502,7 +514,7 @@
       }
     },
     "toast": {
-      "deleted": "Book deleted",
+      "deleted": "Book moved to trash",
       "created": "Book created",
       "unlinked": "Book removed from your list",
       "notFound": "This book doesn't exist or isn't shared with you",
@@ -956,6 +968,7 @@
         "On the Tasks page, choose New task, give it a title and type each item in Add item. Press Enter or Add.",
         "Paste several lines at once to add one item per line.",
         "Tap an item to edit it. Hold and drag the grip to reorder, or use Move up and Move down while editing. Indent an item to make it a subtask of the one above.",
+        "While editing, set a due date and time. Due items show in the bell, and a notification is sent at that time if this device has notifications on.",
         "Use Check all or Uncheck all for the whole list. Checked items move to Completed at the bottom. Uncheck a completed item to edit or move it again.",
         "Removing an item, or the completed ones, asks you to confirm first. If you remove one by mistake, undo it from the message that appears, or from the undo button in the bar.",
         "The AI menu can dictate items, read items from a photo, make items from pasted text, break the list into steps, suggest more items, or translate it.",
@@ -1088,7 +1101,7 @@
       "ai": "AI can take dictation, summarise, tidy up or translate the note, or turn it into a task list. You see the result before anything changes.",
       "undo": "Undo and redo your changes.",
       "share": "Share the note with other people by their email, with read-only or edit access.",
-      "delete": "Delete the note, or archive it instead to tidy your list."
+      "delete": "Delete the note. It stays in Trash for 30 days. Or archive it instead to tidy your list."
     },
     "tasks": {
       "title": "Tasks",
@@ -1099,6 +1112,7 @@
     "task": {
       "title": "Your task list",
       "add-item": "Type an item and press Enter. Paste several lines to add one item per line.",
+      "due": "Tap an item to edit it, then set a due date and time. Due items show in the bell, and a notification is sent at that time.",
       "check-all": "Check or uncheck every item at once. Checked items move to Completed at the bottom.",
       "ai": "AI can take dictation, break the list into steps, suggest more items or translate it. You see the result before anything changes.",
       "share": "Share the list with other people by their email, with read-only or edit access."
@@ -1143,22 +1157,26 @@
       "title": "Report an issue",
       "feedback-images": "Drop images on this box, or choose several. Each image is shrunk before it is sent.",
       "feedback-send": "Send the report or suggestion. If a problem report is valid, you get 7 days of Plus."
+    },
+    "trash": {
+      "title": "Trash",
+      "trash-list": "Notes, task lists, books and health logs you delete wait here for 30 days. Restore one, or remove it for good."
     }
   },
   "privacyPolicy": {
     "updated": "Last updated: 20 December 2026",
     "collect": "When you create an account, we store your email address and display name. If you sign in with Google, we also store your Google profile photo. We store the notes, tasks, finance books, health logs and settings you create. A health log can hold sensitive details, such as periods, sex (and whether it was protected) and medicines; turn on end-to-end encryption to keep them unreadable to us.",
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
-    "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser.",
+    "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser. A note, task list, book or health log you delete stays for 30 days in Trash, then it is removed. You can download a copy of your data in Settings → Account; the file is opened on your device.",
     "encryption": "With end-to-end encryption (offered when you sign up, and available to everyone in Settings), the content of your notes, tasks, finance books and health logs is encrypted on your device before it is saved, with keys only you and the people you share with hold. We and Google can't read it. What the app needs to work stays readable: who an item belongs to, who it is shared with, when it changed, and how many months a finance book's entries span (never which months). If you lose both your passphrase and your recovery code, nobody can recover your encrypted data.",
     "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s AI (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
     "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
-    "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, or a health reminder or medicine dose is due, our server (Google Cloud Functions) sends a notification to your devices and to the people a health log is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them). The text, such as an item's title or a medicine's name, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
+    "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, a health reminder or medicine dose is due, or a task is due, our server (Google Cloud Functions) sends a notification to your devices and to the people the health log or task list is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them). The text, such as an item's title, a medicine's name or a task item, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",
     "plus": "If you buy Catat Saja Plus, we give your account ID and email address to Dahlunas, the shop run by the same owner, when you continue to payment. Dahlunas stores them with your order and takes the payment through Midtrans; we never see your card or bank details. Once you have paid, Dahlunas sends us your account ID, the order number, the months bought and the order time, which we keep so the same payment never counts twice, along with the date your Plus ends. Dahlunas has its own privacy policy at dahlunas.ardeman.com/privacy.",
     "video": "The home page has videos hosted on YouTube. They load only when you press play or choose a story, from YouTube's privacy-enhanced mode (youtube-nocookie.com); YouTube's own privacy policy then applies to them.",
-    "contact": "To get a copy of your data, or to delete your account and everything in it, email <a>{{email}}</a>.",
+    "contact": "To delete your account and everything in it, email <a>{{email}}</a>.",
     "referral": "If you open an invite link, we keep that invite code until the account is created, then record which account invited you. The person who invited you sees your display name and whether the reward was given, never your notes or other content. If you buy Plus, we record the inviter’s 20% share, the amount, and whether that share has been paid. People who run Catat Saja, looking up an account, see who invited it, the emails of the accounts it invited, whether each reward was given, and its shares.",
     "feedback": "If you send a problem report or a suggestion, we store the title, the description and the images you attach. Images are shrunk on your device before they are sent. The people who run Catat Saja can read the report and its images, so they can check it; reports are not end-to-end encrypted. Do not attach a passphrase, a recovery code, or anything you do not want them to see."
   },
@@ -1408,7 +1426,7 @@
     "subtitle": "Your profile, look, account, security, health and currencies.",
     "sections": {
       "general": "Profile, theme, style, text size, language and menu",
-      "account": "Email, sign-in and encryption",
+      "account": "Email, sign-in, encryption and your data",
       "health": "BMI categories and lab units",
       "currency": "Number format and rates"
     },
@@ -1455,7 +1473,7 @@
     },
     "push": {
       "title": "Notifications",
-      "description": "Get a notification on this device when someone invites you, a medicine dose is due or a health reminder is due. Titles and medicine names are sealed for your devices only: not even we can read them.",
+      "description": "Get a notification on this device when someone invites you, a medicine dose is due, a health reminder is due, or a task is due. Titles, medicine names and task items are sealed for your devices only: not even we can read them.",
       "off": "Notifications are off on this device.",
       "on": "Notifications are on for this device.",
       "blocked": "Notifications are blocked for Catat Saja.",
@@ -1478,10 +1496,11 @@
       "needsInstall": "On iPhone and iPad, notifications work only in the installed app. Install Catat Saja, open it from the Home Screen and turn them on there.",
       "turnOn": "Turn on",
       "turnOff": "Turn off",
-      "hideDetails": "Hide titles and medicine names in notifications on this device, so they don’t show on the lock screen",
+      "hideDetails": "Hide titles, medicine names and task items in notifications on this device, so they don’t show on the lock screen",
       "sealed": {
         "medicine": "{{name}}: time for {{medicine}}.",
-        "reminder": "{{name}}: {{reminder}}"
+        "reminder": "{{name}}: {{reminder}}",
+        "task": "{{name}}: {{item}} is due."
       },
       "toast": {
         "on": "Notifications are on for this device."
@@ -1497,6 +1516,14 @@
         "week": "First day of the week updated.",
         "both": "Date format and first day of the week updated."
       }
+    },
+    "export": {
+      "title": "Your data",
+      "description": "Download a copy of your notes, tasks, books, health logs and currencies. The file is opened on this device. Items in the trash are left out.",
+      "action": "Download data",
+      "trash": "Open trash",
+      "locked": "Unlock encryption first, so encrypted items can go into the file.",
+      "done": "Data downloaded"
     }
   },
   "notFound": {
@@ -1986,7 +2013,7 @@
     },
     "toast": {
       "created": "Health log created",
-      "deleted": "Health log deleted",
+      "deleted": "Health log moved to trash",
       "unlinked": "Health log removed from your list",
       "notFound": "This health log doesn't exist or isn't shared with you"
     },
@@ -2618,5 +2645,26 @@
     "markDeclined": "Not valid",
     "markedValid": "Report marked valid.",
     "markedDeclined": "Report closed with no reward."
+  },
+  "trash": {
+    "description": "What you delete stays here for {{days}} days. After that it is removed for good.",
+    "list": "In the trash",
+    "empty": "The trash is empty.",
+    "untitled": "Untitled",
+    "locked": "Unlock encryption to see the titles of encrypted items.",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "restore": "Restore",
+    "remove": "Delete forever",
+    "kinds": {
+      "notes": "Note",
+      "tasks": "Task list",
+      "finances": "Finance book",
+      "healthLogs": "Health log"
+    },
+    "toast": {
+      "restored": "Restored",
+      "removed": "Deleted forever"
+    }
   }
 }

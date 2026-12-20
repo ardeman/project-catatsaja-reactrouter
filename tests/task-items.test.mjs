@@ -136,4 +136,25 @@ describe('task items', () => {
     const content = list('o Pack', '- x Tent')
     assert.deepEqual(show(settleItems(content)), ['x Pack', '- x Tent'])
   })
+
+  test('checking and moving keep a due date', () => {
+    const content = [
+      {
+        checked: false,
+        item: 'Pack',
+        id: 'pack',
+        due: '2026-12-21',
+        time: '09:00',
+      },
+      { checked: false, item: 'Cook' },
+    ]
+    const checked = toggleItem(content, 0, true)
+    const packed = checked.content.find((item) => item.item === 'Pack')
+    assert.equal(packed.due, '2026-12-21')
+    assert.equal(packed.id, 'pack')
+    const moved = moveItem(content, 0, 1)
+    const movedPack = moved.content.find((item) => item.item === 'Pack')
+    assert.equal(movedPack.due, '2026-12-21')
+    assert.equal(movedPack.time, '09:00')
+  })
 })

@@ -3,6 +3,7 @@
 // sequence in encryption.test.mjs. Locally, suites run sequentially.
 
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { after, before, describe, test } from 'node:test'
 
 import {
@@ -845,5 +846,83 @@ describe('sharing and finance storage', () => {
       2,
     )
     await yasmin.context.close()
+  })
+
+  test('trash keeps a deleted note, and a backup can be downloaded', async () => {
+    const { page, context } = await newDevice(browser)
+    const email = `trash-${Date.now()}@example.com`
+    await signUp(page, 'Trash Keeper', email)
+    await skipEncryptionSetup(page)
+    const id = await createNote(page, 'Keep me')
+    await page.goto(`${APP}/notes/${id}`)
+    await page.getByRole('button', { name: 'Delete' }).first().click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Delete|Yes|Confirm/ })
+      .last()
+      .click()
+    const trashed = await dbGetWhen(
+      `notes/${id}`,
+      (fields) => !!fields?.deletedAt,
+    )
+    assert.ok(trashed.deletedAt, 'moved to the trash')
+    assert.equal(await sees(page, 'Keep me'), false)
+
+    await page.goto(`${APP}/trash`)
+    await page.getByText('Keep me').waitFor({ timeout: 15_000 })
+    await page.getByRole('button', { name: 'Restore' }).click()
+    const restored = await dbGetWhen(
+      `notes/${id}`,
+      (fields) => fields && !fields.deletedAt,
+    )
+    assert.equal(restored.title?.stringValue, 'Keep me')
+    assert.equal(await sees(page, 'Keep me'), true)
+
+    await page.goto(`${APP}/settings/account`)
+    const downloadPending = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download data' }).click()
+    const download = await downloadPending
+    const file = await download.path()
+    assert.ok(file)
+    const backup = JSON.parse(await readFile(file, 'utf8'))
+    assert.ok(
+      backup.notes.some((note) => note.title === 'Keep me'),
+      'backup has the note',
+    )
+    await context.close()
+  })
+
+  test('a task due date is kept after a reload', async () => {
+    const { page, context } = await newDevice(browser)
+    const email = `due-${Date.now()}@example.com`
+    await signUp(page, 'Due Keeper', email)
+    await skipEncryptionSetup(page)
+    await page.goto(`${APP}/tasks/create`)
+    await page.locator('textarea[name=title]').fill('Bills')
+    await page.locator('textarea[name=item]').fill('Pay rent')
+    await page.getByRole('button', { name: 'Add', exact: true }).click()
+    await page.getByRole('checkbox', { name: 'Pay rent', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.waitForURL(/\/tasks\/(?!create)/, { timeout: 30_000 })
+    const id = page.url().split('/').pop()
+    await page.getByRole('button', { name: 'Pay rent' }).click()
+    await page.locator('input[name="content.0.due"]').fill('21-12-2026')
+    await page.locator('input[name="content.0.due"]').blur()
+    await page.getByRole('button', { name: 'Done editing' }).click()
+    await page.getByText('Due 21-12-2026, 09:00').waitFor({ timeout: 15_000 })
+    const stored = await dbGetWhen(`tasks/${id}`, (fields) =>
+      fields?.content?.arrayValue?.values?.some(
+        (value) => value.mapValue?.fields?.due?.stringValue === '2026-12-21',
+      ),
+    )
+    const item = stored.content.arrayValue.values.find(
+      (value) => value.mapValue?.fields?.item?.stringValue === 'Pay rent',
+    )
+    assert.equal(item.mapValue.fields.due.stringValue, '2026-12-21')
+    assert.equal(item.mapValue.fields.time.stringValue, '09:00')
+    assert.ok(item.mapValue.fields.id.stringValue, 'stable id for the reminder')
+    await page.reload()
+    await page.getByText('Due 21-12-2026, 09:00').waitFor({ timeout: 15_000 })
+    await context.close()
   })
 })

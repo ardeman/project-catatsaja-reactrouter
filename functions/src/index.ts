@@ -32,6 +32,7 @@ export {
   staffReferralShares,
 } from './referral.js'
 export { reviewFeedback, submitFeedback } from './feedback.js'
+export { purgeTrash } from './trash.js'
 
 export {
   staffListAccounts,
@@ -49,8 +50,9 @@ const deliverySecret = defineSecret('DAHLUNAS_DELIVERY_SECRET')
 const checkoutSecret = defineSecret('PLUS_CHECKOUT_SECRET')
 
 // Cloud Functions that send push notifications (invitations, health
-// reminders). They never read what an item says: an item's title or a
-// medicine's name reaches a device only sealed for it by the sender's app.
+// reminders, task due dates). They never read what an item says: an item's
+// title or a medicine's name reaches a device only sealed for it by the
+// sender's app.
 
 const pages: Record<TKind, string> = {
   notes: '/notes',
@@ -181,16 +183,17 @@ export const sendInvitationPush = onDocumentCreated(
 // minutes and may start late); older ones were missed and stay in the app.
 const LATE_MS = 15 * 60_000
 
-// A reminder's or a medicine's notification, to everyone with access to
-// the log (or only its owner, `ownerOnly`), when one of its times has come (`pushSchedule`, kept by the app;
-// see firestore.rules). Times that have passed are taken off, and the
-// schedule is deleted once none are left or the log is gone.
+// A reminder's, a medicine's or a task's notification, to everyone with
+// access to the item (or only its owner, `ownerOnly`), when one of its
+// times has come (`pushSchedule`, kept by the app; see firestore.rules).
+// Times that have passed are taken off, and the schedule is deleted once
+// none are left or the item is gone.
 const sendReminder = async (schedule: QueryDocumentSnapshot, now: number) => {
   const logReference = schedule.ref.parent.parent
   const log = logReference ? await logReference.get() : undefined
   // Rewritten by the app since it was read: its times are its own.
   const unchanged = { lastUpdateTime: schedule.updateTime }
-  if (!log?.exists) {
+  if (!log?.exists || log.get('deletedAt')) {
     await schedule.ref.delete(unchanged)
     return
   }
@@ -216,7 +219,9 @@ const sendReminder = async (schedule: QueryDocumentSnapshot, now: number) => {
   }
 
   if (times.every((time) => time > now || time <= now - LATE_MS)) return
-  const kind = schedule.get('kind') === 'medicine' ? 'medicine' : 'reminder'
+  const storedKind = schedule.get('kind')
+  const kind =
+    storedKind === 'medicine' || storedKind === 'task' ? storedKind : 'reminder'
   const people = [
     ...new Set<string>([
       log.get('owner'),
@@ -225,11 +230,13 @@ const sendReminder = async (schedule: QueryDocumentSnapshot, now: number) => {
         : (log.get('permissions.read') ?? [])),
     ]),
   ].filter((uid) => typeof uid === 'string')
+  const collection = logReference?.parent.id
+  const page = collection === 'tasks' ? pages.tasks : pages.healthLogs
   await sendToDevices({
     people,
     text: (lang) => reminderText(lang, kind),
     sealed: schedule.get('sealed') ?? {},
-    link: `${pages.healthLogs}/${log.id}`,
+    link: `${page}/${log.id}`,
     tag: `reminder-${schedule.id}`,
     // A dose an hour late is no longer worth a notification.
     ttl: 3600,
