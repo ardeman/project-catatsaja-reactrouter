@@ -912,7 +912,10 @@
       "remove": "Hentikan {{name}}",
       "amountOf": "Jumlah {{name}}",
       "dayOf": "Tanggal setiap bulan untuk {{name}}",
-      "day": "Tanggal {{day}}"
+      "day": "Tanggal {{day}}",
+      "dueTitle": "Catatan rutin jatuh tempo",
+      "dueCount_one": "{{count}} catatan rutin jatuh tempo",
+      "dueCount_other": "{{count}} catatan rutin jatuh tempo"
     }
   },
   "about": {
@@ -981,7 +984,7 @@
       "steps": [
         "Di halaman Keuangan, pilih Buku baru dan tentukan mata uang buku.",
         "Pilih Tambah entri untuk setiap pemasukan atau pengeluaran: deskripsi, jumlah, kuantitas, kategori, dan tanggal. Kolom jumlah menerima hitungan seperti 25000+12000. Kalkulator di bilah ikon juga bisa menghitung jumlah. Menghapus entri selalu minta konfirmasi dulu, dan urungkan serta ulangi di buku mencakup yang kamu ubah atau hapus.",
-        "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, buku meminta kamu menambah atau melewatinya.",
+        "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, buku meminta kamu menambah atau melewatinya. Catatan itu juga muncul di lonceng, dan notifikasi dikirim pukul 09.00 hari itu jika perangkat ini menyalakan notifikasi.",
         "Kategori disarankan dari entri kamu sebelumnya, dihitung di perangkatmu. Kamu selalu bisa mengubahnya.",
         "Entri bisa memakai mata uang lain: kursnya ikut tersimpan, jadi total buku tidak berubah. Atur mata uang dan kurs di Pengaturan → Mata uang.",
         "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku. Buka menu sebuah akun untuk memindahkan uang ke akun lain, mengatur urutan, atau menghapusnya. Menghapus selalu minta konfirmasi dulu. Di Pindahkan uang, Tukar akun menukar Dari dan Ke. Memindahkan uang mengubah kedua saldo; pemasukan dan pengeluaran buku tetap sama.",
@@ -1126,6 +1129,7 @@
     "finance": {
       "title": "Bukumu",
       "add-entry": "Tambahkan setiap pemasukan atau pengeluaran di sini. Kolom jumlah menerima penjumlahan seperti 25000+12000.",
+      "recurring": "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, catatan itu muncul di lonceng dan notifikasi dikirim pukul 09.00 hari itu.",
       "quick-add": "AI membaca foto struk menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu, atau mengubah teks seperti \"makan siang 45rb\" menjadi entri. Kamu memeriksanya sebelum ditambahkan.",
       "view": "Beralih antara entri dan analisis: arus kas, saldo, dan pengeluaran per kategori.",
       "share": "Bagikan buku ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah."
@@ -1171,7 +1175,7 @@
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
     "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke AI milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
     "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
-    "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, pengingat kesehatan atau dosis obat jatuh tempo, atau tugas jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan atau daftar tugas tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka). Teksnya, seperti judul item, nama obat, atau item tugas, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
+    "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, pengingat kesehatan atau dosis obat jatuh tempo, tugas jatuh tempo, atau catatan rutin jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan, daftar tugas, atau buku tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka; catatan rutin hanya dikirim ke orang yang boleh mengubah buku). Teksnya, seperti judul item, nama obat, item tugas, atau catatan rutin, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
     "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
@@ -1473,7 +1477,7 @@
     },
     "push": {
       "title": "Notifikasi",
-      "description": "Dapatkan notifikasi di perangkat ini saat seseorang mengundangmu, waktunya minum obat, pengingat kesehatan jatuh tempo, atau tugas jatuh tempo. Judul, nama obat, dan item tugas dikunci khusus untuk perangkatmu: kami pun tidak bisa membacanya.",
+      "description": "Dapatkan notifikasi di perangkat ini saat seseorang mengundangmu, waktunya minum obat, pengingat kesehatan jatuh tempo, tugas jatuh tempo, atau catatan rutin jatuh tempo. Judul, nama obat, item tugas, dan catatan rutin dikunci khusus untuk perangkatmu: kami pun tidak bisa membacanya.",
       "off": "Notifikasi mati di perangkat ini.",
       "on": "Notifikasi menyala di perangkat ini.",
       "blocked": "Notifikasi untuk Catat Saja diblokir.",
@@ -1496,11 +1500,12 @@
       "needsInstall": "Di iPhone dan iPad, notifikasi hanya ada di aplikasi yang terpasang. Pasang Catat Saja, buka dari Layar Utama, lalu nyalakan di sana.",
       "turnOn": "Nyalakan",
       "turnOff": "Matikan",
-      "hideDetails": "Sembunyikan judul, nama obat, dan item tugas di notifikasi perangkat ini, agar tidak tampil di layar kunci",
+      "hideDetails": "Sembunyikan judul, nama obat, item tugas, dan catatan rutin di notifikasi perangkat ini, agar tidak tampil di layar kunci",
       "sealed": {
         "medicine": "{{name}}: waktunya {{medicine}}.",
         "reminder": "{{name}}: {{reminder}}",
-        "task": "{{name}}: {{item}} jatuh tempo."
+        "task": "{{name}}: {{item}} jatuh tempo.",
+        "bill": "{{name}}: {{item}} jatuh tempo."
       },
       "toast": {
         "on": "Notifikasi menyala di perangkat ini."

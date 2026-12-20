@@ -9,7 +9,7 @@ export const screenGuides = {
   tasks: ['create', 'search', 'account'],
   task: ['add-item', 'due', 'check-all', 'ai', 'share'],
   finances: ['create', 'search', 'account'],
-  finance: ['add-entry', 'quick-add', 'view', 'share'],
+  finance: ['add-entry', 'recurring', 'quick-add', 'view', 'share'],
   health: ['create', 'search', 'account'],
   healthLog: ['sections', 'reminders', 'medications', 'share'],
   settings: ['settings-sections', 'account'],

@@ -1278,3 +1278,71 @@ describe('task due-date push schedules', () => {
       await assertFails(as(OWNER).doc(path).set(schedule(overrides)))
   })
 })
+
+describe('recurring-entry push schedules', () => {
+  const book = 'finances/book'
+  const path = `${book}/pushSchedule/rent`
+  const people = {
+    title: 'Home',
+    owner: OWNER,
+    permissions: { read: [OWNER, WRITER, READER], write: [OWNER, WRITER] },
+    invites: { read: [STRANGER], write: [] },
+    pinnedBy: [],
+    entryStore: 2,
+  }
+  const at = new Date(2030, 0, 1, 9)
+  const schedule = (overrides = {}) => ({
+    kind: 'bill',
+    writersOnly: true,
+    times: [at],
+    next: at,
+    sealed: { device: 'sealed' },
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    ...overrides,
+  })
+
+  test('the people who can edit the book keep them', async () => {
+    await seed(book, people)
+    await assertSucceeds(as(OWNER).doc(path).set(schedule()))
+    await assertSucceeds(as(WRITER).doc(path).set(schedule()))
+    await assertSucceeds(as(WRITER).collection(`${book}/pushSchedule`).get())
+    await assertSucceeds(as(OWNER).doc(path).delete())
+  })
+
+  test("readers, people invited and strangers can't see or change them", async () => {
+    await seed(book, people)
+    await seed(path, schedule({ updatedAt: new Date() }))
+    for (const uid of [READER, STRANGER, undefined]) {
+      await assertFails(as(uid).doc(path).get())
+      await assertFails(as(uid).doc(path).set(schedule()))
+      await assertFails(as(uid).doc(path).delete())
+    }
+  })
+
+  test('are refused for a book that is gone', async () => {
+    await assertFails(as(OWNER).doc(path).set(schedule()))
+  })
+
+  test('keep their shape', async () => {
+    await seed(book, people)
+    const refused = [
+      { kind: 'task' },
+      { kind: 'reminder' },
+      { writersOnly: false },
+      { times: [] },
+      { times: Array.from({ length: 65 }, () => at) },
+      { next: new Date(2030, 0, 2) },
+      { sealed: 'sealed' },
+      {
+        sealed: Object.fromEntries(
+          Array.from({ length: 51 }, (_, index) => [`d${index}`, 'x']),
+        ),
+      },
+      { updatedAt: new Date(2020, 0, 1) },
+      { ownerOnly: true },
+      { item: 'Rent' },
+    ]
+    for (const overrides of refused)
+      await assertFails(as(OWNER).doc(path).set(schedule(overrides)))
+  })
+})

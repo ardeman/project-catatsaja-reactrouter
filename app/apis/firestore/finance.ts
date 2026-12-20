@@ -1,8 +1,10 @@
 import {
   collection,
   doc,
+  getDocs,
   onSnapshot,
   QueryDocumentSnapshot,
+  serverTimestamp,
   updateDoc,
   writeBatch,
 } from 'firebase/firestore'
@@ -158,14 +160,31 @@ export const pinFinance = async (data: TPinFinanceRequest) => {
   })
 }
 
-export const trashFinance = (finance: TFinanceResponse) =>
-  setDeleted('finances', finance.id, true)
+const schedulesOf = async (id: string) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  return getDocs(collection(firestore, 'finances', id, 'pushSchedule'))
+}
+
+// The book stays, hidden from lists, and its bill pushes stop.
+export const trashFinance = async (finance: TFinanceResponse) => {
+  if (!firestore) throw new Error('Firebase Firestore is not initialized.')
+  if (!auth?.currentUser) throw new Error('No user is currently signed in.')
+  const schedules = await schedulesOf(finance.id)
+  const batch = writeBatch(firestore)
+  batch.update(doc(firestore, 'finances', finance.id), {
+    deletedAt: serverTimestamp(),
+  })
+  for (const schedule of schedules.docs) batch.delete(schedule.ref)
+  await batch.commit()
+  return finance
+}
 
 export const restoreFinance = (finance: Pick<TFinanceResponse, 'id'>) =>
   setDeleted('finances', finance.id, false)
 
-// Its months go first, in the same batch: the rules check them against the
-// book. Used when a trashed book is removed for good.
+// Its months and bill schedules go first, in the same batch: the rules
+// check the months against the book. Used when a trashed book is removed
+// for good.
 export const deleteFinance = async (finance: TFinanceResponse) => {
   const { database } = requireFirestore()
   const reference = doc(database, 'finances', finance.id)
@@ -173,8 +192,10 @@ export const deleteFinance = async (finance: TFinanceResponse) => {
     reference,
     contentKeyOf('finances', finance.id),
   )
+  const schedules = await schedulesOf(finance.id)
   const batch = writeBatch(database)
   for (const month of months) batch.delete(month.reference)
+  for (const schedule of schedules.docs) batch.delete(schedule.ref)
   batch.delete(reference)
   await batch.commit()
   storedMonths.delete(finance.id)

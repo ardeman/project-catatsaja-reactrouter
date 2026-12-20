@@ -12,10 +12,13 @@ const removeItem = async (
   const database = getFirestore()
   const reference = database.collection(collection).doc(id)
   if (['finances', 'healthLogs', 'tasks'].includes(collection)) {
-    const child = collection === 'finances' ? 'months' : 'pushSchedule'
-    const nested = await reference.collection(child).get()
+    const children =
+      collection === 'finances' ? ['months', 'pushSchedule'] : ['pushSchedule']
     const batch = database.batch()
-    for (const document of nested.docs) batch.delete(document.ref)
+    for (const child of children) {
+      const nested = await reference.collection(child).get()
+      for (const document of nested.docs) batch.delete(document.ref)
+    }
     batch.delete(reference)
     await batch.commit()
     return

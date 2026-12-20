@@ -817,6 +817,10 @@ describe('sharing and finance storage', () => {
 
     const card = yasmin.page.locator('section').filter({ hasText: 'Recurring' })
     await card.getByText('Yasmin rent').waitFor({ timeout: 15_000 })
+    await yasmin.page.getByRole('button', { name: /Notifications/ }).click()
+    await yasmin.page.getByText('Recurring due').waitFor({ timeout: 15_000 })
+    await yasmin.page.getByRole('link', { name: /Yasmin book/ }).click()
+    await card.getByText('Yasmin rent').waitFor({ timeout: 15_000 })
     await card.getByLabel('Amount of Yasmin rent').fill('2100000')
     await card.getByRole('button', { name: 'Add', exact: true }).click()
     await yasmin.page

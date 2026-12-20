@@ -62,6 +62,7 @@ const reminder = {
     medicine: { title: 'Medicine', body: 'It’s time for a medicine dose.' },
     reminder: { title: 'Health reminder', body: 'A health reminder is due.' },
     task: { title: 'Task due', body: 'A task is due.' },
+    bill: { title: 'Bill due', body: 'A recurring entry is due.' },
   },
   id: {
     medicine: { title: 'Obat', body: 'Waktunya minum obat.' },
@@ -70,14 +71,18 @@ const reminder = {
       body: 'Ada pengingat kesehatan.',
     },
     task: { title: 'Tugas jatuh tempo', body: 'Ada tugas yang jatuh tempo.' },
+    bill: {
+      title: 'Catatan rutin jatuh tempo',
+      body: 'Ada catatan rutin yang jatuh tempo.',
+    },
   },
 }
 
-export type TReminderKind = 'medicine' | 'reminder' | 'task'
+export type TReminderKind = 'medicine' | 'reminder' | 'task' | 'bill'
 
-// A reminder says only whether it is a medicine, a health reminder or a
-// task; the device fills in the whole sentence from the sealed text, unless
-// it hides details.
+// A reminder says only whether it is a medicine, a health reminder, a
+// task or a recurring entry; the device fills in the whole sentence from
+// the sealed text, unless it hides details.
 export const reminderText = (lang: TLang, kind: TReminderKind) => ({
   ...reminder[lang][kind],
   detailed: '{title}',

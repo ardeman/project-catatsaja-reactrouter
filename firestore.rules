@@ -427,6 +427,33 @@ service cloud.firestore {
         && canUpdateShared(['title', 'currency', 'accounts', 'categoryGroups', 'budgets', 'goals', 'payday', 'keywords', 'recurring', 'summary', 'cardStyle', 'encrypted']);
       allow delete: if isOwner(resource.data.owner);
 
+      // When a due recurring entry's push notification goes out, one
+      // document per entry: its upcoming time (`next` is the first, for
+      // the Cloud Function that sends them) and its text sealed for each
+      // device of the people who can write the book. Kept by those people.
+      match /pushSchedule/{reminderId} {
+        function canSchedule() {
+          let book = get(/databases/$(database)/documents/finances/$(financeId)).data;
+          return isAuthenticated()
+            && (book.owner == request.auth.uid
+              || canWrite(book.get('permissions', {}).get('write', [])));
+        }
+
+        allow read, delete: if canSchedule();
+        allow create, update: if canSchedule()
+          && request.resource.data.keys().hasOnly(['kind', 'writersOnly', 'times', 'next', 'sealed', 'updatedAt'])
+          && request.resource.data.kind == 'bill'
+          && request.resource.data.writersOnly == true
+          && request.resource.data.times is list
+          && request.resource.data.times.size() > 0
+          && request.resource.data.times.size() <= 64
+          && request.resource.data.next is timestamp
+          && request.resource.data.next == request.resource.data.times[0]
+          && request.resource.data.sealed is map
+          && request.resource.data.sealed.size() <= 50
+          && request.resource.data.updatedAt == request.time;
+      }
+
       // A month of a moved book's entries. Read by its readers (not by people
       // only invited) and written by its writers, in the book's mode: plain
       // (`month` "YYYY-MM", the id, and its `content`) or encrypted (one

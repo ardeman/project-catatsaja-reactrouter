@@ -10,12 +10,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover'
+import { useGetDueBills } from '~/lib/hooks/use-get-due-bills'
 import { useGetDueReminders } from '~/lib/hooks/use-get-due-reminders'
 import { useGetDueTasks } from '~/lib/hooks/use-get-due-tasks'
 import { useGetNewReleases } from '~/lib/hooks/use-get-new-releases'
 import { useGetNewVersion } from '~/lib/hooks/use-get-new-version'
 import { useGetPendingInvitations } from '~/lib/hooks/use-get-pending-invitations'
 import { useGetUnreadableCount } from '~/lib/hooks/use-get-unreadable-count'
+import { useSyncBillPush } from '~/lib/hooks/use-sync-bill-push'
 import { useSyncPushToken } from '~/lib/hooks/use-sync-push-token'
 import { useSyncReminderPush } from '~/lib/hooks/use-sync-reminder-push'
 import { useSyncTaskPush } from '~/lib/hooks/use-sync-task-push'
@@ -38,16 +40,18 @@ const Section = ({
 const rowClassName = 'flex flex-wrap items-center gap-3 rounded-lg border p-3'
 
 // What waits for the person, in one place: invitations to answer, health
-// reminders due, task items due, encrypted items someone they share with
-// can't read, a newer version of the app and what's new in it. Everything is worked out on
-// the device from what the app already has, and leaves the list once it's
-// dealt with; only the newest release seen is saved, on the profile. Use it
-// once: the bell (wide screens) and the account sheet (phones) take it.
+// reminders due, task items due, recurring entries due, encrypted items
+// someone they share with can't read, a newer version of the app and what's
+// new in it. Everything is worked out on the device from what the app
+// already has, and leaves the list once it's dealt with; only the newest
+// release seen is saved, on the profile. Use it once: the bell (wide
+// screens) and the account sheet (phones) take it.
 export const useNotifications = () => {
   const { t } = useTranslation()
   useSyncPushToken()
   useSyncReminderPush()
   useSyncTaskPush()
+  useSyncBillPush()
   const newReleases = useGetNewReleases()
   const { mutate: markSeen } = useUpdateSeenRelease()
   // Hidden at once: offline, the save only finishes once back online.
@@ -57,12 +61,14 @@ export const useNotifications = () => {
   const { invitations, owners } = useGetPendingInvitations()
   const reminders = useGetDueReminders()
   const dueTasks = useGetDueTasks()
+  const dueBills = useGetDueBills()
   const unreadableCount = useGetUnreadableCount()
   const hasNewVersion = useGetNewVersion()
   const count =
     invitations.length +
     reminders.count +
     dueTasks.count +
+    dueBills.count +
     (unreadableCount > 0 ? 1 : 0) +
     (hasNewVersion ? 1 : 0) +
     (latestRelease ? 1 : 0)
@@ -85,6 +91,7 @@ export const useNotifications = () => {
     owners,
     reminders,
     dueTasks,
+    dueBills,
     unreadableCount,
     hasNewVersion,
   }
@@ -126,6 +133,7 @@ export const NotificationList = (properties: {
       owners,
       reminders,
       dueTasks,
+      dueBills,
       unreadableCount,
       hasNewVersion,
     },
@@ -263,6 +271,41 @@ export const NotificationList = (properties: {
                           .join(' '),
                         time,
                       })}
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </Section>
+      )}
+      {dueBills.finances.length > 0 && (
+        <Section title={t('finances.recurring.dueTitle')}>
+          {dueBills.finances.map((finance) => (
+            <li key={finance.id}>
+              <Link
+                to={`/finances/${finance.id}`}
+                onClick={close}
+                className={cn(
+                  rowClassName,
+                  'flex-nowrap items-start transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                )}
+              >
+                <BellRing
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0"
+                />
+                <span className="grid min-w-0 gap-0.5 text-sm">
+                  <span className="truncate font-medium">
+                    {finance.title || t('finances.untitled')}
+                  </span>
+                  {finance.items.map(({ recurring }) => (
+                    <span
+                      key={recurring.id}
+                      className="text-muted-foreground"
+                    >
+                      {recurring.description ||
+                        t(`finances.form.category.${recurring.category}.label`)}
                     </span>
                   ))}
                 </span>

@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { BellRing, Lock } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -15,6 +15,7 @@ import { CategoryBar } from '~/components/base/category-bar'
 import { CategoryIcon } from '~/components/base/category-icon'
 import { Difference, differenceClassName } from '~/components/base/difference'
 import { auth } from '~/lib/configs/firebase'
+import { useClock } from '~/lib/hooks/use-clock'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { useMoney } from '~/lib/hooks/use-money'
 import { useUpdateArchive } from '~/lib/hooks/use-update-archive'
@@ -23,6 +24,7 @@ import { toCardStyle } from '~/lib/utils/card-style'
 import { accountsDifference, entryBookTotal } from '~/lib/utils/finance'
 import { summaryOf } from '~/lib/utils/finance-analysis'
 import { getDateLabel } from '~/lib/utils/parser'
+import { dueRecurring } from '~/lib/utils/recurring'
 import { cn } from '~/lib/utils/shadcn'
 
 import { useFinance } from './context'
@@ -42,11 +44,15 @@ export const Card = (properties: TCardProperties) => {
     handleDuplicateFinance,
   } = useFinance()
   const { data: userData } = useUserData()
+  const { today } = useClock()
   const money = useMoney()
   const isPinned = finance.isPinned
   const canWrite = finance.permissions?.write?.includes(userData?.uid || '')
   const isOwner = finance.owner === userData?.uid
   const isEditable = isOwner || canWrite
+  const dueCount = isEditable
+    ? dueRecurring(finance.recurring, today).length
+    : 0
   const dateLabel = getDateLabel({
     updatedAt: finance.updatedAt?.seconds,
     createdAt: finance.createdAt.seconds,
@@ -128,6 +134,15 @@ export const Card = (properties: TCardProperties) => {
             )}
           </Link>
         </CardTitle>
+        {dueCount > 0 && (
+          <p className="flex items-center gap-1 text-xs font-medium text-foreground">
+            <BellRing
+              aria-hidden="true"
+              className="size-3.5"
+            />
+            {t('finances.recurring.dueCount', { count: dueCount })}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="grid gap-3 sm:pb-8">
         <div>

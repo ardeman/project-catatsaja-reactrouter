@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 
 import { navs } from '~/lib/constants/navigation'
+import { useGetDueBills } from '~/lib/hooks/use-get-due-bills'
 import { useGetDueReminders } from '~/lib/hooks/use-get-due-reminders'
 import { useGetDueTasks } from '~/lib/hooks/use-get-due-tasks'
 import { useUserData } from '~/lib/hooks/use-get-user'
@@ -38,6 +39,7 @@ export const Navigation = (properties: TProperties) => {
   const items = navs(t, userData?.navOrder)
   const { count: dueCount } = useGetDueReminders()
   const { count: dueTaskCount } = useGetDueTasks()
+  const { count: dueBillCount } = useGetDueBills()
   const activeIndex = items.findIndex(
     (nav) => pathname.split('/', 2)[1] === nav.href.split('/', 2)[1],
   )
@@ -220,7 +222,8 @@ export const Navigation = (properties: TProperties) => {
                   className={cn('size-4', isBottom && 'size-5')}
                 />
                 {((nav.href === '/health' && dueCount > 0) ||
-                  (nav.href === '/tasks' && dueTaskCount > 0)) && (
+                  (nav.href === '/tasks' && dueTaskCount > 0) ||
+                  (nav.href === '/finances' && dueBillCount > 0)) && (
                   <span
                     aria-hidden="true"
                     className="absolute -top-1 -right-1.5 size-2 rounded-full bg-destructive ring-2 ring-background"
@@ -241,6 +244,11 @@ export const Navigation = (properties: TProperties) => {
             {nav.href === '/tasks' && dueTaskCount > 0 && (
               <span className="sr-only">
                 {t('tasks.due.dueCount', { count: dueTaskCount })}
+              </span>
+            )}
+            {nav.href === '/finances' && dueBillCount > 0 && (
+              <span className="sr-only">
+                {t('finances.recurring.dueCount', { count: dueBillCount })}
               </span>
             )}
           </Link>

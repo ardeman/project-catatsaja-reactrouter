@@ -16,10 +16,17 @@ export const releases: TRelease[] = [
   {
     date: '2026-12-20',
     title: {
-      en: 'Trash, a backup file, task due dates',
-      id: 'Sampah, berkas cadangan, jatuh tempo tugas',
+      en: 'Trash, a backup file, due dates, bill reminders',
+      id: 'Sampah, berkas cadangan, jatuh tempo, pengingat tagihan',
     },
     changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'When a repeating salary, rent or bill is due, it shows in the bell and on the Finances menu, and a notification is sent at 09:00 that day if this device has notifications on.',
+          id: 'Saat gaji, sewa, atau tagihan rutin jatuh tempo, catatan itu muncul di lonceng dan di menu Keuangan, dan notifikasi dikirim pukul 09.00 hari itu jika perangkat ini menyalakan notifikasi.',
+        },
+      },
       {
         kind: 'new',
         text: {

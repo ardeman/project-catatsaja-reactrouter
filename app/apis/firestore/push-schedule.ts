@@ -13,14 +13,16 @@ import { firestore } from '~/lib/configs/firestore'
 import { TPermissions } from '~/lib/types/common'
 import { sealForDevice } from '~/lib/utils/push-seal'
 
-// When a health log's reminders, medicine doses or a task's due dates are
-// pushed (`{collection}/{id}/pushSchedule/{reminderId}`, sent by a Cloud
+// When a health log's reminders, medicine doses, a task's due dates or a
+// book's recurring entries are pushed
+// (`{collection}/{id}/pushSchedule/{reminderId}`, sent by a Cloud
 // Function): one document per reminder, with its upcoming times and its
 // text sealed for each device of everyone with access (or only the owner's,
-// `ownerOnly`), in that device's language. The server sees only the times,
-// whether it is a medicine or a task, and whether it is for the owner only.
+// `ownerOnly`, or only the people who can write, `writersOnly`), in that
+// device's language. The server sees only the times, the kind, and who it
+// is for.
 
-export type TPushCollection = 'healthLogs' | 'tasks'
+export type TPushCollection = 'healthLogs' | 'tasks' | 'finances'
 
 export type TPushParent = {
   id: string
@@ -29,14 +31,17 @@ export type TPushParent = {
 }
 
 export type TPushReminder = {
-  // The reminder's, the medicine's or the task item's id.
+  // The reminder's, the medicine's, the task item's or the recurring
+  // entry's id.
   id: string
-  kind: 'medicine' | 'reminder' | 'task'
+  kind: 'medicine' | 'reminder' | 'task' | 'bill'
   // Milliseconds, soonest first, all still to come.
   times: number[]
   text: Record<TPushKey['lang'], string>
   // Sent to the log's owner only, not everyone with access.
   ownerOnly?: boolean
+  // Sent to the people who can write the book, not its readers.
+  writersOnly?: boolean
 }
 
 // As many as the rules allow.
@@ -95,16 +100,29 @@ export const syncPushSchedule = async (
 
   const devices = new Map<string, TPushKey & { uid: string }>()
   if (due.length > 0) {
-    const people = new Set([log.owner, ...(log.permissions?.read ?? [])])
+    const people = new Set<string>()
+    for (const reminder of due) {
+      people.add(log.owner)
+      if (reminder.writersOnly) {
+        const writers = log.permissions?.write ?? []
+        for (const uid of writers) people.add(uid)
+      } else if (!reminder.ownerOnly) {
+        const readers = log.permissions?.read ?? []
+        for (const uid of readers) people.add(uid)
+      }
+    }
     for (const uid of people) {
       const keys = await fetchPushKeys(uid)
       for (const [id, key] of keys)
         if (devices.size < MAX_DEVICES) devices.set(id, { ...key, uid })
     }
   }
+  const writers = new Set([log.owner, ...(log.permissions?.write ?? [])])
   const devicesFor = (reminder: TPushReminder) =>
-    [...devices].filter(
-      ([, { uid }]) => !reminder.ownerOnly || uid === log.owner,
+    [...devices].filter(([, { uid }]) =>
+      reminder.ownerOnly
+        ? uid === log.owner
+        : !reminder.writersOnly || writers.has(uid),
     )
   const wanted = due.filter((reminder) => devicesFor(reminder).length > 0)
   const written = readWritten()
@@ -127,7 +145,12 @@ export const syncPushSchedule = async (
       .map(([id]) => id)
       .toSorted((a, b) => a.localeCompare(b))
     const hash = await hashOf(
-      JSON.stringify([reminder.kind, reminder.text, !!reminder.ownerOnly]),
+      JSON.stringify([
+        reminder.kind,
+        reminder.text,
+        !!reminder.ownerOnly,
+        !!reminder.writersOnly,
+      ]),
     )
     const current = stored.docs.find((item) => item.id === reminder.id)?.data()
     const storedTimes = ((current?.times ?? []) as Timestamp[])
@@ -156,6 +179,7 @@ export const syncPushSchedule = async (
     batch.set(doc(reference, reminder.id), {
       kind: reminder.kind,
       ...(reminder.ownerOnly && { ownerOnly: true }),
+      ...(reminder.writersOnly && { writersOnly: true }),
       times: times.map((time) => Timestamp.fromMillis(time)),
       next: Timestamp.fromMillis(times[0]),
       sealed,

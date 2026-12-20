@@ -73,6 +73,23 @@ export const dueRecurring = <T extends TRecurring>(
     .filter(({ date }) => date <= today)
     .toSorted((a, b) => a.date.localeCompare(b.date))
 
+// A due recurring entry is pushed at 09:00 on its day, in this device's
+// time zone. Nothing new is stored: the day is already on the entry.
+const defaultBillTime = '09:00'
+
+export const billAt = (date: string) =>
+  new Date(`${date}T${defaultBillTime}:00`).getTime()
+
+// The next push for a recurring entry: 09:00 on the day it is next due,
+// if that moment is still to come. A day already past stays in the app.
+export const billPushAt = (
+  recurring: Pick<TRecurring, 'day' | 'last'>,
+  now: number,
+) => {
+  const at = billAt(nextDue(recurring))
+  return at > now ? at : undefined
+}
+
 // The one due next after a day, to show when nothing is due yet.
 export const upcomingRecurring = <T extends TRecurring>(
   recurring: T[] = [],

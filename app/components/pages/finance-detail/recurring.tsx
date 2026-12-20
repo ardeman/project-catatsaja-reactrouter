@@ -47,6 +47,7 @@ export const Recurring = ({ book, onDue }: TProperties) => {
   return (
     <section
       aria-labelledby={headingId}
+      data-guide="recurring"
       className="glass-surface grid gap-2 rounded-xl border p-3"
     >
       <div className="flex items-center gap-2">

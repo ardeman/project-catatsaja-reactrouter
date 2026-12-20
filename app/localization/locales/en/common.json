@@ -912,7 +912,10 @@
       "remove": "Stop {{name}}",
       "amountOf": "Amount of {{name}}",
       "dayOf": "Day of the month for {{name}}",
-      "day": "Day {{day}}"
+      "day": "Day {{day}}",
+      "dueTitle": "Recurring due",
+      "dueCount_one": "{{count}} recurring entry due",
+      "dueCount_other": "{{count}} recurring entries due"
     }
   },
   "about": {
@@ -981,7 +984,7 @@
       "steps": [
         "On the Finances page, choose New book and pick the book's currency.",
         "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000. The calculator in the icon bar works out amounts too. Deleting an entry asks you to confirm first, and the book's undo and redo cover what you change or remove.",
-        "Tick Repeat every month for salary, rent or bills. When one is due, the book asks you to add or skip it.",
+        "Tick Repeat every month for salary, rent or bills. When one is due, the book asks you to add or skip it. It also shows in the bell, and a notification is sent at 09:00 that day if this device has notifications on.",
         "Categories are suggested from your own past entries, worked out on your device. You can always change them.",
         "An entry can be in another currency: it keeps the rate you used, so the book's totals never shift. Set your currencies and rates in Settings → Currency.",
         "Add Your accounts (wallets, bank accounts) to check them against the book's balance. Open an account's menu to move money to another account, arrange the accounts, or remove one. Removing asks you to confirm first. In Move money, Swap accounts switches From and To. Moving money changes both balances; the book's income and expenses stay the same.",
@@ -1126,6 +1129,7 @@
     "finance": {
       "title": "Your book",
       "add-entry": "Add each income or expense here. Amount fields accept sums such as 25000+12000.",
+      "recurring": "Tick Repeat every month for salary, rent or bills. When one is due, it shows in the bell and a notification is sent at 09:00 that day.",
       "quick-add": "AI reads a receipt photo into entries and can offer clearer product names in your language, or turns typed text like \"lunch 45rb\" into entries. You check them before they are added.",
       "view": "Switch between the entries and the analysis: cash flow, balance and spending by category.",
       "share": "Share the book with other people by their email, with read-only or edit access."
@@ -1171,7 +1175,7 @@
     "encryption": "With end-to-end encryption (offered when you sign up, and available to everyone in Settings), the content of your notes, tasks, finance books and health logs is encrypted on your device before it is saved, with keys only you and the people you share with hold. We and Google can't read it. What the app needs to work stays readable: who an item belongs to, who it is shared with, when it changed, and how many months a finance book's entries span (never which months). If you lose both your passphrase and your recovery code, nobody can recover your encrypted data.",
     "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s AI (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
     "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
-    "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, a health reminder or medicine dose is due, or a task is due, our server (Google Cloud Functions) sends a notification to your devices and to the people the health log or task list is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them). The text, such as an item's title, a medicine's name or a task item, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
+    "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, a health reminder or medicine dose is due, a task is due, or a recurring entry is due, our server (Google Cloud Functions) sends a notification to your devices and to the people the health log, task list or book is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them; a recurring entry goes only to people who can write the book). The text, such as an item's title, a medicine's name, a task item or a recurring entry, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",
     "plus": "If you buy Catat Saja Plus, we give your account ID and email address to Dahlunas, the shop run by the same owner, when you continue to payment. Dahlunas stores them with your order and takes the payment through Midtrans; we never see your card or bank details. Once you have paid, Dahlunas sends us your account ID, the order number, the months bought and the order time, which we keep so the same payment never counts twice, along with the date your Plus ends. Dahlunas has its own privacy policy at dahlunas.ardeman.com/privacy.",
@@ -1473,7 +1477,7 @@
     },
     "push": {
       "title": "Notifications",
-      "description": "Get a notification on this device when someone invites you, a medicine dose is due, a health reminder is due, or a task is due. Titles, medicine names and task items are sealed for your devices only: not even we can read them.",
+      "description": "Get a notification on this device when someone invites you, a medicine dose is due, a health reminder is due, a task is due, or a recurring entry is due. Titles, medicine names, task items and recurring entries are sealed for your devices only: not even we can read them.",
       "off": "Notifications are off on this device.",
       "on": "Notifications are on for this device.",
       "blocked": "Notifications are blocked for Catat Saja.",
@@ -1496,11 +1500,12 @@
       "needsInstall": "On iPhone and iPad, notifications work only in the installed app. Install Catat Saja, open it from the Home Screen and turn them on there.",
       "turnOn": "Turn on",
       "turnOff": "Turn off",
-      "hideDetails": "Hide titles, medicine names and task items in notifications on this device, so they don’t show on the lock screen",
+      "hideDetails": "Hide titles, medicine names, task items and recurring entries in notifications on this device, so they don’t show on the lock screen",
       "sealed": {
         "medicine": "{{name}}: time for {{medicine}}.",
         "reminder": "{{name}}: {{reminder}}",
-        "task": "{{name}}: {{item}} is due."
+        "task": "{{name}}: {{item}} is due.",
+        "bill": "{{name}}: {{item}} is due."
       },
       "toast": {
         "on": "Notifications are on for this device."

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import {
+  billAt,
+  billPushAt,
   dueDate,
   dueRecurring,
   entryFromRecurring,
@@ -77,6 +79,20 @@ describe('due recurring entries', () => {
       '2026-10-26',
     )
     assert.deepEqual([next?.recurring.id, next?.date], ['rent', '2026-11-01'])
+  })
+})
+
+describe('when a recurring entry is pushed', () => {
+  test('on its due day at 09:00, if that moment is still to come', () => {
+    const at = billAt('2026-10-25')
+    assert.equal(new Date(at).getHours(), 9)
+    assert.equal(billPushAt({ day: 25, last: '2026-09' }, at - 1), at)
+    assert.equal(billPushAt({ day: 25, last: '2026-09' }, at), undefined)
+  })
+
+  test('not once the due day has passed', () => {
+    const after = billAt('2026-10-26')
+    assert.equal(billPushAt({ day: 25, last: '2026-09' }, after), undefined)
   })
 })
 

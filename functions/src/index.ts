@@ -50,9 +50,9 @@ const deliverySecret = defineSecret('DAHLUNAS_DELIVERY_SECRET')
 const checkoutSecret = defineSecret('PLUS_CHECKOUT_SECRET')
 
 // Cloud Functions that send push notifications (invitations, health
-// reminders, task due dates). They never read what an item says: an item's
-// title or a medicine's name reaches a device only sealed for it by the
-// sender's app.
+// reminders, task due dates, recurring entries). They never read what an
+// item says: an item's title or a medicine's name reaches a device only
+// sealed for it by the sender's app.
 
 const pages: Record<TKind, string> = {
   notes: '/notes',
@@ -183,11 +183,12 @@ export const sendInvitationPush = onDocumentCreated(
 // minutes and may start late); older ones were missed and stay in the app.
 const LATE_MS = 15 * 60_000
 
-// A reminder's, a medicine's or a task's notification, to everyone with
-// access to the item (or only its owner, `ownerOnly`), when one of its
-// times has come (`pushSchedule`, kept by the app; see firestore.rules).
-// Times that have passed are taken off, and the schedule is deleted once
-// none are left or the item is gone.
+// A reminder's, a medicine's, a task's or a recurring entry's notification,
+// to everyone with access to the item (or only its owner, `ownerOnly`, or
+// only the people who can write it, `writersOnly`), when one of its times
+// has come (`pushSchedule`, kept by the app; see firestore.rules). Times
+// that have passed are taken off, and the schedule is deleted once none
+// are left or the item is gone.
 const sendReminder = async (schedule: QueryDocumentSnapshot, now: number) => {
   const logReference = schedule.ref.parent.parent
   const log = logReference ? await logReference.get() : undefined
@@ -220,18 +221,26 @@ const sendReminder = async (schedule: QueryDocumentSnapshot, now: number) => {
 
   if (times.every((time) => time > now || time <= now - LATE_MS)) return
   const storedKind = schedule.get('kind')
-  const kind =
-    storedKind === 'medicine' || storedKind === 'task' ? storedKind : 'reminder'
+  const kind = ['medicine', 'task', 'bill'].includes(storedKind)
+    ? storedKind
+    : 'reminder'
   const people = [
     ...new Set<string>([
       log.get('owner'),
       ...(schedule.get('ownerOnly') === true
         ? []
-        : (log.get('permissions.read') ?? [])),
+        : schedule.get('writersOnly') === true
+          ? (log.get('permissions.write') ?? [])
+          : (log.get('permissions.read') ?? [])),
     ]),
   ].filter((uid) => typeof uid === 'string')
   const collection = logReference?.parent.id
-  const page = collection === 'tasks' ? pages.tasks : pages.healthLogs
+  const page =
+    collection === 'tasks'
+      ? pages.tasks
+      : collection === 'finances'
+        ? pages.finances
+        : pages.healthLogs
   await sendToDevices({
     people,
     text: (lang) => reminderText(lang, kind),
