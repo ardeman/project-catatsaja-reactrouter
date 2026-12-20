@@ -9,6 +9,8 @@ export const helpSections = [
   'encryption',
   'gemini',
   'settings',
+  'referral',
+  'feedback',
 ] as const
 
 export type THelpSection = (typeof helpSections)[number]

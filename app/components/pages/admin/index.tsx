@@ -5,6 +5,7 @@ import { LoadingSpinner } from '~/components/base/loading-spinner'
 import { useDocumentTitle } from '~/lib/hooks/use-document-title'
 import { useGetStaff } from '~/lib/hooks/use-get-staff'
 
+import { FeedbackReview } from './feedback'
 import { Lookup } from './lookup'
 
 export const AdminPage = () => {
@@ -30,6 +31,7 @@ export const AdminPage = () => {
       </div>
       <div className="mx-auto grid w-full max-w-4xl items-start gap-6 xl:max-w-6xl">
         <Lookup key={searchParameters.get('email') ?? ''} />
+        <FeedbackReview />
       </div>
     </div>
   )

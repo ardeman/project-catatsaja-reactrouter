@@ -15,6 +15,7 @@ import { useTheme } from '~/lib/contexts/theme'
 import { useDocumentTitle } from '~/lib/hooks/use-document-title'
 import { useRegister } from '~/lib/hooks/use-register'
 import { TSignUpRequest } from '~/lib/types/user'
+import { savedReferralCode } from '~/lib/utils/referral'
 import { signUpSchema } from '~/lib/validations/user'
 
 export const SignUpPage = () => {
@@ -54,6 +55,7 @@ export const SignUpPage = () => {
   }
 
   const { mutate: mutateRegister, isPending: isRegisterPending } = useRegister()
+  const isInvited = !!savedReferralCode()
 
   return (
     <Card className="relative w-full max-w-md rounded-2xl [&_a]:min-h-[44px] [&_button]:min-h-[44px] [&_input]:h-11 [&_input]:min-h-[44px] [&_input]:text-[max(1rem,16px)] md:[&_input]:text-sm">
@@ -68,6 +70,11 @@ export const SignUpPage = () => {
         }
       />
       <CardContent className="pb-4">
+        {isInvited && (
+          <p className="mb-4 text-sm text-muted-foreground">
+            {t('referral.invitedNotice')}
+          </p>
+        )}
         <FormProvider {...formMethods}>
           <form
             noValidate

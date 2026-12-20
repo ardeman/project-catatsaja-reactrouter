@@ -524,7 +524,7 @@ const SettingsFigure = () => {
   )
 }
 
-export const figures: Record<THelpSection, () => ReactNode> = {
+export const figures: Partial<Record<THelpSection, () => ReactNode>> = {
   start: StartFigure,
   notes: NotesFigure,
   tasks: TasksFigure,

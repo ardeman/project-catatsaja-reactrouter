@@ -16,6 +16,7 @@ const errorKeys: Record<string, string> = {
   'deadline-exceeded': 'errors.offline',
   'auth/network-request-failed': 'errors.offline',
   'resource-exhausted': 'errors.tooManyRequests',
+  'functions/resource-exhausted': 'errors.feedbackTooMany',
   'auth/too-many-requests': 'errors.tooManyRequests',
   'auth/invalid-credential': 'errors.invalidCredential',
   'auth/wrong-password': 'errors.invalidCredential',
@@ -60,6 +61,8 @@ const errorKeys: Record<string, string> = {
   // Change password (thrown by the app itself).
   'password/wrong-current': 'errors.wrongCurrentPassword',
   'staff/unavailable': 'errors.offline',
+  'referral/unavailable': 'errors.offline',
+  'feedback/unavailable': 'errors.offline',
 }
 
 // Codes the app throws itself, as the error's message.
@@ -74,6 +77,8 @@ const appCodes = [
   'photo/',
   'password/',
   'staff/',
+  'referral/',
+  'feedback/',
 ]
 
 const codeOf = (error: unknown) => {

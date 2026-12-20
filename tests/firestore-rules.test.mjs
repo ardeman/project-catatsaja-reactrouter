@@ -147,6 +147,65 @@ describe('users', () => {
     )
   })
 
+  test('a new account may carry an invite code, and nobody writes referral fields', async () => {
+    await assertSucceeds(
+      as(UNREGISTERED)
+        .doc(`users/${UNREGISTERED}`)
+        .set({ uid: UNREGISTERED, inviteCode: 'ABCD2345' }),
+    )
+    await assertFails(
+      as('new-referral')
+        .doc('users/new-referral')
+        .set({ uid: 'new-referral', referredBy: OWNER }),
+    )
+    await assertFails(
+      as(OWNER).doc(`users/${OWNER}`).update({ inviteCode: 'ABCD2345' }),
+    )
+    await assertFails(
+      as(OWNER).doc(`users/${OWNER}`).update({ referralCode: 'ABCD2345' }),
+    )
+    await assertFails(
+      as(OWNER).doc(`users/${OWNER}`).update({ referredBy: STRANGER }),
+    )
+  })
+
+  test('reports are readable by their sender and staff, and never written by the app', async () => {
+    const path = 'feedback/report-1'
+    await assertFails(
+      as(OWNER).doc(path).set({ uid: OWNER, status: 'open', title: 'Bug' }),
+    )
+    await seed(path, {
+      uid: OWNER,
+      status: 'open',
+      title: 'Bug',
+      kind: 'issue',
+    })
+    await seed('feedback/report-1/images/0', {
+      data: 'abc',
+      contentType: 'image/jpeg',
+    })
+    await seed(`staff/${WRITER}`, { role: 'admin' })
+    await assertSucceeds(as(OWNER).doc(path).get())
+    await assertSucceeds(as(WRITER).doc(path).get())
+    await assertSucceeds(as(WRITER).doc('feedback/report-1/images/0').get())
+    await assertFails(as(READER).doc(path).get())
+    await assertFails(as(READER).doc('feedback/report-1/images/0').get())
+    await assertFails(as(OWNER).doc(path).update({ status: 'valid' }))
+  })
+
+  test('referral codes, rewards and shares are server-only', async () => {
+    for (const path of [
+      'referralCodes/ABCD2345',
+      `referralRewards/${OWNER}`,
+      'referralShares/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    ]) {
+      await assertFails(as(OWNER).doc(path).set({ uid: OWNER }))
+      await seed(path, { uid: OWNER })
+      await assertFails(as(OWNER).doc(path).get())
+      await assertFails(as(OWNER).doc(path).delete())
+    }
+  })
+
   test('Plus trial records are server-only', async () => {
     const path = `plusTrials/${OWNER}`
     await assertFails(as(OWNER).doc(path).set({ grantedAt: new Date() }))

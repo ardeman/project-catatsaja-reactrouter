@@ -38,7 +38,7 @@ export const HelpPage = () => {
             <p className="text-muted-foreground">
               {t(`help.${key}.description`)}
             </p>
-            <Figure />
+            {Figure && <Figure />}
             <ul className="grid list-disc gap-2 pl-5 leading-relaxed text-muted-foreground marker:text-primary">
               {(
                 t(`help.${key}.steps`, { returnObjects: true }) as string[]

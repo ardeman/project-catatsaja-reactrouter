@@ -18,7 +18,7 @@
     "settings": "Settings",
     "general": "General",
     "account": "Account",
-    "reportIssues": "Report issues",
+    "reportIssues": "Report an issue",
     "changelog": "Changelog",
     "about": "About",
     "help": "How to use",
@@ -38,7 +38,8 @@
     },
     "health": "Health",
     "admin": "Find account",
-    "owner": "Manage site"
+    "owner": "Manage site",
+    "referral": "Invite friends"
   },
   "form": {
     "save": "Save",
@@ -1047,6 +1048,24 @@
       "taskGemini": "AI in a task list",
       "bookGemini": "AI in a book",
       "arrange": "Drag to reorder"
+    },
+    "referral": {
+      "title": "Invite friends",
+      "description": "Share your invite link. After the new account verifies its email, you and that person each get 7 days of Plus. If they later buy Plus, you get 20% of the catalog price, after the 7-day refund window.",
+      "steps": [
+        "Open Invite friends from the account menu, then share or copy the link.",
+        "The 7 days of Plus are given after the new account verifies its email. An account can be invited only once.",
+        "Your share of a purchase shows on the same page. The owner pays it after the refund window, through the email in the privacy policy."
+      ]
+    },
+    "feedback": {
+      "title": "Report issues and suggestions",
+      "description": "Send a problem or a suggestion from the app. There is no need to open GitHub.",
+      "steps": [
+        "Open Report an issue from the account menu. Choose a problem or a suggestion, then write a title and what happened.",
+        "Drop several images on the box, or choose them from the device. Each image is shrunk before it is sent.",
+        "The people who run Catat Saja read the report and its images. If a problem report is valid, your account gets 7 days of Plus."
+      ]
     }
   },
   "guide": {
@@ -1114,10 +1133,20 @@
       "title": "Settings",
       "settings-sections": "Settings has four parts: General (name, theme, style, language, menu), Account (email, password, encryption, AI features), Currency and Health.",
       "account": "Settings and more are in your account menu. Choose Page guide there to see this again."
+    },
+    "referral": {
+      "title": "Invite friends",
+      "referral-link": "This is your invite link. Someone who creates an account from it is recorded as invited by you.",
+      "referral-share": "Share the link, or copy it and send it yourself."
+    },
+    "feedback": {
+      "title": "Report an issue",
+      "feedback-images": "Drop images on this box, or choose several. Each image is shrunk before it is sent.",
+      "feedback-send": "Send the report or suggestion. If a problem report is valid, you get 7 days of Plus."
     }
   },
   "privacyPolicy": {
-    "updated": "Last updated: 19 December 2026",
+    "updated": "Last updated: 20 December 2026",
     "collect": "When you create an account, we store your email address and display name. If you sign in with Google, we also store your Google profile photo. We store the notes, tasks, finance books, health logs and settings you create. A health log can hold sensitive details, such as periods, sex (and whether it was protected) and medicines; turn on end-to-end encryption to keep them unreadable to us.",
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
     "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser.",
@@ -1129,13 +1158,17 @@
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",
     "plus": "If you buy Catat Saja Plus, we give your account ID and email address to Dahlunas, the shop run by the same owner, when you continue to payment. Dahlunas stores them with your order and takes the payment through Midtrans; we never see your card or bank details. Once you have paid, Dahlunas sends us your account ID, the order number, the months bought and the order time, which we keep so the same payment never counts twice, along with the date your Plus ends. Dahlunas has its own privacy policy at dahlunas.ardeman.com/privacy.",
     "video": "The home page has videos hosted on YouTube. They load only when you press play or choose a story, from YouTube's privacy-enhanced mode (youtube-nocookie.com); YouTube's own privacy policy then applies to them.",
-    "contact": "To get a copy of your data, or to delete your account and everything in it, email <a>{{email}}</a>."
+    "contact": "To get a copy of your data, or to delete your account and everything in it, email <a>{{email}}</a>.",
+    "referral": "If you open an invite link, we keep that invite code until the account is created, then record which account invited you. The person who invited you sees your display name and whether the reward was given, never your notes or other content. If you buy Plus, we record the inviter’s 20% share, the amount, and whether that share has been paid.",
+    "feedback": "If you send a problem report or a suggestion, we store the title, the description and the images you attach. Images are shrunk on your device before they are sent. The people who run Catat Saja can read the report and its images, so they can check it; reports are not end-to-end encrypted. Do not attach a passphrase, a recovery code, or anything you do not want them to see."
   },
   "termsOfService": {
     "paragraph1": "By accessing <span>{{appName}}</span> you agree to use the application legally and responsibly.",
     "paragraph2": "The service is provided as is, without warranties, and we may suspend accounts for misuse or security issues.",
     "plus": "Catat Saja Plus is optional prepaid access for 1, 3 or 12 months. New accounts get 3 days of Plus. It does not renew by itself, and new time is added after any you already have. When it ends, what you wrote stays and the core of the app stays free. You pay through Dahlunas, the shop run by the same owner, under its terms. You can ask for a full refund within 7 days of paying; Plus from that purchase then ends.",
-    "paragraph3": "We may change these terms at any time; continuing to use the app means you accept the changes."
+    "paragraph3": "We may change these terms at any time; continuing to use the app means you accept the changes.",
+    "referral": "An invite link gives 7 days of Plus to the new account and to the person who invited them, after the new account verifies its email. A new account counts once, and cannot invite itself. If the invited account buys Plus, the inviter gets 20% of that purchase’s catalog price. The share is held for the 7-day refund window, then paid by the owner of Catat Saja. A refunded purchase earns no share. We may refuse a reward if invites are abused.",
+    "feedback": "A problem report we judge valid gives the sender’s account 7 days of Plus, once for that report. A suggestion, or a report that is not valid or that we cannot check, earns no reward. Do not send other people’s data without permission."
   },
   "settings": {
     "profile": {
@@ -1613,6 +1646,20 @@
       "maintenanceOff": "Maintenance is off.",
       "adminAdded": "Admin added.",
       "adminRemoved": "Admin removed."
+    },
+    "referrals": {
+      "title": "Invite shares",
+      "description": "The 20% share of a Plus purchase by an invited account. Mark it paid after you transfer it. A share still held must not be paid yet.",
+      "empty": "No invite shares yet.",
+      "buyer": "{{email}} bought {{months}} months",
+      "markPaid": "Mark paid",
+      "paidToast": "Share marked paid.",
+      "status": {
+        "holding": "Held until the refund window ends",
+        "payable": "Ready to pay",
+        "paid": "Paid",
+        "void": "Cancelled"
+      }
     }
   },
   "errors": {
@@ -1651,7 +1698,8 @@
     "photoEmpty": "AI found no text in this photo. Try a sharper photo, closer to the text.",
     "staffAccountMissing": "No account uses that email.",
     "staffInvalid": "Check the details and try again.",
-    "staffOwnerStays": "The owner role can't be changed here."
+    "staffOwnerStays": "The owner role can't be changed here.",
+    "feedbackTooMany": "You still have several reports waiting for review. Wait until one is finished."
   },
   "dictation": {
     "title": "Dictate",
@@ -2463,5 +2511,64 @@
       "buy": "Continue to payment",
       "renew": "Extend Plus"
     }
+  },
+  "referral": {
+    "title": "Invite friends",
+    "description": "Share your link. After your friend verifies their email, you each get 7 days of Plus. If they later buy Plus, you get 20% of the price.",
+    "linkTitle": "Invite link",
+    "linkHint": "This link is for a new account only. Signing in with an existing account does not count as an invite.",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Invite link copied.",
+    "shareTitle": "Catat Saja",
+    "shareText": "Try Catat Saja. From this link, we each get 7 days of Plus after your email is verified.",
+    "rewardsTitle": "Your rewards",
+    "rewardsDays": "Each verified new account adds {{days}} days of Plus for you and for them.",
+    "rewardsShare": "If they buy Plus, you get {{percent}}% of the catalog price, after the 7-day refund window. A share that is ready is paid by the owner of Catat Saja.",
+    "invited": "Invited",
+    "rewarded": "Plus given",
+    "holding": "Held",
+    "payable": "Ready to pay",
+    "paid": "Paid",
+    "someone": "Someone",
+    "personRewarded": "Plus reward given",
+    "personWaiting": "waiting for email verification",
+    "empty": "Nobody has created an account from your link yet.",
+    "invitedNotice": "You opened an invite link. After your email is verified, you and the person who invited you each get 7 days of Plus."
+  },
+  "feedback": {
+    "title": "Report an issue",
+    "description": "Tell us about a problem or a suggestion here. If a problem report is valid, your account gets 7 days of Plus.",
+    "formTitle": "New report",
+    "rewardHint": "Suggestions can be sent too. The 7 days of Plus are given when a problem report is valid. Do not attach a passphrase or a recovery code.",
+    "kind": {
+      "issue": "Problem",
+      "suggestion": "Suggestion"
+    },
+    "titleLabel": "Title",
+    "detailLabel": "What happened",
+    "drop": "Drop up to {{count}} images here, or choose them from the device. Images are shrunk first.",
+    "choose": "Choose images",
+    "removeImage": "Remove {{name}}",
+    "send": "Send",
+    "sent": "Report sent.",
+    "incomplete": "Fill in the title and what happened first.",
+    "mine": "Your reports",
+    "empty": "You have not sent a report yet.",
+    "status": {
+      "open": "Waiting for review",
+      "valid": "Valid",
+      "declined": "No reward"
+    },
+    "rewarded": "{{days}} days of Plus added",
+    "showImages": "Show {{count}} images",
+    "reviewTitle": "Incoming reports",
+    "reviewHint": "Read the report and its images. A valid problem report adds 7 days of Plus to the sender’s account. A suggestion can be closed without a reward.",
+    "reviewEmpty": "No reports are waiting.",
+    "markValid": "Valid, give 7 days of Plus",
+    "markSuggestion": "Valid suggestion",
+    "markDeclined": "Not valid",
+    "markedValid": "Report marked valid.",
+    "markedDeclined": "Report closed with no reward."
   }
 }

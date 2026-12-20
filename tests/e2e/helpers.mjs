@@ -159,6 +159,8 @@ export const newDevice = async (browser, options = {}) => {
           'health',
           'healthLog',
           'settings',
+          'referral',
+          'feedback',
         ]),
       )
     } catch {

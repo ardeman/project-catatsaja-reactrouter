@@ -34,6 +34,7 @@ import {
   TUpdateProfileRequest,
 } from '~/lib/types/settings'
 import { TSignInRequest, TSignUpRequest, TUserResponse } from '~/lib/types/user'
+import { forgetReferralCode, savedReferralCode } from '~/lib/utils/referral'
 import { waitForAuth } from '~/lib/utils/wait-for-auth'
 
 // Function to fetch user data from Firestore
@@ -47,12 +48,15 @@ const ensureUserProfile = async (user: User) => {
   const reference = doc(firestore, 'users', user.uid)
   const snap = await getDoc(reference)
   if (snap.exists()) return snap
+  const inviteCode = savedReferralCode()
   await setDoc(reference, {
     displayName: user.displayName || user.email?.split('@', 1)[0] || '',
     email: user.email,
     photoURL: user.photoURL || '',
     createdAt: new Date(),
+    ...(inviteCode && { inviteCode }),
   })
+  if (inviteCode) forgetReferralCode()
   return await getDoc(reference)
 }
 
@@ -395,6 +399,7 @@ export const register = async (userData: TSignUpRequest) => {
     })
 
     // Store user data in Firestore first: the account is unusable without it
+    const inviteCode = savedReferralCode()
     await setDoc(doc(firestore, 'users', user.uid), {
       displayName,
       email,
@@ -404,7 +409,9 @@ export const register = async (userData: TSignUpRequest) => {
       // New accounts start with end-to-end encryption (set up right after).
       encryptionRequired: true,
       createdAt: new Date(),
+      ...(inviteCode && { inviteCode }),
     })
+    if (inviteCode) forgetReferralCode()
 
     // A failed verification email must not fail the sign-up; it can be sent
     // again from the account settings.

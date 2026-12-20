@@ -1,7 +1,6 @@
 import { TFunction } from 'i18next'
-import { Bug, Settings } from 'lucide-react'
+import { Bug, Settings, UserPlus } from 'lucide-react'
 
-import { githubRepository, githubUser } from '~/lib/constants/metadata'
 import { TMenu } from '~/lib/types/common'
 import { cn } from '~/lib/utils/shadcn'
 
@@ -27,8 +26,13 @@ export const userMenus = (t: TFunction): TMenu[] => [
     icon: Settings,
   },
   {
+    name: t('navigation.referral'),
+    href: '/referral',
+    icon: UserPlus,
+  },
+  {
     name: t('navigation.reportIssues'),
-    href: `https://github.com/${githubUser}/${githubRepository}/issues`,
+    href: '/feedback',
     icon: Bug,
   },
 ]

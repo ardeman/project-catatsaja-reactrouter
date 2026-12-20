@@ -14,6 +14,8 @@ const paragraphs = [
   'analytics',
   'security',
   'plus',
+  'referral',
+  'feedback',
   'video',
 ]
 

@@ -14,6 +14,29 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-20',
+    title: {
+      en: 'Invite friends and report an issue',
+      id: 'Undang teman dan laporkan masalah',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'Invite friends from the account menu. After the new account verifies its email, you each get 7 days of Plus. If they later buy Plus, you get 20% of the price, paid after the refund window.',
+          id: 'Undang teman dari menu akun. Setelah akun baru memverifikasi emailnya, kalian masing-masing mendapat 7 hari Plus. Jika mereka kemudian membeli Plus, kamu mendapat 20% dari harganya, dibayar setelah masa pengembalian.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'Report a problem or send a suggestion in the app, and drop several images with it. Images are shrunk before they are sent. A valid problem report gives you 7 days of Plus.',
+          id: 'Laporkan masalah atau kirim saran di aplikasi, dan sertakan beberapa gambar. Gambar dikecilkan sebelum dikirim. Laporan masalah yang valid memberimu 7 hari Plus.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       en: 'Visual styles and your password',

@@ -18,6 +18,7 @@ import { useFirebase } from '~/lib/contexts/firebase'
 import { useAuthUser } from '~/lib/hooks/use-auth-user'
 import { useIsStandalone } from '~/lib/hooks/use-install-app'
 import { useRememberLastVisit } from '~/lib/hooks/use-remember-last-visit'
+import { useRememberReferral } from '~/lib/hooks/use-remember-referral'
 import { middleware } from '~/lib/utils/middleware'
 
 export const Rootlayout = (properties: PropsWithChildren) => {
@@ -33,6 +34,7 @@ export const Rootlayout = (properties: PropsWithChildren) => {
   // are redirected from it.
   const isLeavingLanding = path === '/' && (isStandalone || !!user)
   useRememberLastVisit(isStandalone && !!user)
+  useRememberReferral()
 
   useEffect(() => {
     if (userIsLoading) return

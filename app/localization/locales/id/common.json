@@ -38,7 +38,8 @@
     },
     "health": "Kesehatan",
     "admin": "Cari akun",
-    "owner": "Kelola situs"
+    "owner": "Kelola situs",
+    "referral": "Undang teman"
   },
   "form": {
     "save": "Simpan",
@@ -1047,6 +1048,24 @@
       "taskGemini": "AI di daftar tugas",
       "bookGemini": "AI di buku",
       "arrange": "Seret untuk mengurutkan"
+    },
+    "referral": {
+      "title": "Undang teman",
+      "description": "Bagikan tautan undanganmu. Setelah akun baru memverifikasi emailnya, kamu dan orang itu masing-masing mendapat 7 hari Plus. Jika orang itu kemudian membeli Plus, kamu mendapat 20% dari harga katalog, setelah masa pengembalian 7 hari.",
+      "steps": [
+        "Buka Undang teman dari menu akun, lalu bagikan atau salin tautannya.",
+        "Hadiah 7 hari Plus diberikan setelah email akun baru terverifikasi. Satu akun hanya bisa diundang sekali.",
+        "Bagian dari pembelian tampil di halaman yang sama. Pemilik membayarnya setelah masa pengembalian, lewat email di kebijakan privasi."
+      ]
+    },
+    "feedback": {
+      "title": "Laporkan masalah dan saran",
+      "description": "Kirim masalah atau saran langsung dari aplikasi. Tidak perlu membuka GitHub.",
+      "steps": [
+        "Buka Laporkan masalah dari menu akun. Pilih masalah atau saran, tulis judul dan ceritanya.",
+        "Seret beberapa gambar ke kotak, atau pilih dari perangkat. Setiap gambar dikecilkan sebelum dikirim.",
+        "Orang yang menjalankan Catat Saja membaca laporan dan gambarnya. Jika laporan masalahnya valid, akunmu mendapat 7 hari Plus."
+      ]
     }
   },
   "guide": {
@@ -1114,10 +1133,20 @@
       "title": "Pengaturan",
       "settings-sections": "Pengaturan punya empat bagian: Umum (nama, tema, gaya, bahasa, menu), Akun (email, kata sandi, enkripsi, fitur AI), Mata uang, dan Kesehatan.",
       "account": "Pengaturan dan lainnya ada di menu akunmu. Pilih Panduan halaman di sana untuk melihat ini lagi."
+    },
+    "referral": {
+      "title": "Undang teman",
+      "referral-link": "Ini tautan undanganmu. Orang yang membuat akun dari tautan ini tercatat sebagai undanganmu.",
+      "referral-share": "Bagikan tautan, atau salin lalu kirim sendiri."
+    },
+    "feedback": {
+      "title": "Laporkan masalah",
+      "feedback-images": "Seret gambar ke kotak ini, atau pilih beberapa gambar. Gambar dikecilkan dulu sebelum dikirim.",
+      "feedback-send": "Kirim laporan atau saran. Jika laporan masalahnya valid, kamu mendapat 7 hari Plus."
     }
   },
   "privacyPolicy": {
-    "updated": "Terakhir diperbarui: 19 Desember 2026",
+    "updated": "Terakhir diperbarui: 20 Desember 2026",
     "collect": "Saat kamu membuat akun, kami menyimpan alamat email dan nama tampilanmu. Jika kamu masuk dengan Google, kami juga menyimpan foto profil Google-mu. Kami menyimpan catatan, tugas, buku keuangan, catatan kesehatan, dan pengaturan yang kamu buat. Catatan kesehatan bisa berisi hal yang sensitif, seperti menstruasi, hubungan seks (dan apakah memakai pengaman), serta obat; nyalakan enkripsi end-to-end agar kami tidak bisa membacanya.",
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu.",
@@ -1129,13 +1158,17 @@
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
     "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
     "video": "Halaman utama memuat video yang di-hosting di YouTube. Video baru dimuat saat kamu menekan putar atau memilih sebuah cerita, melalui mode privasi YouTube (youtube-nocookie.com); setelah itu kebijakan privasi YouTube berlaku untuknya.",
-    "contact": "Untuk meminta salinan datamu, atau menghapus akun beserta semua isinya, kirim email ke <a>{{email}}</a>."
+    "contact": "Untuk meminta salinan datamu, atau menghapus akun beserta semua isinya, kirim email ke <a>{{email}}</a>.",
+    "referral": "Jika kamu membuka tautan undangan, kami menyimpan kode undangan itu sampai akun dibuat, lalu mencatat akun mana yang mengundangmu. Yang mengundang melihat nama tampilanmu dan apakah hadiahnya sudah diberikan, bukan catatan atau isi lain. Jika kamu membeli Plus, kami mencatat bagian 20% untuk yang mengundang, jumlahnya, dan apakah bagian itu sudah dibayar.",
+    "feedback": "Jika kamu mengirim laporan masalah atau saran, kami menyimpan judul, ceritanya, dan gambar yang kamu lampirkan. Gambar dikecilkan di perangkatmu sebelum dikirim. Laporan dan gambarnya bisa dibaca oleh orang yang menjalankan Catat Saja, supaya mereka bisa memeriksanya; laporan tidak dienkripsi end-to-end. Jangan lampirkan frasa sandi, kode pemulihan, atau isi yang tidak ingin kamu tunjukkan."
   },
   "termsOfService": {
     "paragraph1": "Dengan mengakses <span>{{appName}}</span>, kamu setuju untuk menggunakan aplikasi ini secara legal dan bertanggung jawab.",
     "paragraph2": "Layanan diberikan apa adanya tanpa jaminan, dan kami dapat menangguhkan akun jika disalahgunakan atau terjadi masalah keamanan.",
     "plus": "Catat Saja Plus adalah akses prabayar opsional selama 1, 3, atau 12 bulan. Akun baru mendapat Plus selama 3 hari. Plus tidak diperpanjang otomatis, dan waktu baru ditambahkan setelah waktu yang sudah kamu punya. Setelah berakhir, yang sudah kamu tulis tetap ada dan fitur inti tetap gratis. Pembayaran dilakukan lewat Dahlunas, toko milik pemilik yang sama, dengan ketentuannya. Kamu bisa meminta pengembalian dana penuh dalam 7 hari setelah membayar; Plus dari pembelian itu kemudian berakhir.",
-    "paragraph3": "Kami dapat mengubah syarat ini kapan saja; dengan tetap memakai aplikasi, kamu menerima perubahan tersebut."
+    "paragraph3": "Kami dapat mengubah syarat ini kapan saja; dengan tetap memakai aplikasi, kamu menerima perubahan tersebut.",
+    "referral": "Tautan undangan memberi 7 hari Plus kepada akun baru dan kepada yang mengundang, setelah email akun baru terverifikasi. Satu akun baru hanya dihitung sekali, dan tidak bisa mengundang dirinya sendiri. Jika akun yang diundang membeli Plus, yang mengundang mendapat 20% dari harga katalog pembelian itu. Bagian itu ditahan selama 7 hari, masa pengembalian dana, lalu dibayar oleh pemilik Catat Saja. Pembelian yang dikembalikan tidak mendapat bagian. Kami dapat menolak hadiah jika undangan disalahgunakan.",
+    "feedback": "Laporan masalah yang kami nilai valid memberi akun pengirim 7 hari Plus, sekali untuk laporan itu. Saran, atau laporan yang tidak valid atau yang tidak bisa diperiksa, tidak mendapat hadiah. Jangan kirim data orang lain tanpa izin."
   },
   "settings": {
     "profile": {
@@ -1613,6 +1646,20 @@
       "maintenanceOff": "Mode perawatan dimatikan.",
       "adminAdded": "Admin ditambahkan.",
       "adminRemoved": "Admin dicabut."
+    },
+    "referrals": {
+      "title": "Bagi hasil undangan",
+      "description": "Bagian 20% dari pembelian Plus oleh akun yang diundang. Tandai sudah dibayar setelah kamu mentransfernya. Bagian yang masih ditahan belum boleh dibayar.",
+      "empty": "Belum ada bagi hasil.",
+      "buyer": "{{email}} membeli {{months}} bulan",
+      "markPaid": "Tandai sudah dibayar",
+      "paidToast": "Bagi hasil ditandai sudah dibayar.",
+      "status": {
+        "holding": "Ditahan sampai masa pengembalian selesai",
+        "payable": "Siap dibayar",
+        "paid": "Sudah dibayar",
+        "void": "Dibatalkan"
+      }
     }
   },
   "errors": {
@@ -1651,7 +1698,8 @@
     "photoEmpty": "AI tidak menemukan teks di foto ini. Coba foto yang lebih tajam dan lebih dekat ke teksnya.",
     "staffAccountMissing": "Tidak ada akun dengan email itu.",
     "staffInvalid": "Periksa datanya lalu coba lagi.",
-    "staffOwnerStays": "Peran pemilik tidak bisa diubah di sini."
+    "staffOwnerStays": "Peran pemilik tidak bisa diubah di sini.",
+    "feedbackTooMany": "Kamu masih punya beberapa laporan yang belum ditinjau. Tunggu sampai salah satunya selesai."
   },
   "dictation": {
     "title": "Dikte",
@@ -2463,5 +2511,64 @@
       "buy": "Lanjut ke pembayaran",
       "renew": "Perpanjang Plus"
     }
+  },
+  "referral": {
+    "title": "Undang teman",
+    "description": "Bagikan tautanmu. Setelah temanmu memverifikasi email, kalian berdua mendapat 7 hari Plus. Jika temanmu kemudian membeli Plus, kamu mendapat 20% dari harganya.",
+    "linkTitle": "Tautan undangan",
+    "linkHint": "Tautan ini hanya untuk akun baru. Masuk dengan akun yang sudah ada tidak dihitung sebagai undangan.",
+    "share": "Bagikan",
+    "copy": "Salin tautan",
+    "copied": "Tautan undangan disalin.",
+    "shareTitle": "Catat Saja",
+    "shareText": "Coba Catat Saja. Dari tautan ini, kita berdua mendapat 7 hari Plus setelah emailmu terverifikasi.",
+    "rewardsTitle": "Hadiahmu",
+    "rewardsDays": "Setiap akun baru yang terverifikasi menambah {{days}} hari Plus untukmu dan untuk mereka.",
+    "rewardsShare": "Jika mereka membeli Plus, kamu mendapat {{percent}}% dari harga katalog, setelah masa pengembalian 7 hari. Bagian yang siap dibayar ditransfer oleh pemilik Catat Saja.",
+    "invited": "Diundang",
+    "rewarded": "Sudah dapat Plus",
+    "holding": "Ditahan",
+    "payable": "Siap dibayar",
+    "paid": "Sudah dibayar",
+    "someone": "Seseorang",
+    "personRewarded": "hadiah Plus sudah diberikan",
+    "personWaiting": "menunggu verifikasi email",
+    "empty": "Belum ada yang membuat akun dari tautanmu.",
+    "invitedNotice": "Kamu membuka tautan undangan. Setelah emailmu terverifikasi, kamu dan yang mengundang masing-masing mendapat 7 hari Plus."
+  },
+  "feedback": {
+    "title": "Laporkan masalah",
+    "description": "Ceritakan masalah atau saranmu di sini. Jika laporan masalahnya valid, akunmu mendapat 7 hari Plus.",
+    "formTitle": "Laporan baru",
+    "rewardHint": "Saran juga bisa dikirim. Hadiah 7 hari Plus diberikan jika laporan masalahnya valid. Jangan lampirkan frasa sandi atau kode pemulihan.",
+    "kind": {
+      "issue": "Masalah",
+      "suggestion": "Saran"
+    },
+    "titleLabel": "Judul",
+    "detailLabel": "Ceritanya",
+    "drop": "Seret hingga {{count}} gambar ke sini, atau pilih dari perangkat. Gambar dikecilkan dulu.",
+    "choose": "Pilih gambar",
+    "removeImage": "Hapus {{name}}",
+    "send": "Kirim",
+    "sent": "Laporan terkirim.",
+    "incomplete": "Isi judul dan ceritanya dulu.",
+    "mine": "Laporanmu",
+    "empty": "Kamu belum mengirim laporan.",
+    "status": {
+      "open": "Menunggu ditinjau",
+      "valid": "Valid",
+      "declined": "Tidak diberi hadiah"
+    },
+    "rewarded": "{{days}} hari Plus ditambahkan",
+    "showImages": "Lihat {{count}} gambar",
+    "reviewTitle": "Laporan masuk",
+    "reviewHint": "Baca laporan dan gambarnya. Laporan masalah yang valid menambah 7 hari Plus ke akun pengirim. Saran bisa ditutup tanpa hadiah.",
+    "reviewEmpty": "Tidak ada laporan yang menunggu.",
+    "markValid": "Valid, beri 7 hari Plus",
+    "markSuggestion": "Saran valid",
+    "markDeclined": "Tidak valid",
+    "markedValid": "Laporan ditandai valid.",
+    "markedDeclined": "Laporan ditutup tanpa hadiah."
   }
 }

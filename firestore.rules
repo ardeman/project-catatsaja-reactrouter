@@ -183,14 +183,31 @@ service cloud.firestore {
       return ['plan', 'planEndsAt', 'plusTrial'];
     }
 
+    // Written only by Cloud Functions: who invited this account, the
+    // referral code, and whether the invite was already settled.
+    function referralKeys() {
+      return ['referredBy', 'referralChecked', 'referralRewardedAt', 'referralCode'];
+    }
+
+    function isInviteCode(data) {
+      return !('inviteCode' in data)
+        || (data.inviteCode is string
+          && data.inviteCode.size() == 8
+          && data.inviteCode.matches('^[A-Z2-9]{8}$'));
+    }
+
     // Profiles are read one at a time, by id (the people an item is shared
     // with); they can't be listed, so nobody can download everyone's email.
     match /users/{userId} {
       allow get: if isAuthenticated();
       allow create: if isOwner(userId)
-        && !request.resource.data.keys().hasAny(planKeys());
+        && !request.resource.data.keys().hasAny(planKeys())
+        && !request.resource.data.keys().hasAny(referralKeys())
+        && isInviteCode(request.resource.data);
       allow update: if isOwner(userId)
-        && !changedKeys().hasAny(planKeys());
+        && !changedKeys().hasAny(planKeys())
+        && !changedKeys().hasAny(referralKeys())
+        && !changedKeys().hasAny(['inviteCode']);
       allow delete: if isOwner(userId);
 
       match /currencies/{currencyId} {
@@ -240,6 +257,42 @@ service cloud.firestore {
 
     // One Plus trial per account, written only by the server.
     match /plusTrials/{userId} {
+      allow read, write: if false;
+    }
+
+    function isStaff() {
+      return isAuthenticated()
+        && exists(staffPath())
+        && get(staffPath()).data.role in ['owner', 'admin'];
+    }
+
+    // Reports and suggestions. Written by a Cloud Function after the
+    // screenshots are checked; the sender and staff can read them.
+    match /feedback/{feedbackId} {
+      allow get, list: if isAuthenticated()
+        && (resource.data.uid == request.auth.uid || isStaff());
+      allow write: if false;
+
+      match /images/{imageId} {
+        function report() {
+          return get(/databases/$(database)/documents/feedback/$(feedbackId)).data;
+        }
+        allow get, list: if isAuthenticated()
+          && (report().uid == request.auth.uid || isStaff());
+        allow write: if false;
+      }
+    }
+
+    // Referral codes, rewards and purchase shares: Cloud Functions only.
+    match /referralCodes/{code} {
+      allow read, write: if false;
+    }
+
+    match /referralRewards/{userId} {
+      allow read, write: if false;
+    }
+
+    match /referralShares/{orderId} {
       allow read, write: if false;
     }
 

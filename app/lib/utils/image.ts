@@ -56,3 +56,40 @@ export const shrinkImage = async (file: Blob, maxSide = 1600) => {
     data: dataUrl.slice(dataUrl.indexOf(',') + 1),
   }
 }
+
+// Base64 characters the report Function accepts for one image.
+const maxFeedbackImageChars = 520_000
+
+const encodeJpeg = async (file: Blob, maxSide: number, quality: number) => {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Canvas is not supported.')
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  const dataUrl = canvas.toDataURL('image/jpeg', quality)
+  return dataUrl.slice(dataUrl.indexOf(',') + 1)
+}
+
+// A screenshot for a report: smaller than a receipt photo, as JPEG, so
+// several can be sent together. It is shrunk again until it fits the
+// upload limit. A photo the browser can't decode is refused.
+export const compressFeedbackImage = async (file: Blob) => {
+  const steps = [
+    { maxSide: 1280, quality: 0.82 },
+    { maxSide: 960, quality: 0.72 },
+    { maxSide: 720, quality: 0.6 },
+  ]
+  try {
+    for (const step of steps) {
+      const data = await encodeJpeg(file, step.maxSide, step.quality)
+      if (data.length > 0 && data.length <= maxFeedbackImageChars) return data
+    }
+  } catch {
+    throw new Error('image/unreadable')
+  }
+  throw new Error('image/unreadable')
+}

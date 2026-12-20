@@ -11,6 +11,7 @@ import { Admins } from './admins'
 import { Audit } from './audit'
 import { Maintenance } from './maintenance'
 import { Overview } from './overview'
+import { Referrals } from './referrals'
 
 export const OwnerPage = () => {
   const { t } = useTranslation()
@@ -40,6 +41,7 @@ export const OwnerPage = () => {
             { key: 'maintenance', column: 1, node: <Maintenance /> },
             { key: 'admins', column: 1, node: <Admins /> },
             { key: 'audit', column: 1, node: <Audit /> },
+            { key: 'referrals', column: 1, node: <Referrals /> },
           ]}
         />
       </div>

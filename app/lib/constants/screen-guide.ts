@@ -13,6 +13,8 @@ export const screenGuides = {
   health: ['create', 'search', 'account'],
   healthLog: ['sections', 'reminders', 'medications', 'share'],
   settings: ['settings-sections', 'account'],
+  referral: ['referral-link', 'referral-share'],
+  feedback: ['feedback-images', 'feedback-send'],
 } as const
 
 export type TScreenGuide = keyof typeof screenGuides

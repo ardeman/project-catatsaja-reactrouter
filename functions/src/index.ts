@@ -19,10 +19,19 @@ import {
   signCheckoutToken,
   verifyDeliverySignature,
 } from './plus.js'
+import { recordReferralShare } from './referral.js'
 import { invitationText, reminderText, TKind, TLang } from './text.js'
 
 export { recordAiUse } from './ai-usage.js'
 export { grantPlusTrial } from './plus-trial.js'
+export {
+  claimReferral,
+  ensureReferralCode,
+  myReferral,
+  staffMarkReferralPaid,
+  staffReferralShares,
+} from './referral.js'
+export { reviewFeedback, submitFeedback } from './feedback.js'
 
 export {
   staffListAccounts,
@@ -282,6 +291,12 @@ export const deliverPlus = onRequest(
     const delivery = database.doc(`plusDeliveries/${body.orderId}`)
     const existing = await delivery.get()
     if (existing.exists) {
+      await recordReferralShare(
+        body.uid,
+        body.orderId,
+        body.months,
+        body.paidAt,
+      )
       response.status(200).json({ ok: true, duplicate: true })
       return
     }
@@ -326,6 +341,17 @@ export const deliverPlus = onRequest(
       logger.error('deliverPlus failed', body.orderId, error)
       response.status(503).send('Retry')
       return
+    }
+
+    try {
+      await recordReferralShare(
+        body.uid,
+        body.orderId,
+        body.months,
+        body.paidAt,
+      )
+    } catch (error) {
+      logger.error('Referral share failed', body.orderId, error)
     }
 
     response.status(200).json({ ok: true })

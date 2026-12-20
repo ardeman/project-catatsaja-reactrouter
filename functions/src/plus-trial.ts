@@ -19,14 +19,14 @@ export const grantPlusTrial = onDocumentCreated(
         transaction.get(trial),
       ])
       if (!profileSnap.exists || trialSnap.exists) return
-      if (profileSnap.get('plan') === 'plus') {
-        transaction.set(trial, {
-          grantedAt: FieldValue.serverTimestamp(),
-          skipped: true,
-        })
-        return
-      }
-      const planEndsAt = Timestamp.fromMillis(Date.now() + TRIAL_MS)
+      // A referral may already have added its days. The trial still adds
+      // its own 3 days, on top of whatever end the account already has.
+      const current = profileSnap.get('planEndsAt')
+      const currentEnd =
+        current instanceof Timestamp ? current.toMillis() : Date.now()
+      const planEndsAt = Timestamp.fromMillis(
+        Math.max(Date.now(), currentEnd) + TRIAL_MS,
+      )
       transaction.set(trial, {
         grantedAt: FieldValue.serverTimestamp(),
         planEndsAt,
