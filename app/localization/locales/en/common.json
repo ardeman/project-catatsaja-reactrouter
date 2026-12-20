@@ -1616,6 +1616,8 @@
       "encryptionOn": "Encryption on",
       "encryptionOff": "Encryption off",
       "empty": "No accounts yet.",
+      "search": "Search name or email",
+      "noMatch": "No account matches.",
       "more": "Show more",
       "sort": "Sort",
       "pageSize": "Per load",

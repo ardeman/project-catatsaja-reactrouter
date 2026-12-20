@@ -24,6 +24,7 @@ export const listStaffAccounts = (request: {
   seen?: string[]
   sort: TStaffAccountSort
   limit: TStaffAccountPageSize
+  search?: string
 }) => call<typeof request, TStaffAccountPage>('staffListAccounts', request)
 
 export const getStaffOverview = () =>

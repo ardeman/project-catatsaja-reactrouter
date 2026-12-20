@@ -23,6 +23,7 @@ export const useListStaffAccounts = () => {
       seen?: string[]
       sort: TStaffAccountSort
       limit: TStaffAccountPageSize
+      search?: string
     }) => {
       const current = ++generation.current
       if (!request.cursor) {

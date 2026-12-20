@@ -112,6 +112,15 @@ const pageOf = (uids: string[], pageSize: number) => {
   }
 }
 
+// Part of a name or an email, matched without case. The callable client
+// sends a missing search as null.
+const asSearch = (value: unknown) => {
+  if (value === undefined || value === null) return
+  if (typeof value !== 'string' || value.length > 100)
+    throw new HttpsError('invalid-argument', 'Invalid account search')
+  return value.trim().toLowerCase() || undefined
+}
+
 const asSort = (value: unknown): TAccountSort =>
   accountSorts.includes(value as TAccountSort)
     ? (value as TAccountSort)
@@ -196,10 +205,13 @@ const pageSorted = (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
+  matches: Set<string> | undefined,
 ) => {
-  if (seen)
+  if (seen || matches)
     return pageOf(
-      uids.filter((uid) => !seen.has(uid)),
+      uids.filter(
+        (uid) => !seen?.has(uid) && (matches === undefined || matches.has(uid)),
+      ),
       pageSize,
     )
   const start = cursor ? Math.max(0, uids.indexOf(cursor) + 1) : 0
@@ -216,11 +228,14 @@ const pageByRecentSignIn = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
+  matches: Set<string> | undefined,
 ) => {
   const snapshot = await database().collection('users').select().get()
-  const uids = snapshot.docs.map((document) => document.id)
+  const uids = snapshot.docs
+    .map((document) => document.id)
+    .filter((uid) => matches === undefined || matches.has(uid))
   uids.sort(byScore(await lastSignIns(uids)))
-  return pageSorted(uids, cursor, seen, pageSize)
+  return pageSorted(uids, cursor, seen, pageSize, matches)
 }
 
 const plusEnds = async () => {
@@ -263,14 +278,16 @@ const pageByPlus = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
+  matches: Set<string> | undefined,
 ) => {
-  const { uids, ends } = await plusEnds()
+  const { uids: all, ends } = await plusEnds()
+  const uids = all.filter((uid) => matches === undefined || matches.has(uid))
   const byPlus = comparePlus(ends, Date.now())
   uids.sort((left, right) => {
     const delta = byPlus(left, right)
     return delta === 0 ? left.localeCompare(right) : delta
   })
-  return pageSorted(uids, cursor, seen, pageSize)
+  return pageSorted(uids, cursor, seen, pageSize, matches)
 }
 
 const usageScore = async (uid: string) => {
@@ -300,11 +317,14 @@ const pageByUsage = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
+  matches: Set<string> | undefined,
 ) => {
   const snapshot = await database().collection('users').select().get()
-  const uids = snapshot.docs.map((document) => document.id)
+  const uids = snapshot.docs
+    .map((document) => document.id)
+    .filter((uid) => matches === undefined || matches.has(uid))
   uids.sort(byScore(await usageScores(uids)))
-  return pageSorted(uids, cursor, seen, pageSize)
+  return pageSorted(uids, cursor, seen, pageSize, matches)
 }
 
 // Default list: Plus that ends latest, then the most usage, then the most
@@ -313,8 +333,10 @@ const pageByPriority = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
+  matches: Set<string> | undefined,
 ) => {
-  const { uids, ends } = await plusEnds()
+  const { uids: all, ends } = await plusEnds()
+  const uids = all.filter((uid) => matches === undefined || matches.has(uid))
   const byPlus = comparePlus(ends, Date.now())
   const scores = await usageScores(uids)
   const signed = await lastSignIns(uids)
@@ -326,7 +348,28 @@ const pageByPriority = async (
     const recent = (signed.get(right) ?? 0) - (signed.get(left) ?? 0)
     return recent === 0 ? left.localeCompare(right) : recent
   })
-  return pageSorted(uids, cursor, seen, pageSize)
+  return pageSorted(uids, cursor, seen, pageSize, matches)
+}
+
+const matchingAccounts = async (search: string | undefined) => {
+  if (!search) return
+  const snapshot = await database()
+    .collection('users')
+    .select('email', 'displayName')
+    .get()
+  return new Set(
+    snapshot.docs
+      .filter(
+        (document) =>
+          String(document.get('email') ?? '')
+            .toLowerCase()
+            .includes(search) ||
+          String(document.get('displayName') ?? '')
+            .toLowerCase()
+            .includes(search),
+      )
+      .map((document) => document.id),
+  )
 }
 
 const pageByField = async (
@@ -334,13 +377,14 @@ const pageByField = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
+  matches: Set<string> | undefined,
 ) => {
   const field =
     sort === 'name' ? 'displayName' : sort === 'email' ? 'email' : 'createdAt'
   const direction = ['oldest', 'name', 'email'].includes(sort) ? 'asc' : 'desc'
   const ordered = database().collection('users').orderBy(field, direction)
   // An older app sends only the last account. Keep that path until it reloads.
-  if (!seen) {
+  if (!seen && !matches) {
     let query = ordered.limit(pageSize + 1)
     if (cursor) {
       const cursorSnap = await database().doc(`users/${cursor}`).get()
@@ -356,7 +400,9 @@ const pageByField = async (
   return pageOf(
     snapshot.docs
       .map((document) => document.id)
-      .filter((uid) => !seen.has(uid)),
+      .filter(
+        (uid) => !seen?.has(uid) && (matches === undefined || matches.has(uid)),
+      ),
     pageSize,
   )
 }
@@ -542,16 +588,17 @@ export const staffListAccounts = onCall(async (request) => {
   const sort = asSort(body.sort)
   const seen = asSeen(body.seen)
   const pageSize = asPageSize(body.limit)
+  const matches = await matchingAccounts(asSearch(body.search))
   const page =
     sort === 'priority'
-      ? await pageByPriority(cursor, seen, pageSize)
+      ? await pageByPriority(cursor, seen, pageSize, matches)
       : sort === 'recent'
-        ? await pageByRecentSignIn(cursor, seen, pageSize)
+        ? await pageByRecentSignIn(cursor, seen, pageSize, matches)
         : sort === 'plus'
-          ? await pageByPlus(cursor, seen, pageSize)
+          ? await pageByPlus(cursor, seen, pageSize, matches)
           : sort === 'usage'
-            ? await pageByUsage(cursor, seen, pageSize)
-            : await pageByField(sort, cursor, seen, pageSize)
+            ? await pageByUsage(cursor, seen, pageSize, matches)
+            : await pageByField(sort, cursor, seen, pageSize, matches)
   const accounts = await Promise.all(page.uids.map((uid) => accountOf(uid)))
   return { accounts, nextCursor: page.nextCursor }
 })

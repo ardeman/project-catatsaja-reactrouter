@@ -1616,6 +1616,8 @@
       "encryptionOn": "Enkripsi nyala",
       "encryptionOff": "Enkripsi mati",
       "empty": "Belum ada akun.",
+      "search": "Cari nama atau email",
+      "noMatch": "Tidak ada akun yang cocok.",
       "more": "Tampilkan lagi",
       "sort": "Urutkan",
       "pageSize": "Per muat",

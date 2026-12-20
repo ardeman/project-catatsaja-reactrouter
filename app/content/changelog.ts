@@ -111,6 +111,13 @@ export const releases: TRelease[] = [
           id: 'Di Cari akun, kartu Undangan menampilkan siapa yang mengundang akun itu, kode undangannya, dan bagiannya dari pembelian Plus. Akun yang diundangnya dimuat sedikit demi sedikit, bisa dicari lewat nama atau email, dan disaring menurut hadiahnya.',
         },
       },
+      {
+        kind: 'new',
+        text: {
+          en: 'On Manage site, the account list can be searched by name or email, with the chosen sort kept.',
+          id: 'Di Kelola situs, daftar akun bisa dicari lewat nama atau email, dengan urutan yang dipilih tetap berlaku.',
+        },
+      },
     ],
   },
   {

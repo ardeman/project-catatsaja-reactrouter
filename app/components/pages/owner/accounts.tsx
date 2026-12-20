@@ -1,4 +1,4 @@
-import { CircleUser, LockKeyhole, LockKeyholeOpen } from 'lucide-react'
+import { CircleUser, LockKeyhole, LockKeyholeOpen, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -28,6 +28,7 @@ import {
 } from '~/components/base/tooltip'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Button as IconButton } from '~/components/ui/button'
+import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { useListStaffAccounts } from '~/lib/hooks/use-list-staff-accounts'
 import {
@@ -105,10 +106,18 @@ export const Accounts = () => {
   const [sort, setSort] = useState<TStaffAccountSort>('priority')
   const [pageSize, setPageSize] =
     useState<TStaffAccountPageSize>(defaultPageSize)
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
+
+  // Each search reads every account on the server, so wait for a pause.
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(query.trim()), 400)
+    return () => clearTimeout(timer)
+  }, [query])
 
   useEffect(() => {
-    void mutate({ sort, limit: pageSize })
-  }, [mutate, pageSize, sort])
+    void mutate({ sort, limit: pageSize, search: search || undefined })
+  }, [mutate, pageSize, search, sort])
 
   return (
     <Card>
@@ -121,6 +130,22 @@ export const Accounts = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
+        <div className="relative">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('staff.accounts.search')}
+            aria-label={t('staff.accounts.search')}
+            autoComplete="off"
+            maxLength={100}
+            className="pl-8"
+          />
+        </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="grid min-w-0 flex-1 gap-1.5">
             <Label htmlFor="staff-accounts-sort">
@@ -194,7 +219,7 @@ export const Accounts = () => {
           <p className="text-sm text-muted-foreground">{t('loading')}</p>
         ) : accounts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {t('staff.accounts.empty')}
+            {t(search ? 'staff.accounts.noMatch' : 'staff.accounts.empty')}
           </p>
         ) : (
           <ul className="divide-y overflow-hidden rounded-lg border">
@@ -271,6 +296,7 @@ export const Accounts = () => {
                 seen: accounts.map((account) => account.uid),
                 sort,
                 limit: pageSize,
+                search: search || undefined,
               })
             }
           >
