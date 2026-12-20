@@ -1,7 +1,8 @@
 import { TFunction } from 'i18next'
-import { Bug, Settings, UserPlus } from 'lucide-react'
+import { Bug, Crown, Settings, Shield, UserPlus } from 'lucide-react'
 
 import { TMenu } from '~/lib/types/common'
+import { TStaffResponse } from '~/lib/types/staff'
 import { cn } from '~/lib/utils/shadcn'
 
 export const isExternal = (href: string) => href.startsWith('http')
@@ -36,6 +37,25 @@ export const userMenus = (t: TFunction): TMenu[] => [
     icon: Bug,
   },
 ]
+
+// Staff pages: Find account for anyone named as staff, Manage site for the owner.
+export const staffMenus = (t: TFunction, staff?: TStaffResponse): TMenu[] => {
+  if (!staff) return []
+  const menus: TMenu[] = [
+    {
+      name: t('navigation.admin'),
+      href: '/find-account',
+      icon: Shield,
+    },
+  ]
+  if (staff.role === 'owner')
+    menus.push({
+      name: t('navigation.owner'),
+      href: '/manage-site',
+      icon: Crown,
+    })
+  return menus
+}
 
 export const aboutMenus = (t: TFunction): TMenu[] => [
   {

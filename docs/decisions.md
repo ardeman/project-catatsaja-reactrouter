@@ -4,6 +4,7 @@ Architectural choices, one line each: date, decision, reason. Read the ones that
 
 ## Decisions
 
+- 2026-12-20: Find account and Manage site live at `/find-account` and `/manage-site`, matching their names in the menu. On a computer they sit in the side menu with Settings; phones keep them in the account sheet. `/admin` and `/owner` still open those pages.
 - 2026-12-20: Link previews use a 1200×630 picture of the landing page (`public/og.png`), not the square app icon. Chat apps drew that icon as a huge tile; a landscape picture of the page matches the other sites.
 - 2026-12-20: The loading icon keeps one animation cycle across remounts. Startup swaps the spinner several times, and a cycle tied to one mount never reached the moment the icon changes, so the first drawing stayed on screen.
 - 2026-12-19: Removing stored data asks for confirmation first, including an entry, a list item, a reminder or a share. Empty task rows cleared from the keyboard stay silent: there is nothing to lose. Undo and redo on a detail page cover those removals because they change the same form the history watches.

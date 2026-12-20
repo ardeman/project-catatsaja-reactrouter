@@ -7,6 +7,6 @@ export type TProperties = {
   // The side menu folded to icons.
   isCollapsed?: boolean
   // Shown after the pages (the bottom tabs' account button, the side
-  // menu's settings).
+  // menu's settings and staff pages).
   trailing?: ReactNode
 }

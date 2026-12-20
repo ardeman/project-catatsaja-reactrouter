@@ -233,7 +233,7 @@ export const Accounts = () => {
                 >
                   <div className="flex items-center gap-1">
                     <Link
-                      to={`/admin?email=${encodeURIComponent(account.email)}`}
+                      to={`/find-account?email=${encodeURIComponent(account.email)}`}
                       className="flex min-w-0 flex-1 items-center gap-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                     >
                       <Avatar className="size-9 shrink-0">

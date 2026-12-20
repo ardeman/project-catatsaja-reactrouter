@@ -193,7 +193,7 @@ export const Referral = ({ referral }: { referral: TStaffReferral }) => {
                       className="text-sm hover:bg-muted/60"
                     >
                       <Link
-                        to={`/admin?email=${encodeURIComponent(person.email)}`}
+                        to={`/find-account?email=${encodeURIComponent(person.email)}`}
                         className="flex min-w-0 items-center gap-3 rounded-sm px-3 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                       >
                         <Avatar className="size-9 shrink-0">

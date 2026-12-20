@@ -129,7 +129,7 @@ export const Overview = () => {
           asChild
           variant="secondary"
         >
-          <Link to="/admin">{t('staff.overview.findAccount')}</Link>
+          <Link to="/find-account">{t('staff.overview.findAccount')}</Link>
         </Button>
       </CardContent>
     </Card>

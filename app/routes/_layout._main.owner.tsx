@@ -1,5 +1,5 @@
-import { OwnerPage } from '~/components/pages/owner'
+import { LegacyStaffPath } from '~/components/pages/legacy-staff-path'
 
-const Owner = () => <OwnerPage />
+const Owner = () => <LegacyStaffPath to="/manage-site" />
 
 export default Owner

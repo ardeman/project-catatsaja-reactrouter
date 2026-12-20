@@ -1,5 +1,5 @@
-import { AdminPage } from '~/components/pages/admin'
+import { LegacyStaffPath } from '~/components/pages/legacy-staff-path'
 
-const Admin = () => <AdminPage />
+const Admin = () => <LegacyStaffPath to="/find-account" />
 
 export default Admin

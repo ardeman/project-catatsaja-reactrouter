@@ -249,7 +249,7 @@ app/
   routes/             Route modules (thin: each renders one page component)
                         _layout._home.*   public pages (about, help, privacy, terms, changelog)
                         _layout.auth.*    sign in, sign up, forgot password
-                        _layout._main.*   signed-in app (notes, tasks, finances, health, settings, admin, owner)
+                        _layout._main.*   signed-in app (notes, tasks, finances, health, settings, find-account, manage-site)
   apis/firestore/     Firestore reads and writes per collection (note, task, finance, health-log, user, currency)
   apis/ai/            Gemini calls through Firebase AI Logic (receipt, typed entries, note and task list helpers, dictation, text from a photo)
   apis/push.ts        This device's push subscription (Firebase Cloud Messaging)
@@ -270,7 +270,7 @@ app/
   localization/       i18next setup; locales/<en|id>/common.json and zod.json
   styles/             tailwind.css (Tailwind 4 config: theme, plugins, colours), Milkdown editor theme
 public/               Icons (generated), site.webmanifest (generated), sw.js (offline start, push notifications), robots.txt, sitemap.xml
-functions/            Cloud Functions (own pnpm workspace package, Node 24, asia-southeast2 beside Firestore) that send push notifications, deliver Plus, grant a new account's 3-day Plus trial, settle invite rewards and shares, store reports, and serve the admin and owner pages
+functions/            Cloud Functions (own pnpm workspace package, Node 24, asia-southeast2 beside Firestore) that send push notifications, deliver Plus, grant a new account's 3-day Plus trial, settle invite rewards and shares, store reports, and serve Find account and Manage site
 scripts/              generate-manifest.mjs, generate-icons.mjs and the logo's vector master (icon/logo.svg)
 firestore.rules       Security rules (owner and read/write permission lists)
 firestore.indexes.json

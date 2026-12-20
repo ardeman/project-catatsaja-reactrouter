@@ -4,6 +4,9 @@ export const protectedPages = new Set([
   '/finances',
   '/health',
   '/settings',
+  '/find-account',
+  '/manage-site',
+  // Old staff paths, redirected to the ones above.
   '/admin',
   '/owner',
 ])

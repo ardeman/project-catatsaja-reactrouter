@@ -1,6 +1,6 @@
 export type TStaffRole = 'owner' | 'admin'
 
-// `staff/{uid}`: who may open the admin and owner pages.
+// `staff/{uid}`: who may open Find account and Manage site.
 export type TStaffResponse = {
   uid: string
   role: TStaffRole

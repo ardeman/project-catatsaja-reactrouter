@@ -44,6 +44,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'On a computer, Find account and Manage site sit in the side menu with Settings.',
+          id: 'Di komputer, Cari akun dan Kelola situs ada di menu samping bersama Pengaturan.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'On Manage site and Find account, the labels now say Plus and Free, and the overview headings say Accounts and Content.',
           id: 'Di Kelola situs dan Cari akun, labelnya sekarang Plus dan Gratis, dan judul di ringkasan menjadi Akun dan Konten.',
         },

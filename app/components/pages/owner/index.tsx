@@ -21,7 +21,7 @@ export const OwnerPage = () => {
   if (staff?.role !== 'owner')
     return (
       <Navigate
-        to={staff ? '/admin' : '/notes'}
+        to={staff ? '/find-account' : '/notes'}
         replace
       />
     )

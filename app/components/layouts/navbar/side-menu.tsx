@@ -17,11 +17,12 @@ import {
 import { settings } from '~/components/layouts/sidebar'
 import { appName } from '~/lib/constants/metadata'
 import { readStartPage } from '~/lib/constants/navigation'
+import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { cn } from '~/lib/utils/shadcn'
 
 import { AccountMenu } from './account-menu'
-import { sideItemClassName, sideMenuStorageKey } from './constant'
+import { sideItemClassName, sideMenuStorageKey, staffMenus } from './constant'
 import { Navigation } from './navigation'
 import { Search } from './search'
 
@@ -33,13 +34,14 @@ type TSideMenuProperties = {
 
 // The desktop menu down the left edge (or the right, as chosen in
 // Settings), so pages get the full height: the pages, Settings with its
-// sections, and the account at the foot. Icons only on tablets, and on
-// wider screens when folded.
+// sections, Find account and Manage site for staff, and the account at
+// the foot. Icons only on tablets, and on wider screens when folded.
 export const SideMenu = (properties: TSideMenuProperties) => {
   const { notifications, onOpenPlus, onSignOut } = properties
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { data: userData } = useUserData()
+  const { data: staff } = useGetStaff()
   const isWide = useMediaQuery('(min-width: 1024px)')
   const [isFolded, setIsFolded] = useLocalStorage(sideMenuStorageKey, false)
   const isCollapsed = !isWide || isFolded
@@ -166,6 +168,30 @@ export const SideMenu = (properties: TSideMenuProperties) => {
                   })}
                 </div>
               )}
+              {staffMenus(t, staff).map((menu) => {
+                const isActive =
+                  pathname.split('/', 2)[1] === menu.href.slice(1)
+                const Icon = menu.icon
+                return (
+                  <Link
+                    key={menu.href}
+                    to={menu.href}
+                    title={isCollapsed ? menu.name : undefined}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={sideItemClassName(isActive, isCollapsed)}
+                  >
+                    {Icon && (
+                      <Icon
+                        aria-hidden="true"
+                        className="size-4"
+                      />
+                    )}
+                    <span className={cn(isCollapsed && 'sr-only')}>
+                      {menu.name}
+                    </span>
+                  </Link>
+                )
+              })}
             </div>
           }
         />
