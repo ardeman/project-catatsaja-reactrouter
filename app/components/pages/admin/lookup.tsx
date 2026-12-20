@@ -16,6 +16,7 @@ import { useLookupStaffAccount } from '~/lib/hooks/use-lookup-staff-account'
 import { cn } from '~/lib/utils/shadcn'
 
 import { Account } from './account'
+import { Referral } from './referral'
 
 export const Lookup = () => {
   const { t } = useTranslation()
@@ -86,6 +87,7 @@ export const Lookup = () => {
           onAccount={(account) => setData({ ...data, account })}
         />
       )}
+      {data?.referral && <Referral referral={data.referral} />}
     </div>
   )
 }

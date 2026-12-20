@@ -104,6 +104,13 @@ export const releases: TRelease[] = [
           id: 'Di Undang teman, Bagikan kini membuka daftar aplikasi (WhatsApp, Telegram, X, Facebook, email) di browser yang tidak punya menu berbagi, tidak lagi hanya menyalin tautan.',
         },
       },
+      {
+        kind: 'new',
+        text: {
+          en: 'On Find account, an Invites card shows who invited the account, its invite code, and its shares of Plus purchases. The accounts it invited load a few at a time, and can be searched by name or email and filtered by reward.',
+          id: 'Di Cari akun, kartu Undangan menampilkan siapa yang mengundang akun itu, kode undangannya, dan bagiannya dari pembelian Plus. Akun yang diundangnya dimuat sedikit demi sedikit, bisa dicari lewat nama atau email, dan disaring menurut hadiahnya.',
+        },
+      },
     ],
   },
   {

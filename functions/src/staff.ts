@@ -12,6 +12,7 @@ import {
 } from 'firebase-functions/v2/https'
 
 import { planEndsAtTimestamp } from './plus.js'
+import { normalizeReferralCode, referralShareStatus } from './referral-math.js'
 
 // Site staff: admin looks up an account and sets Plus; owner also lists
 // accounts, sets maintenance and names admins. Every call checks `staff/{uid}`
@@ -423,6 +424,88 @@ const deliveriesOf = async (uid: string) => {
   }))
 }
 
+// Who invited this account, whom it invited, and its shares of their Plus
+// purchases.
+const referralOf = async (uid: string) => {
+  const [profile, invitees, shares] = await Promise.all([
+    database().doc(`users/${uid}`).get(),
+    database()
+      .collection('users')
+      .where('referredBy', '==', uid)
+      .limit(500)
+      .get(),
+    database()
+      .collection('referralShares')
+      .where('referrer', '==', uid)
+      .limit(500)
+      .get(),
+  ])
+  const emails = new Map(
+    invitees.docs.map((document) => [
+      document.id,
+      String(document.get('email') ?? ''),
+    ]),
+  )
+  const referrer = profile.get('referredBy')
+  const missing = [
+    ...(typeof referrer === 'string' ? [referrer] : []),
+    ...shares.docs.map((document) => String(document.get('buyer') ?? '')),
+  ].filter((other) => other && !emails.has(other))
+  const others = await Promise.all(
+    [...new Set(missing)].map((other) =>
+      database().doc(`users/${other}`).get(),
+    ),
+  )
+  for (const other of others)
+    emails.set(other.id, String(other.get('email') ?? ''))
+
+  const now = new Date()
+  const earnings = shares.docs
+    .map((document) => {
+      const payableAt = document.get('payableAt')
+      const payable =
+        payableAt instanceof Timestamp ? payableAt.toDate() : undefined
+      return {
+        orderId: document.id,
+        buyerEmail: emails.get(String(document.get('buyer') ?? '')) ?? '',
+        months: Number(document.get('months')) || 0,
+        share: Number(document.get('share')) || 0,
+        status: referralShareStatus(document.get('status'), payable, now),
+        payableAt: payable?.toISOString() ?? null,
+      }
+    })
+    .toSorted((a, b) => (b.payableAt ?? '').localeCompare(a.payableAt ?? ''))
+  const sum = (status: string) =>
+    earnings
+      .filter((earning) => earning.status === status)
+      .reduce((total, earning) => total + earning.share, 0)
+
+  return {
+    code: normalizeReferralCode(profile.get('referralCode')) ?? null,
+    invitedBy:
+      typeof referrer === 'string'
+        ? {
+            email: emails.get(referrer) ?? '',
+            rewarded: profile.get('referralRewardedAt') !== undefined,
+          }
+        : null,
+    invited: invitees.docs
+      .map((document) => ({
+        uid: document.id,
+        email: String(document.get('email') ?? ''),
+        displayName: String(document.get('displayName') ?? ''),
+        photoURL: String(document.get('photoURL') ?? ''),
+        createdAt: iso(document.get('createdAt')),
+        rewarded: document.get('referralRewardedAt') !== undefined,
+      }))
+      .toSorted((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
+    shares: earnings,
+    holding: sum('holding'),
+    payable: sum('payable'),
+    paid: sum('paid'),
+  }
+}
+
 const writeAudit = async (
   actor: { uid: string; email: string },
   action: string,
@@ -444,11 +527,12 @@ export const staffLookup = onCall(async (request) => {
   const email = asEmail(asRecord(request.data).email)
   if (!email) throw new HttpsError('invalid-argument', 'Email required')
   const uid = await uidForEmail(email)
-  const [account, deliveries] = await Promise.all([
+  const [account, deliveries, referral] = await Promise.all([
     accountOf(uid),
     deliveriesOf(uid),
+    referralOf(uid),
   ])
-  return { account, deliveries }
+  return { account, deliveries, referral }
 })
 
 export const staffListAccounts = onCall(async (request) => {

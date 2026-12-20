@@ -39,9 +39,37 @@ export type TStaffDelivery = {
   planEndsAt: string
 }
 
+// An account's invites: who invited it, whom it invited, and its shares of
+// their Plus purchases.
+export type TStaffReferral = {
+  code: string | null
+  invitedBy: { email: string; rewarded: boolean } | null
+  invited: {
+    uid: string
+    email: string
+    displayName: string
+    photoURL: string
+    createdAt: string | null
+    rewarded: boolean
+  }[]
+  shares: {
+    orderId: string
+    buyerEmail: string
+    months: number
+    share: number
+    status: 'holding' | 'payable' | 'paid' | 'void'
+    payableAt: string | null
+  }[]
+  holding: number
+  payable: number
+  paid: number
+}
+
 export type TStaffLookup = {
   account: TStaffAccount
   deliveries: TStaffDelivery[]
+  // Absent until the staff Functions that read invites are deployed.
+  referral?: TStaffReferral
 }
 
 export type TStaffAccountSort =

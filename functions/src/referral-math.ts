@@ -36,6 +36,16 @@ export const referralShare = (months: number) => {
   }
 }
 
+// A share is payable once the refund window has passed; paid and void stay.
+export const referralShareStatus = (
+  status: unknown,
+  payableAt: Date | undefined,
+  now: Date,
+) => {
+  if (status === 'paid' || status === 'void') return status
+  return payableAt && payableAt <= now ? 'payable' : 'holding'
+}
+
 export const extendByDays = (
   now: Date,
   current: Date | undefined,

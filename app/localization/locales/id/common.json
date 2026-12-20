@@ -1159,7 +1159,7 @@
     "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
     "video": "Halaman utama memuat video yang di-hosting di YouTube. Video baru dimuat saat kamu menekan putar atau memilih sebuah cerita, melalui mode privasi YouTube (youtube-nocookie.com); setelah itu kebijakan privasi YouTube berlaku untuknya.",
     "contact": "Untuk meminta salinan datamu, atau menghapus akun beserta semua isinya, kirim email ke <a>{{email}}</a>.",
-    "referral": "Jika kamu membuka tautan undangan, kami menyimpan kode undangan itu sampai akun dibuat, lalu mencatat akun mana yang mengundangmu. Yang mengundang melihat nama tampilanmu dan apakah hadiahnya sudah diberikan, bukan catatan atau isi lain. Jika kamu membeli Plus, kami mencatat bagian 20% untuk yang mengundang, jumlahnya, dan apakah bagian itu sudah dibayar.",
+    "referral": "Jika kamu membuka tautan undangan, kami menyimpan kode undangan itu sampai akun dibuat, lalu mencatat akun mana yang mengundangmu. Yang mengundang melihat nama tampilanmu dan apakah hadiahnya sudah diberikan, bukan catatan atau isi lain. Jika kamu membeli Plus, kami mencatat bagian 20% untuk yang mengundang, jumlahnya, dan apakah bagian itu sudah dibayar. Orang yang menjalankan Catat Saja, saat mencari sebuah akun, melihat siapa yang mengundangnya, email akun yang diundangnya, apakah tiap hadiah sudah diberikan, dan bagiannya.",
     "feedback": "Jika kamu mengirim laporan masalah atau saran, kami menyimpan judul, ceritanya, dan gambar yang kamu lampirkan. Gambar dikecilkan di perangkatmu sebelum dikirim. Laporan dan gambarnya bisa dibaca oleh orang yang menjalankan Catat Saja, supaya mereka bisa memeriksanya; laporan tidak dienkripsi end-to-end. Jangan lampirkan frasa sandi, kode pemulihan, atau isi yang tidak ingin kamu tunjukkan."
   },
   "termsOfService": {
@@ -1572,6 +1572,30 @@
       "months_one": "{{count}} bulan",
       "months_other": "{{count}} bulan",
       "paid": "Dibayar {{date}}"
+    },
+    "referral": {
+      "title": "Undangan",
+      "invitedBy": "Diundang oleh",
+      "nobody": "Tidak ada",
+      "code": "Kode undangan",
+      "noCode": "Belum ada",
+      "holding": "Ditahan",
+      "payable": "Siap dibayar",
+      "paid": "Sudah dibayar",
+      "invited_zero": "Belum ada akun yang dibuat dari tautan akun ini.",
+      "invited_one": "{{count}} akun dibuat dari tautan akun ini.",
+      "invited_other": "{{count}} akun dibuat dari tautan akun ini.",
+      "rewarded": "Hadiah Plus sudah diberikan",
+      "waiting": "Menunggu verifikasi email",
+      "invitedTitle": "Akun dari tautannya",
+      "search": "Cari nama atau email",
+      "rewardFilter": "Hadiah",
+      "all": "Semua",
+      "rewardedShort": "Hadiah diberikan",
+      "waitingShort": "Menunggu",
+      "noMatch": "Tidak ada akun undangan yang cocok.",
+      "shares": "Bagian 20% dari pembelian Plus mereka",
+      "deleted": "Akun sudah dihapus"
     },
     "overview": {
       "title": "Ringkasan",

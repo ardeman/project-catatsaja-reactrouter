@@ -14,6 +14,7 @@ import {
   normalizeReferralCode,
   REFERRAL_DAYS,
   referralShare,
+  referralShareStatus,
   REFUND_HOLD_MS,
   SHARE_PERCENT,
 } from './referral-math.js'
@@ -187,15 +188,6 @@ export const claimReferral = onCall(async (request) => {
   return { waiting: false }
 })
 
-const shareStatus = (
-  status: unknown,
-  payableAt: Date | undefined,
-  now: Date,
-) => {
-  if (status === 'paid' || status === 'void') return status
-  return payableAt && payableAt <= now ? 'payable' : 'holding'
-}
-
 // Called after a Plus delivery. Records 20% for the referrer, once per order.
 export const recordReferralShare = async (
   uid: string,
@@ -259,7 +251,7 @@ export const myReferral = onCall(async (request) => {
       orderId: document.id,
       months: Number(document.get('months')) || 0,
       share: Number(document.get('share')) || 0,
-      status: shareStatus(document.get('status'), payableAt, now),
+      status: referralShareStatus(document.get('status'), payableAt, now),
       payableAt: payableAt?.toISOString() ?? null,
     }
   })
@@ -305,7 +297,7 @@ export const staffReferralShares = onCall(async (request) => {
         buyerEmail: String(buyerSnap.get('email') ?? ''),
         months: Number(document.get('months')) || 0,
         share: Number(document.get('share')) || 0,
-        status: shareStatus(document.get('status'), payableAt, now),
+        status: referralShareStatus(document.get('status'), payableAt, now),
         payableAt: payableAt?.toISOString() ?? null,
       }
     }),
@@ -323,7 +315,11 @@ export const staffMarkReferralPaid = onCall(async (request) => {
     const snapshot = await transaction.get(reference)
     if (!snapshot.exists) throw new HttpsError('not-found', 'Share missing')
     const payableAt = asDate(snapshot.get('payableAt'))
-    const status = shareStatus(snapshot.get('status'), payableAt, new Date())
+    const status = referralShareStatus(
+      snapshot.get('status'),
+      payableAt,
+      new Date(),
+    )
     if (status !== 'payable')
       throw new HttpsError('failed-precondition', 'Share is not payable yet')
     transaction.set(
