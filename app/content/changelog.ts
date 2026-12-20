@@ -70,6 +70,13 @@ export const releases: TRelease[] = [
         },
       },
       {
+        kind: 'fixed',
+        text: {
+          en: 'A link to Catat Saja in a chat now shows the landing page, instead of a large app icon.',
+          id: 'Tautan Catat Saja di chat sekarang menampilkan halaman depan, bukan ikon aplikasi yang besar.',
+        },
+      },
+      {
         kind: 'improved',
         text: {
           en: 'On Manage site, an account with Plus now says Plus until the date it ends.',

@@ -11,6 +11,7 @@
     "maintenance": "node ./scripts/maintenance.mjs",
     "staff:owner": "node ./scripts/staff-owner.mjs",
     "generate:icons": "node ./scripts/generate-icons.mjs",
+    "generate:og": "node ./scripts/generate-og.mjs",
     "generate:manifest": "node ./scripts/generate-manifest.mjs",
     "preview": "vite preview",
     "typecheck": "react-router typegen && tsc && tsc -p functions --noEmit",

@@ -1,16 +1,14 @@
 import { MetaFunction } from 'react-router'
 
 import { TermsOfServicePage } from '~/components/pages/terms-of-service'
-import { appName, withAppMeta } from '~/lib/constants/metadata'
+import { appName, withPageMeta } from '~/lib/constants/metadata'
 
 export const meta: MetaFunction = () =>
-  withAppMeta([
-    { title: `Terms of service · ${appName}` },
-    {
-      name: 'description',
-      content: `The terms for using ${appName}.`,
-    },
-  ])
+  withPageMeta({
+    title: `Terms of service · ${appName}`,
+    description: `The terms for using ${appName}.`,
+    path: '/terms',
+  })
 
 const TermsOfService = () => <TermsOfServicePage />
 

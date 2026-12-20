@@ -12,7 +12,7 @@ const master = await readFile(new URL('icon/logo.svg', import.meta.url), 'utf8')
 const publicFile = (name) => new URL(`../public/${name}`, import.meta.url)
 
 // Rounded like an app tile, with clear corners: for the app itself, the
-// favicon, link previews and Android's plain icons.
+// favicon and Android's plain icons.
 const rounded = master
   .replace(
     '<g id="tile">',

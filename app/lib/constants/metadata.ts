@@ -23,6 +23,12 @@ export const themeColor = '#ffffff'
 export const themeColors = { light: themeColor, dark: '#0c0a09' }
 export const appDescription =
   'Write notes, keep checklists, track your money and health, and share them with the people you choose.'
+export const siteUrl = 'https://catatsaja.ardeman.com'
+// Landscape picture for chat and social previews (`pnpm generate:og`).
+// A square icon is shown as a huge tile in those previews.
+const ogImage = `${siteUrl}/og.png`
+const ogImageAlt =
+  'Catat Saja: notes, checklists, money and health on the landing page'
 const manifest = '/site.webmanifest'
 export const githubUser = 'ardeman'
 export const githubRepository = 'project-catatsaja-reactrouter'
@@ -50,10 +56,53 @@ export const withAppMeta = (routeMeta: MetaDescriptor[]): MetaDescriptor[] => [
   ...appMeta,
 ]
 
+// Open Graph and Twitter tags so a pasted link shows the title, the
+// description and the landscape picture, not the square app icon.
+const linkPreviewMeta = (
+  title: string,
+  description: string,
+  url: string,
+): MetaDescriptor[] => [
+  { property: 'og:type', content: 'website' },
+  { property: 'og:site_name', content: appName },
+  { property: 'og:url', content: url },
+  { property: 'og:title', content: title },
+  { property: 'og:description', content: description },
+  { property: 'og:image', content: ogImage },
+  { property: 'og:image:type', content: 'image/png' },
+  { property: 'og:image:width', content: '1200' },
+  { property: 'og:image:height', content: '630' },
+  { property: 'og:image:alt', content: ogImageAlt },
+  { name: 'twitter:card', content: 'summary_large_image' },
+  { name: 'twitter:title', content: title },
+  { name: 'twitter:description', content: description },
+  { name: 'twitter:image', content: ogImage },
+]
+
+// Title, description, canonical URL and link-preview tags for a public page.
+export const withPageMeta = ({
+  title,
+  description,
+  path,
+}: {
+  title: string
+  description: string
+  path: string
+}): MetaDescriptor[] => {
+  const url = `${siteUrl}${path === '/' ? '/' : path}`
+  return withAppMeta([
+    { title },
+    { name: 'description', content: description },
+    { tagName: 'link', rel: 'canonical', href: url },
+    ...linkPreviewMeta(title, description, url),
+  ])
+}
+
 export const meta: MetaFunction = () =>
   withAppMeta([
     { title: appName },
     { name: 'description', content: appDescription },
+    ...linkPreviewMeta(appName, appDescription, `${siteUrl}/`),
   ])
 
 export const links: LinksFunction = () => [

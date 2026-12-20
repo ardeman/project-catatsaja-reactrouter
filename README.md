@@ -148,6 +148,7 @@ When developing against Firebase with App Check enabled, create a debug token in
 | Format                                                                                                                        | `pnpm format`                                             |
 | Regenerate `public/site.webmanifest` from `scripts/generate-manifest.mjs` and `app/lib/constants/metadata.ts`                 | `pnpm generate:manifest`                                  |
 | Redraw every icon in `public/` (PNGs, `favicon.ico`, `logo.svg`) from `scripts/icon/logo.svg`, with Chrome through Playwright | `pnpm generate:icons`                                     |
+| Recapture `public/og.png`, the 1200×630 picture chat apps show for a pasted link (`pnpm preview` must be running)             | `pnpm generate:og`                                        |
 | Production build (includes the manifest)                                                                                      | `pnpm build`                                              |
 | Preview the production build                                                                                                  | `pnpm preview`                                            |
 | Build the Cloud Functions (`functions/src` to `functions/lib`)                                                                | `pnpm build:functions`                                    |

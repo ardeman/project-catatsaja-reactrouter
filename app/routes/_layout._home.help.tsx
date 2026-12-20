@@ -1,16 +1,14 @@
 import { MetaFunction } from 'react-router'
 
 import { HelpPage } from '~/components/pages/help'
-import { appName, withAppMeta } from '~/lib/constants/metadata'
+import { appName, withPageMeta } from '~/lib/constants/metadata'
 
 export const meta: MetaFunction = () =>
-  withAppMeta([
-    { title: `How to use · ${appName}` },
-    {
-      name: 'description',
-      content: `How to use ${appName}: notes, tasks, finances, health logs, medicines, sharing, encryption and the AI helpers.`,
-    },
-  ])
+  withPageMeta({
+    title: `How to use · ${appName}`,
+    description: `How to use ${appName}: notes, tasks, finances, health logs, medicines, sharing, encryption and the AI helpers.`,
+    path: '/help',
+  })
 
 const Help = () => <HelpPage />
 
