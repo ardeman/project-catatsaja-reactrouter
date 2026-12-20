@@ -83,6 +83,27 @@ export const releases: TRelease[] = [
           id: 'Di Cari akun, labelnya Plus hingga dan tanggal berakhirnya ada di bawahnya.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'On Manage site, maintenance is a switch in the overview. It opens the maintenance settings in a window instead of taking up a card, where a switch asks tabs older than this version to reload, in place of typing a version number.',
+          id: 'Di Kelola situs, perawatan jadi sakelar di ringkasan. Sakelarnya membuka pengaturan perawatan di jendela, tidak lagi memakai kartu sendiri. Di sana, sakelar meminta tab yang lebih lama dari versi ini memuat ulang, tanpa perlu mengetik nomor versi.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Date fields stretch to the width they have, like other fields, in finance filters, health entries, medicines and staff pages.',
+          id: 'Kolom tanggal kini melebar mengikuti ruang yang ada, seperti kolom lain, di filter keuangan, catatan kesehatan, obat, dan halaman staf.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'On Invite friends, Share now opens a list of apps (WhatsApp, Telegram, X, Facebook, email) in browsers that have no share sheet, instead of only copying the link.',
+          id: 'Di Undang teman, Bagikan kini membuka daftar aplikasi (WhatsApp, Telegram, X, Facebook, email) di browser yang tidak punya menu berbagi, tidak lagi hanya menyalin tautan.',
+        },
+      },
     ],
   },
   {

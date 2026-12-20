@@ -185,7 +185,7 @@ export const Account = (properties: {
                 setEnd()
               }}
             >
-              <div className="w-44">
+              <div className="min-w-44 flex-1">
                 <DatePicker
                   name="endsDate"
                   label={t('staff.plus.endsOn')}

@@ -9,9 +9,9 @@ import {
 } from '~/components/base/card'
 import { Hint } from '~/components/base/hint'
 import { Button } from '~/components/ui/button'
-import { useGetAppConfig } from '~/lib/hooks/use-get-app-config'
 import { useGetStaffOverview } from '~/lib/hooks/use-get-staff-overview'
 
+import { MaintenanceSwitch } from './maintenance'
 import { OverviewStack } from './overview-bars'
 
 const sum = (values: (number | undefined)[]) =>
@@ -22,7 +22,6 @@ const sum = (values: (number | undefined)[]) =>
 export const Overview = () => {
   const { t, i18n } = useTranslation()
   const { data, isLoading } = useGetStaffOverview(true)
-  const { data: config } = useGetAppConfig()
   const format = new Intl.NumberFormat(i18n.language).format
   const ai = isLoading
     ? '…'
@@ -110,12 +109,8 @@ export const Overview = () => {
             <dt className="text-sm text-muted-foreground">
               {t('staff.overview.maintenance')}
             </dt>
-            <dd className="text-2xl font-semibold">
-              {t(
-                config.maintenance
-                  ? 'staff.overview.maintenanceOn'
-                  : 'staff.overview.maintenanceOff',
-              )}
+            <dd className="mt-1">
+              <MaintenanceSwitch />
             </dd>
           </div>
           <div>

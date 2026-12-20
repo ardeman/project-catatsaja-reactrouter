@@ -1614,7 +1614,9 @@
       "message": "Message",
       "until": "Expected end",
       "time": "Time",
-      "minAppVersion": "Oldest app version allowed",
+      "requireVersion": "Reload tabs older than version {{version}}",
+      "requireVersionHint": "Turn this on after a release that changes how data is stored, once this tab runs that release, so tabs left open on an older one can't write the old format. Otherwise leave it off.",
+      "requireVersionNow": "Tabs older than version {{version}} are already asked to reload.",
       "turnOn": "Turn maintenance on",
       "turnOff": "Turn maintenance off"
     },
@@ -2518,6 +2520,13 @@
     "share": "Share",
     "copy": "Copy link",
     "copied": "Invite link copied.",
+    "targets": {
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "x": "X",
+      "facebook": "Facebook",
+      "email": "Email"
+    },
     "shareTitle": "Catat Saja",
     "shareText": "Try Catat Saja. From this link, we each get 7 days of Plus after your email is verified.",
     "rewardsTitle": "Your rewards",

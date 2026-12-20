@@ -311,7 +311,7 @@ export const HealthEntryForm = ({
           className="grid gap-3"
         >
           <div className="flex flex-wrap items-start gap-2.5">
-            <div className="w-44">
+            <div className="min-w-44 flex-1">
               <DatePicker
                 name="date"
                 label={t(
@@ -321,7 +321,7 @@ export const HealthEntryForm = ({
               />
             </div>
             {kind === 'period' ? (
-              <div className="w-44">
+              <div className="min-w-44 flex-1">
                 <DatePicker
                   name="end"
                   label={t('health.form.end')}

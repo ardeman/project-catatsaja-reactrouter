@@ -12,11 +12,42 @@ import {
 } from '~/components/base/card'
 import { Hint } from '~/components/base/hint'
 import { useScreenGuide } from '~/components/base/screen-guide'
+import { Button as UIButton } from '~/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
 import { useAuthUser } from '~/lib/hooks/use-auth-user'
 import { useDocumentTitle } from '~/lib/hooks/use-document-title'
 import { useToast } from '~/lib/hooks/use-toast'
 import { getErrorMessage } from '~/lib/utils/firebase-error'
 import { referralLink } from '~/lib/utils/referral'
+
+const shareTargets = (link: string, title: string, text: string) => {
+  const url = encodeURIComponent(link)
+  const message = encodeURIComponent(text)
+  return [
+    {
+      key: 'whatsapp',
+      href: `https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`,
+    },
+    {
+      key: 'telegram',
+      href: `https://t.me/share/url?url=${url}&text=${message}`,
+    },
+    { key: 'x', href: `https://x.com/intent/post?text=${message}&url=${url}` },
+    {
+      key: 'facebook',
+      href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+    },
+    {
+      key: 'email',
+      href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${link}`)}`,
+    },
+  ] as const
+}
 
 const rupiah = (language: string, amount: number) =>
   new Intl.NumberFormat(language, {
@@ -33,6 +64,9 @@ export const ReferralPage = () => {
   useScreenGuide('referral')
   const [data, setData] = useState<TMyReferral>()
   const [isLoading, setIsLoading] = useState(true)
+  // Firefox and some desktop browsers have no share sheet: a menu of apps
+  // takes its place.
+  const [canShareNatively] = useState(() => 'share' in navigator)
 
   useEffect(() => {
     if (!user) return
@@ -74,10 +108,6 @@ export const ReferralPage = () => {
 
   const share = async () => {
     if (!link) return
-    if (!navigator.share) {
-      await copy()
-      return
-    }
     try {
       await navigator.share({
         title: t('referral.shareTitle'),
@@ -113,15 +143,53 @@ export const ReferralPage = () => {
             {isLoading ? t('loading') : link || '—'}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              onClick={() => void share()}
-              disabled={!link}
-              data-guide="referral-share"
-            >
-              <Share2 />
-              {t('referral.share')}
-            </Button>
+            {canShareNatively ? (
+              <Button
+                type="button"
+                onClick={() => void share()}
+                disabled={!link}
+                data-guide="referral-share"
+              >
+                <Share2 />
+                {t('referral.share')}
+              </Button>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <UIButton
+                    type="button"
+                    disabled={!link}
+                    data-guide="referral-share"
+                  >
+                    <Share2 />
+                    {t('referral.share')}
+                  </UIButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  className="glass-surface"
+                >
+                  {shareTargets(
+                    link,
+                    t('referral.shareTitle'),
+                    t('referral.shareText'),
+                  ).map(({ key, href }) => (
+                    <DropdownMenuItem
+                      key={key}
+                      asChild
+                    >
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t(`referral.targets.${key}`)}
+                      </a>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <Button
               type="button"
               variant="secondary"

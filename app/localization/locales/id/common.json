@@ -1614,7 +1614,9 @@
       "message": "Pesan",
       "until": "Perkiraan selesai",
       "time": "Jam",
-      "minAppVersion": "Versi aplikasi tertua yang diizinkan",
+      "requireVersion": "Muat ulang tab yang lebih lama dari versi {{version}}",
+      "requireVersionHint": "Nyalakan setelah rilis yang mengubah cara data disimpan, setelah tab ini memakai rilis itu, supaya tab yang masih terbuka di versi lama tidak menulis format lama. Selain itu, biarkan mati.",
+      "requireVersionNow": "Tab yang lebih lama dari versi {{version}} sudah diminta memuat ulang.",
       "turnOn": "Nyalakan perawatan",
       "turnOff": "Matikan perawatan"
     },
@@ -2518,6 +2520,13 @@
     "share": "Bagikan",
     "copy": "Salin tautan",
     "copied": "Tautan undangan disalin.",
+    "targets": {
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "x": "X",
+      "facebook": "Facebook",
+      "email": "Email"
+    },
     "shareTitle": "Catat Saja",
     "shareText": "Coba Catat Saja. Dari tautan ini, kita berdua mendapat 7 hari Plus setelah emailmu terverifikasi.",
     "rewardsTitle": "Hadiahmu",

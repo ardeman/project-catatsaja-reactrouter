@@ -218,7 +218,7 @@ export const MedicationForm = ({
                 label={t('health.medications.form.everyDays')}
               />
             </div>
-            <div className="w-44">
+            <div className="min-w-44 flex-1">
               <DatePicker
                 name="start"
                 label={t('health.medications.form.start')}
@@ -270,7 +270,7 @@ export const MedicationForm = ({
               </div>
             )}
             {course === 'until' && (
-              <div className="w-44">
+              <div className="min-w-44 flex-1">
                 <DatePicker
                   name="until"
                   label={t('health.medications.form.until')}
