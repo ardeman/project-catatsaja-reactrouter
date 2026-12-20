@@ -815,11 +815,14 @@ describe('sharing and finance storage', () => {
       .click()
     await yasmin.page.getByRole('button', { name: 'Cancel' }).click()
 
-    const card = yasmin.page.locator('section').filter({ hasText: 'Recurring' })
+    const card = yasmin.page
+      .locator('section')
+      .filter({ has: yasmin.page.getByRole('heading', { name: 'Recurring' }) })
     await card.getByText('Yasmin rent').waitFor({ timeout: 15_000 })
     await yasmin.page.getByRole('button', { name: /Notifications/ }).click()
     await yasmin.page.getByText('Recurring due').waitFor({ timeout: 15_000 })
     await yasmin.page.getByRole('link', { name: /Yasmin book/ }).click()
+    await yasmin.page.getByRole('dialog').waitFor({ state: 'hidden' })
     await card.getByText('Yasmin rent').waitFor({ timeout: 15_000 })
     await card.getByLabel('Amount of Yasmin rent').fill('2100000')
     await card.getByRole('button', { name: 'Add', exact: true }).click()
