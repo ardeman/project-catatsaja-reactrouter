@@ -1,15 +1,42 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { appName } from '~/lib/constants/metadata'
 import { getRandomIndex } from '~/lib/utils/parser'
 import { cn } from '~/lib/utils/shadcn'
 
-import { icons } from './constant'
+import { featureIconCount, icons } from './constant'
 import { TProperties } from './type'
 
 // Must match --animate-rotate in app/styles/tailwind.css.
 const cycleMs = 3000
+const firstIconStyleId = 'loading-icon-first'
+
+// The HTML built ahead of time always holds the same markup, so the first
+// icon (one of the feature icons) is picked here, before the first paint,
+// and React carries it on.
+const firstIconScript = `(() => {
+  if (document.getElementById('${firstIconStyleId}')) return
+  const index = Math.floor(Math.random() * ${featureIconCount})
+  const style = document.createElement('style')
+  style.id = '${firstIconStyleId}'
+  style.dataset.index = index
+  style.textContent = '[data-loading-icon]{display:none!important}[data-loading-icon="' + index + '"]{display:block!important}'
+  document.head.append(style)
+})()`
+
+const noSubscribe = () => () => {}
+
+const takeFirstIcon = () => {
+  const style = document.querySelector<HTMLStyleElement>(`#${firstIconStyleId}`)
+  if (!style) return Math.floor(Math.random() * icons.length)
+  style.remove()
+  const index = Number(style.dataset.index)
+  return Number.isSafeInteger(index) && index >= 0 && index < icons.length
+    ? index
+    : 0
+}
+
 // Startup replaces the spinner several times. A slow device can leave a
 // gap of more than a few milliseconds between those mounts. Keep one cycle
 // across that gap, and start over once loading has ended.
@@ -56,7 +83,7 @@ const startSession = (animated: HTMLDivElement | null) => {
   const elapsed = animationElapsed(animated)
   const current: TSession = {
     startedAt: performance.now() - elapsed,
-    iconIndex: 0,
+    iconIndex: takeFirstIcon(),
     cyclesApplied: 0,
     mounts: 0,
   }
@@ -69,7 +96,11 @@ export const LoadingSpinner = (properties: TProperties) => {
   const { t } = useTranslation()
   const animatedReference = useRef<HTMLDivElement>(null)
   const [counter, setCounter] = useState(0)
-  const Icon = icons[counter]
+  const isServerHtml = useSyncExternalStore(
+    noSubscribe,
+    () => false,
+    () => true,
+  )
 
   useLayoutEffect(() => {
     const animated = animatedReference.current
@@ -125,6 +156,9 @@ export const LoadingSpinner = (properties: TProperties) => {
         classname,
       )}
     >
+      {isServerHtml && (
+        <script dangerouslySetInnerHTML={{ __html: firstIconScript }} />
+      )}
       <div
         aria-hidden="true"
         className="absolute flex h-24 w-24 flex-col items-center justify-center"
@@ -133,7 +167,13 @@ export const LoadingSpinner = (properties: TProperties) => {
           ref={animatedReference}
           className="flex h-48 w-24 origin-bottom animate-rotate justify-center text-5xl motion-reduce:animate-none"
         >
-          <Icon />
+          {icons.map((Icon, index) => (
+            <Icon
+              key={index}
+              data-loading-icon={index}
+              className={cn(index !== counter && 'hidden')}
+            />
+          ))}
         </div>
         <span className="absolute bottom-0 text-base font-semibold whitespace-nowrap">
           {appName}
