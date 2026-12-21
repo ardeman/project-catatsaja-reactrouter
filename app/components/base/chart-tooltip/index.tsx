@@ -17,13 +17,23 @@ type TProperties = {
 }
 
 const TOOLTIP_WIDTH = 224
+const MIN_WIDTH = 136
+const GAP = 12
 
 // A chart's hover and keyboard readout of one point, with each label above
 // its amount so long currencies and translated labels don't compete for space.
+// It sits beside the point, on the roomier side, so the point stays visible.
 export const ChartTooltip = ({ title, rows, x, width }: TProperties) => {
-  const tooltipWidth = Math.min(TOOLTIP_WIDTH, width)
+  const spaceRight = width - x - GAP
+  const spaceLeft = x - GAP
+  const isRight = spaceRight >= spaceLeft
+  const tooltipWidth = Math.min(
+    TOOLTIP_WIDTH,
+    Math.max(isRight ? spaceRight : spaceLeft, MIN_WIDTH),
+    width,
+  )
   const left = Math.min(
-    Math.max(x - tooltipWidth / 2, 0),
+    Math.max(isRight ? x + GAP : x - GAP - tooltipWidth, 0),
     Math.max(width - tooltipWidth, 0),
   )
   return (

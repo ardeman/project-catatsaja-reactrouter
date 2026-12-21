@@ -2,7 +2,6 @@ import { X } from 'lucide-react'
 import { PointerEvent, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ChartTooltip } from '~/components/base/chart-tooltip'
 import { LoadingSpinner } from '~/components/base/loading-spinner'
 import { Button } from '~/components/ui/button'
 import { useChartCursor } from '~/lib/hooks/use-chart-cursor'
@@ -119,37 +118,63 @@ export const OverviewHistoryChart = ({
     setIndex(nearest)
   }
 
-  const tooltipRows = active
-    ? [
-        ...series.map((item, position) => ({
-          label: item.label,
-          value: format(active.values[position] ?? 0),
-          color: item.color,
-        })),
-        ...(isStacked ? [{ label, value: format(sumOf(active.values)) }] : []),
-      ]
-    : []
+  const seriesTotals = series.map((_, position) =>
+    sumOf(points.map((point) => point.values[position] ?? 0)),
+  )
+  const shown = (value: number) => (isLoading ? '…' : format(value))
 
   return (
     <div className="grid gap-3 rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
       <div className="flex items-start justify-between gap-2">
-        <div className="grid gap-0.5">
-          <p className="flex items-center gap-1.5 text-sm font-medium">
-            {!isStacked && series[0] && (
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full"
-                style={{ backgroundColor: series[0].color }}
-              />
-            )}
-            <span>{label}</span>
-            <span className="font-semibold tabular-nums">
-              {isLoading ? '…' : format(total)}
-            </span>
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t('staff.overview.last30Days')}
-          </p>
+        <div
+          role="status"
+          aria-live="polite"
+          className="grid gap-1.5"
+        >
+          <div className="grid gap-0.5">
+            <p className="flex items-center gap-1.5 text-sm font-medium">
+              {!isStacked && series[0] && (
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: series[0].color }}
+                />
+              )}
+              <span>{label}</span>
+              <span className="font-semibold tabular-nums">
+                {shown(active ? sumOf(active.values) : total)}
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {active
+                ? longDate.format(Date.parse(`${active.date}T00:00:00Z`))
+                : t('staff.overview.last30Days')}
+            </p>
+          </div>
+          {isStacked && (
+            <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+              {series.map((item, position) => (
+                <li
+                  key={item.key}
+                  className="flex items-center gap-1.5"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="text-muted-foreground">{item.label}</span>
+                  <span className="font-semibold tabular-nums">
+                    {shown(
+                      active
+                        ? (active.values[position] ?? 0)
+                        : seriesTotals[position],
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <Button
           type="button"
@@ -303,14 +328,6 @@ export const OverviewHistoryChart = ({
                 onPointerDown={handlePointer}
               />
             </svg>
-          )}
-          {active && index !== undefined && (
-            <ChartTooltip
-              title={longDate.format(Date.parse(`${active.date}T00:00:00Z`))}
-              rows={tooltipRows}
-              x={xCenter(index)}
-              width={width}
-            />
           )}
         </div>
       )}

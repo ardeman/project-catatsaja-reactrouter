@@ -37,6 +37,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'In finance and health charts, the details of the point you hover or tap now appear beside it instead of covering it.',
+          id: 'Di grafik keuangan dan kesehatan, rincian titik yang kamu arahkan atau ketuk sekarang muncul di sampingnya, tidak lagi menutupinya.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'Opening the app, the loading screen starts with a picture of notes, tasks, finances or health, chosen at random, instead of always the same one.',
           id: 'Saat membuka aplikasi, layar memuat dimulai dengan gambar catatan, tugas, keuangan, atau kesehatan secara acak, bukan selalu gambar yang sama.',
         },
