@@ -22,28 +22,45 @@ export const useLiveData = <T>(
   useEffect(() => {
     if (!isEnabled) return
     let isCurrent = true
+    let shouldRetry = false
     let unsubscribe: (() => void) | undefined
     const receive = (value: T | undefined) => {
       if (!isCurrent) return
       setReceived({ subscribe, data: value })
     }
     const listen = async () => {
+      shouldRetry = false
+      unsubscribe?.()
+      unsubscribe = undefined
       try {
         const user = auth?.currentUser ?? (await waitForAuth())
         if (!isCurrent) return
         if (!user) {
+          shouldRetry = true
           receive(emptyData)
           return
         }
-        unsubscribe = subscribe(user.uid, receive, () => receive(emptyData))
+        unsubscribe = subscribe(user.uid, receive, () => {
+          shouldRetry = true
+          receive(emptyData)
+        })
       } catch {
+        shouldRetry = true
         receive(emptyData)
       }
     }
+    const retryIfNeeded = () => {
+      if (!shouldRetry || document.visibilityState !== 'visible') return
+      void listen()
+    }
     void listen()
+    document.addEventListener('visibilitychange', retryIfNeeded)
+    addEventListener('online', retryIfNeeded)
     return () => {
       isCurrent = false
       unsubscribe?.()
+      document.removeEventListener('visibilitychange', retryIfNeeded)
+      removeEventListener('online', retryIfNeeded)
     }
   }, [subscribe, emptyData, isEnabled])
 

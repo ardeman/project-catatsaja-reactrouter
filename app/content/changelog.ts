@@ -21,6 +21,13 @@ export const releases: TRelease[] = [
     },
     changes: [
       {
+        kind: 'fixed',
+        text: {
+          en: 'Reopening an unloaded browser tab now retries loading your items and profile automatically instead of staying empty.',
+          id: 'Membuka kembali tab browser yang sempat dinonaktifkan sekarang otomatis mencoba memuat ulang item dan profilmu alih-alih tetap kosong.',
+        },
+      },
+      {
         kind: 'new',
         text: {
           en: 'On Manage site, hovering a bar or label in Overview highlights it, and clicking it opens a 30-day chart for that item.',
