@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { PointerEvent } from 'react'
+import { PointerEvent, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChartTooltip } from '~/components/base/chart-tooltip'
@@ -9,14 +9,21 @@ import { useChartCursor } from '~/lib/hooks/use-chart-cursor'
 import { useElementWidth } from '~/lib/hooks/use-element-width'
 import { cn } from '~/lib/utils/shadcn'
 
+type TOverviewChartSeries = {
+  key: string
+  label: string
+  color: string
+}
+
 type TOverviewChartPoint = {
   date: string
-  value: number
+  // One value per series, in the same order, stacked from the bottom.
+  values: number[]
 }
 
 type TProperties = {
   label: string
-  color: string
+  series: TOverviewChartSeries[]
   points: TOverviewChartPoint[]
   isLoading: boolean
   onClose: () => void
@@ -27,6 +34,7 @@ const TOP = 10
 const AXIS_BAND = 22
 const LEFT = 32
 const RIGHT = 8
+const SEGMENT_GAP = 1
 
 const integerTicks = (maxValue: number) => {
   const max = Math.max(maxValue, 1)
@@ -44,22 +52,28 @@ const integerTicks = (maxValue: number) => {
   return ticks
 }
 
+const sumOf = (values: number[]) =>
+  values.reduce((total, value) => total + value, 0)
+
 export const OverviewHistoryChart = ({
   label,
-  color,
+  series,
   points,
   isLoading,
   onClose,
 }: TProperties) => {
   const { t, i18n } = useTranslation()
+  const clipPrefix = useId()
   const { reference, width } = useElementWidth<HTMLDivElement>()
   const { index, setIndex, focusProps } = useChartCursor(points.length)
   const format = new Intl.NumberFormat(i18n.language).format
+  const isStacked = series.length > 1
   let total = 0
   let max = 0
   for (const point of points) {
-    total += point.value
-    if (point.value > max) max = point.value
+    const dayTotal = sumOf(point.values)
+    total += dayTotal
+    if (dayTotal > max) max = dayTotal
   }
   const ticks = integerTicks(max)
   const top = ticks.at(-1) ?? 1
@@ -105,16 +119,29 @@ export const OverviewHistoryChart = ({
     setIndex(nearest)
   }
 
+  const tooltipRows = active
+    ? [
+        ...series.map((item, position) => ({
+          label: item.label,
+          value: format(active.values[position] ?? 0),
+          color: item.color,
+        })),
+        ...(isStacked ? [{ label, value: format(sumOf(active.values)) }] : []),
+      ]
+    : []
+
   return (
     <div className="grid gap-3 rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="grid gap-0.5">
           <p className="flex items-center gap-1.5 text-sm font-medium">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full"
-              style={{ backgroundColor: color }}
-            />
+            {!isStacked && series[0] && (
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full"
+                style={{ backgroundColor: series[0].color }}
+              />
+            )}
             <span>{label}</span>
             <span className="font-semibold tabular-nums">
               {isLoading ? '…' : format(total)}
@@ -181,27 +208,56 @@ export const OverviewHistoryChart = ({
               })}
 
               {points.map((point, position) => {
-                const barHeight =
-                  point.value > 0
-                    ? Math.max(TOP + PLOT_HEIGHT - y(point.value), 2)
-                    : 0
-                const barY = TOP + PLOT_HEIGHT - barHeight
+                const dayTotal = sumOf(point.values)
+                if (dayTotal <= 0) return null
+                const barHeight = Math.max(TOP + PLOT_HEIGHT - y(dayTotal), 2)
                 const barX = xCenter(position) - barWidth / 2
                 const isActive = index === position
+                const clipId = `${clipPrefix}-${position}`
+                let bottom = TOP + PLOT_HEIGHT
                 return (
-                  <rect
+                  <g
                     key={point.date}
-                    x={barX}
-                    y={barY}
-                    width={barWidth}
-                    height={barHeight}
-                    rx={Math.min(2, barWidth / 2)}
-                    style={{ fill: color }}
                     className={cn(
                       'transition-opacity duration-150',
                       index !== undefined && !isActive && 'opacity-35',
                     )}
-                  />
+                  >
+                    <clipPath id={clipId}>
+                      <rect
+                        x={barX}
+                        y={TOP + PLOT_HEIGHT - barHeight}
+                        width={barWidth}
+                        height={barHeight}
+                        rx={Math.min(2, barWidth / 2)}
+                      />
+                    </clipPath>
+                    <g clipPath={`url(#${clipId})`}>
+                      {series.map((item, order) => {
+                        const value = point.values[order] ?? 0
+                        if (value <= 0) return null
+                        const segment = (value / dayTotal) * barHeight
+                        const segmentY = bottom - segment
+                        bottom = segmentY
+                        const isTop = point.values
+                          .slice(order + 1)
+                          .every((next) => next <= 0)
+                        return (
+                          <rect
+                            key={item.key}
+                            x={barX}
+                            y={segmentY}
+                            width={barWidth}
+                            height={Math.max(
+                              segment - (isTop ? 0 : SEGMENT_GAP),
+                              0,
+                            )}
+                            style={{ fill: item.color }}
+                          />
+                        )
+                      })}
+                    </g>
+                  </g>
                 )
               })}
 
@@ -251,13 +307,7 @@ export const OverviewHistoryChart = ({
           {active && index !== undefined && (
             <ChartTooltip
               title={longDate.format(Date.parse(`${active.date}T00:00:00Z`))}
-              rows={[
-                {
-                  label,
-                  value: format(active.value),
-                  color,
-                },
-              ]}
+              rows={tooltipRows}
               x={xCenter(index)}
               width={width}
             />

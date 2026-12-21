@@ -30,8 +30,8 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'On Manage site, hovering a bar or label in Overview highlights it, and clicking it opens a 30-day chart for that item.',
-          id: 'Di Kelola situs, mengarahkan kursor ke batang atau label di Ringkasan menyorotnya, dan mengekliknya membuka grafik 30 hari terakhir.',
+          en: 'On Manage site, hovering a bar or label in Overview highlights it, and clicking it opens a 30-day chart for that item. Clicking a group, such as Content, stacks its items in one chart.',
+          id: 'Di Kelola situs, mengarahkan kursor ke batang atau label di Ringkasan menyorotnya, dan mengekliknya membuka grafik 30 hari terakhir. Mengeklik grup, seperti Konten, menumpuk item-itemnya dalam satu grafik.',
         },
       },
       {

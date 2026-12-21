@@ -24,14 +24,14 @@ const sum = (values: (number | undefined)[]) =>
     ? values.reduce((total, value) => total + value, 0)
     : undefined
 
+type TStaffOverviewPart = Exclude<TStaffOverviewMetric, 'accounts' | 'content'>
+
 const dayGetters: Record<
-  TStaffOverviewMetric,
+  TStaffOverviewPart,
   (day: TStaffOverviewDay) => number
 > = {
-  accounts: (day) => day.accounts,
   plus: (day) => day.plus,
   withoutPlus: (day) => day.withoutPlus,
-  content: (day) => day.notes + day.tasks + day.finances + day.healthLogs,
   notes: (day) => day.notes,
   tasks: (day) => day.tasks,
   books: (day) => day.finances,
@@ -39,8 +39,18 @@ const dayGetters: Record<
   ai: (day) => day.ai,
 }
 
-const dayValue = (day: TStaffOverviewDay, metric: TStaffOverviewMetric) =>
-  dayGetters[metric](day)
+// A group's chart stacks its parts, in the order of its bar above.
+const metricParts: Record<TStaffOverviewMetric, TStaffOverviewPart[]> = {
+  accounts: ['plus', 'withoutPlus'],
+  plus: ['plus'],
+  withoutPlus: ['withoutPlus'],
+  content: ['notes', 'tasks', 'books', 'health'],
+  notes: ['notes'],
+  tasks: ['tasks'],
+  books: ['books'],
+  health: ['health'],
+  ai: ['ai'],
+}
 
 export const Overview = () => {
   const { t, i18n } = useTranslation()
@@ -195,11 +205,16 @@ export const Overview = () => {
         {selectedMetric && (
           <OverviewHistoryChart
             label={metricMeta[selectedMetric].label}
-            color={metricMeta[selectedMetric].color}
+            series={metricParts[selectedMetric].map((part) => ({
+              key: part,
+              ...metricMeta[part],
+            }))}
             isLoading={isHistoryLoading}
             points={(history?.days ?? []).map((day) => ({
               date: day.date,
-              value: dayValue(day, selectedMetric),
+              values: metricParts[selectedMetric].map((part) =>
+                dayGetters[part](day),
+              ),
             }))}
             onClose={() => setSelectedMetric(undefined)}
           />
