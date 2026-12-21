@@ -103,6 +103,33 @@ export type TStaffOverview = {
   ai?: number
 }
 
+export type TStaffOverviewMetric =
+  | 'accounts'
+  | 'plus'
+  | 'withoutPlus'
+  | 'content'
+  | 'notes'
+  | 'tasks'
+  | 'books'
+  | 'health'
+  | 'ai'
+
+export type TStaffOverviewDay = {
+  date: string
+  accounts: number
+  plus: number
+  withoutPlus: number
+  notes: number
+  tasks: number
+  finances: number
+  healthLogs: number
+  ai: number
+}
+
+export type TStaffOverviewHistory = {
+  days: TStaffOverviewDay[]
+}
+
 export type TStaffAudit = {
   id: string
   action: string

@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-21',
+    title: {
+      en: '30-day overview chart',
+      id: 'Grafik ringkasan 30 hari',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'On Manage site, hovering a bar or label in Overview highlights it, and clicking it opens a 30-day chart for that item.',
+          id: 'Di Kelola situs, mengarahkan kursor ke batang atau label di Ringkasan menyorotnya, dan mengekliknya membuka grafik 30 hari terakhir.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-20',
     title: {
       en: 'Trash, a backup file, due dates, bill reminders',

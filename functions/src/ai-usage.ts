@@ -17,6 +17,7 @@ const features = new Set([
 ])
 
 const monthOf = (date: Date) => date.toISOString().slice(0, 7)
+const dayOf = (date: Date) => date.toISOString().slice(0, 10)
 
 export const recordAiUse = onCall(async (request: CallableRequest) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in required')
@@ -24,8 +25,10 @@ export const recordAiUse = onCall(async (request: CallableRequest) => {
   if (typeof feature !== 'string' || !features.has(feature))
     throw new HttpsError('invalid-argument', 'Unknown AI feature')
 
+  const now = new Date()
   const reference = getFirestore().doc(`aiUsage/${request.auth.uid}`)
-  const month = monthOf(new Date())
+  const dailyReference = getFirestore().doc(`aiUsageDaily/${dayOf(now)}`)
+  const month = monthOf(now)
   await getFirestore().runTransaction(async (transaction) => {
     const snapshot = await transaction.get(reference)
     const isSameMonth = snapshot.get('month') === month
@@ -40,6 +43,11 @@ export const recordAiUse = onCall(async (request: CallableRequest) => {
         lastUsedAt: FieldValue.serverTimestamp(),
         [feature]: (Number(snapshot.get(feature)) || 0) + 1,
       },
+      { merge: true },
+    )
+    transaction.set(
+      dailyReference,
+      { count: FieldValue.increment(1) },
       { merge: true },
     )
   })

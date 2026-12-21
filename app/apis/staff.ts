@@ -8,6 +8,7 @@ import {
   TStaffAccountSort,
   TStaffLookup,
   TStaffOverview,
+  TStaffOverviewHistory,
 } from '~/lib/types/staff'
 
 const call = async <TRequest, TResponse>(name: string, data: TRequest) => {
@@ -29,6 +30,9 @@ export const listStaffAccounts = (request: {
 
 export const getStaffOverview = () =>
   call<Record<string, never>, TStaffOverview>('staffOverview', {})
+
+export const getStaffOverviewHistory = () =>
+  call<Record<string, never>, TStaffOverviewHistory>('staffOverviewHistory', {})
 
 export const setStaffPlus = (request: {
   uid: string

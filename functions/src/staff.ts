@@ -641,6 +641,102 @@ export const staffOverview = onCall(async (request) => {
   }
 })
 
+const OVERVIEW_HISTORY_DAYS = 30
+
+const utcDateKey = (date: Date) => date.toISOString().slice(0, 10)
+
+const recentUtcDates = (days: number, now = new Date()) => {
+  const end = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  )
+  const dates: string[] = []
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const day = new Date(end)
+    day.setUTCDate(end.getUTCDate() - offset)
+    dates.push(utcDateKey(day))
+  }
+  return dates
+}
+
+const collectionDailyCounts = async (
+  collection: string,
+  since: Timestamp,
+  byDate: Map<string, Record<string, number>>,
+  field: string,
+) => {
+  const snapshot = await database()
+    .collection(collection)
+    .where('createdAt', '>=', since)
+    .select('createdAt', 'deletedAt')
+    .get()
+  for (const document_ of snapshot.docs) {
+    if (document_.get('deletedAt')) continue
+    const createdAt = document_.get('createdAt')
+    if (!(createdAt instanceof Timestamp)) continue
+    const bucket = byDate.get(utcDateKey(createdAt.toDate()))
+    if (bucket) bucket[field] += 1
+  }
+}
+
+export const staffOverviewHistory = onCall(async (request) => {
+  await requireOwner(request)
+  const dates = recentUtcDates(OVERVIEW_HISTORY_DAYS)
+  const since = Timestamp.fromDate(new Date(`${dates[0]}T00:00:00.000Z`))
+  const byDate = new Map(
+    dates.map((date) => [
+      date,
+      {
+        accounts: 0,
+        plus: 0,
+        withoutPlus: 0,
+        notes: 0,
+        tasks: 0,
+        finances: 0,
+        healthLogs: 0,
+        ai: 0,
+      },
+    ]),
+  )
+
+  const [usersSnapshot, aiDailyDocuments] = await Promise.all([
+    database()
+      .collection('users')
+      .where('createdAt', '>=', since)
+      .select('createdAt', 'plan')
+      .get(),
+    database().getAll(
+      ...dates.map((date) => database().doc(`aiUsageDaily/${date}`)),
+    ),
+    collectionDailyCounts('notes', since, byDate, 'notes'),
+    collectionDailyCounts('tasks', since, byDate, 'tasks'),
+    collectionDailyCounts('finances', since, byDate, 'finances'),
+    collectionDailyCounts('healthLogs', since, byDate, 'healthLogs'),
+  ])
+
+  for (const document_ of usersSnapshot.docs) {
+    const createdAt = document_.get('createdAt')
+    if (!(createdAt instanceof Timestamp)) continue
+    const bucket = byDate.get(utcDateKey(createdAt.toDate()))
+    if (!bucket) continue
+    bucket.accounts += 1
+    if (document_.get('plan') === 'plus') bucket.plus += 1
+    else bucket.withoutPlus += 1
+  }
+
+  for (const [index, document_] of aiDailyDocuments.entries()) {
+    const bucket = byDate.get(dates[index])
+    if (bucket && document_.exists)
+      bucket.ai = Number(document_.get('count')) || 0
+  }
+
+  return {
+    days: dates.map((date) => ({
+      date,
+      ...byDate.get(date)!,
+    })),
+  }
+})
+
 export const staffSetPlus = onCall(async (request) => {
   const staff = await requireStaff(request)
   const body = asRecord(request.data)

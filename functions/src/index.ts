@@ -38,6 +38,7 @@ export {
   staffListAccounts,
   staffLookup,
   staffOverview,
+  staffOverviewHistory,
   staffRevokePlus,
   staffSetAdmin,
   staffSetMaintenance,

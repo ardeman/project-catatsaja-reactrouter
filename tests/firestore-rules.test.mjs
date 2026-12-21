@@ -100,6 +100,13 @@ describe('users', () => {
     await assertFails(as(OWNER).doc(path).get())
     await assertFails(as(STRANGER).doc(path).get())
     await assertFails(as(OWNER).doc(path).delete())
+
+    const dailyPath = 'aiUsageDaily/2026-12-21'
+    await assertFails(as(OWNER).doc(dailyPath).set({ count: 1 }))
+    await seed(dailyPath, { count: 1 })
+    await assertFails(as(OWNER).doc(dailyPath).get())
+    await assertFails(as(STRANGER).doc(dailyPath).get())
+    await assertFails(as(OWNER).doc(dailyPath).delete())
   })
 
   test('nobody gives themselves Plus or changes when it ends', async () => {

@@ -374,6 +374,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /aiUsageDaily/{day} {
+      allow read, write: if false;
+    }
+
     match /notes/{noteId} {
       allow read: if canReadShared();
       allow create: if isValidNewShared();
