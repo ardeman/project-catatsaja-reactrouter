@@ -422,7 +422,7 @@ export const Share = (properties: TPermissions) => {
             <p className="text-xs text-muted-foreground">
               {t('form.user.recent')}
             </p>
-            <ul className="grid gap-0.5">
+            <ul className="-mx-2 grid gap-0.5">
               {suggestions.map((user) => (
                 <li key={user.uid}>
                   <button
@@ -430,14 +430,14 @@ export const Share = (properties: TPermissions) => {
                     onClick={() => handleChooseContact(user.email)}
                     className="flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   >
-                    <Avatar className="size-7">
+                    <Avatar className="size-9">
                       <AvatarImage src={user.photoURL} />
                       <AvatarFallback>
-                        <CircleUser className="size-5" />
+                        <CircleUser className="size-6" />
                       </AvatarFallback>
                     </Avatar>
                     <span className="grid min-w-0">
-                      <span className="truncate text-sm">
+                      <span className="truncate">
                         {user.displayName || user.email}
                       </span>
                       {user.displayName && (
