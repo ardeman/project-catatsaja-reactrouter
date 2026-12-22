@@ -16,6 +16,7 @@ import {
   dbListWhen,
   dbPatch,
   filePushKey,
+  keysOf,
   launch,
   newDevice,
   openSealed,
@@ -28,6 +29,7 @@ import {
   startApp,
   stopApp,
   uidOf,
+  verifyEmail,
   warmUpApp,
 } from './helpers.mjs'
 
@@ -324,6 +326,75 @@ describe('sharing and finance storage', () => {
     assert.equal(title, 'Nina weekend plans')
     await nina.context.close()
     await oki.context.close()
+  })
+
+  test('someone without an account is invited by email and gets the invitation once signed up', async () => {
+    const tari = await newDevice(browser)
+    await signUp(tari.page, 'Tari', 'tari@example.com')
+    await setUpEncryption(tari.page, 'tari passphrase 1')
+    const tariUid = await uidOf('tari@example.com')
+    const note = await createNote(tari.page, 'Tari reading list')
+
+    await tari.page
+      .getByRole('button', { name: 'Share', exact: true })
+      .first()
+      .click()
+    const dialog = tari.page.getByRole('dialog')
+    await dialog.locator('input[name=user]').fill('Umar@Example.com')
+    await dialog.locator('input[name=user]').press('Enter')
+    await dialog
+      .getByText(/Invite them: we.ll email them/)
+      .waitFor({ timeout: 15_000 })
+    await dialog.getByRole('combobox', { name: 'Choose access' }).click()
+    await tari.page.getByRole('option', { name: 'Read and write' }).click()
+    await dialog.getByRole('button', { name: 'Invite', exact: true }).click()
+    await dialog.getByText(/Invited by email/).waitFor({ timeout: 15_000 })
+    await dialog.getByText('umar@example.com', { exact: true }).waitFor()
+
+    // Filed for the address, without the title (the server only emails).
+    const pendingPath = `pendingInvites/notes_${note}_umar@example.com`
+    const pending = await dbGetWhen(pendingPath, (fields) => !!fields)
+    assert.equal(pending.owner.stringValue, tariUid)
+    assert.equal(pending.permission.stringValue, 'write')
+    assert.equal(pending.lang.stringValue, 'en')
+    assert.ok(!JSON.stringify(pending).includes('Tari reading list'))
+
+    // Searching for them again says they are invited already.
+    await dialog.locator('input[name=user]').fill('umar@example.com')
+    await dialog.locator('input[name=user]').press('Enter')
+    await dialog.getByText(/already invited by email/).waitFor()
+    await tari.page.keyboard.press('Escape')
+
+    // Signing up with that address claims nothing until it is verified.
+    const umar = await newDevice(browser)
+    await signUp(umar.page, 'Umar', 'umar@example.com')
+    await setUpEncryption(umar.page, 'umar passphrase 1')
+    const umarUid = await uidOf('umar@example.com')
+    await umar.page.waitForTimeout(3000)
+    assert.ok(!(await dbGet(pendingPath)).uid, 'not claimed while unverified')
+    await verifyEmail(umarUid)
+    await umar.page.reload()
+
+    // Tari's app invites him as usual, with the note's key sealed for him,
+    // and the pending invite goes.
+    const invited = await dbGetWhen(
+      `notes/${note}`,
+      (fields) => JSON.stringify(fields?.invites ?? {}).includes(umarUid),
+      30_000,
+    )
+    assert.ok(keysOf(invited).includes(umarUid), 'key sealed for him')
+    assert.equal(await dbGetWhen(pendingPath, (fields) => !fields), undefined)
+
+    await acceptInvitation(umar.page, 'Tari reading list')
+    const accepted = await dbGetWhen(`notes/${note}`, (fields) =>
+      readersOf(fields).includes(umarUid),
+    )
+    const writers = (
+      accepted.permissions.mapValue.fields.write.arrayValue.values ?? []
+    ).map((value) => value.stringValue)
+    assert.ok(writers.includes(umarUid), 'read and write, as offered')
+    await tari.context.close()
+    await umar.context.close()
   })
 
   test('blocking stops invitations until unblocked', async () => {
@@ -908,7 +979,9 @@ describe('sharing and finance storage', () => {
     await page.locator('textarea[name=title]').fill('Bills')
     await page.locator('textarea[name=item]').fill('Pay rent')
     await page.getByRole('button', { name: 'Add', exact: true }).click()
-    await page.getByRole('checkbox', { name: 'Pay rent', exact: true }).waitFor()
+    await page
+      .getByRole('checkbox', { name: 'Pay rent', exact: true })
+      .waitFor()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.waitForURL(/\/tasks\/(?!create)/, { timeout: 30_000 })
     const id = page.url().split('/').pop()

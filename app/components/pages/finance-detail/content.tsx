@@ -166,6 +166,8 @@ export const Content = () => {
       >
         <Share
           path={`/finances/${selectedFinance?.id}`}
+          collection="finances"
+          id={selectedFinance?.id}
           write={financeData?.permissions?.write || []}
           read={financeData?.permissions?.read || []}
           invited={financeData?.invites}

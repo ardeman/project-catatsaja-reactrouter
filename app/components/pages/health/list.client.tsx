@@ -120,6 +120,8 @@ export const List = () => {
       >
         <Share
           path={`/health/${selectedHealthLog?.id}`}
+          collection="healthLogs"
+          id={selectedHealthLog?.id}
           write={sharedHealthLog?.permissions?.write || []}
           read={sharedHealthLog?.permissions?.read || []}
           invited={sharedHealthLog?.invites}

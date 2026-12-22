@@ -1,4 +1,5 @@
-// What push notifications say, in the language each device was filed with.
+// What push notifications say, in the language each device was filed with,
+// and the email to someone invited before they have an account.
 // The same words as the invitations in the app
 // (`app/localization/locales/*/common.json`, `invitations`).
 
@@ -54,6 +55,68 @@ export const invitationText = (lang: TLang, kind: TKind, name?: string) => {
     title: words.title,
     body: message.replace('{item}', () => kinds[lang][kind].untitled),
     detailed: message.replace('{item}', () => kinds[lang][kind].titled),
+  }
+}
+
+const inviteEmail = {
+  en: {
+    subject: '{name} shared {item} with you on Catat Saja',
+    intro: '{name} ({from}) shared {item} with you on Catat Saja.',
+    how: 'Sign up with this address, {email}, and the invitation will be waiting for you.',
+    button: 'Open Catat Saja',
+    ignore:
+      'You got this email because {name} typed your address. If you don’t know them, ignore it: nothing happens until you sign up.',
+  },
+  id: {
+    subject: '{name} membagikan {item} denganmu di Catat Saja',
+    intro: '{name} ({from}) membagikan {item} denganmu di Catat Saja.',
+    how: 'Daftar dengan alamat ini, {email}, dan undangannya sudah menunggumu.',
+    button: 'Buka Catat Saja',
+    ignore:
+      'Kamu menerima email ini karena {name} mengetik alamatmu. Kalau kamu tidak mengenalnya, abaikan saja: tidak terjadi apa-apa sampai kamu mendaftar.',
+  },
+}
+
+const escapeHtml = (text: string) =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+
+// The email to someone invited before they have an account. Names only the
+// kind of item: the server never sees an item's title.
+export const inviteEmailText = (
+  lang: TLang,
+  kind: TKind,
+  sender: { name?: string; email?: string },
+  email: string,
+  link: string,
+) => {
+  const words = inviteEmail[lang]
+  const name =
+    sender.name?.replaceAll(/[{}\r\n]/g, ' ').trim() || invitation[lang].someone
+  const fill = (template: string) =>
+    template
+      .replace('{name}', () => name)
+      .replace('{from}', () => sender.email ?? '')
+      .replace('{item}', () => kinds[lang][kind].untitled)
+      .replace('{email}', () => email)
+  const intro = fill(words.intro).replace(' ()', '')
+  const how = fill(words.how)
+  const ignore = fill(words.ignore)
+  return {
+    subject: fill(words.subject),
+    text: [intro, how, link, ignore].join('\n\n'),
+    html: [
+      '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#18181b;max-width:480px">',
+      `<p>${escapeHtml(intro)}</p>`,
+      `<p>${escapeHtml(how)}</p>`,
+      `<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#18181b;color:#ffffff;text-decoration:none">${escapeHtml(words.button)}</a></p>`,
+      `<p style="font-size:13px;color:#71717a">${escapeHtml(ignore)}</p>`,
+      '</div>',
+    ].join(''),
   }
 }
 

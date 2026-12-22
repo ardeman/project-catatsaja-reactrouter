@@ -356,6 +356,194 @@ describe('userLookup', () => {
   })
 })
 
+describe('pendingInvites', () => {
+  const email = 'new.person@example.com'
+  const id = `pendingInvites/notes_n1_${email}`
+  const invite = (overrides = {}) => ({
+    owner: OWNER,
+    email,
+    collection: 'notes',
+    item: 'n1',
+    permission: 'read',
+    lang: 'id',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    ...overrides,
+  })
+  const stored = (overrides = {}) => ({
+    ...invite(),
+    createdAt: new Date(),
+    ...overrides,
+  })
+  // Signed in with the invited address, verified or not, without a profile
+  // yet (a new account).
+  const asInvitee = (isVerified = true, address = email) =>
+    environment
+      .authenticatedContext('newcomer', {
+        email: address,
+        email_verified: isVerified,
+      })
+      .firestore()
+
+  beforeEach(async () => {
+    await seed('notes/n1', {
+      title: 'A note',
+      owner: OWNER,
+      permissions: { read: [OWNER, READER], write: [OWNER] },
+    })
+  })
+
+  test("the item's owner files one per item and email", async () => {
+    await assertSucceeds(as(OWNER).doc(id).set(invite()))
+    await assertSucceeds(
+      as(OWNER)
+        .doc(`pendingInvites/notes_n1_other@example.com`)
+        .set(invite({ email: 'other@example.com', permission: 'write' })),
+    )
+  })
+
+  test('nobody files one for an item they do not own, or for someone else', async () => {
+    await assertFails(
+      as(READER)
+        .doc(id)
+        .set(invite({ owner: READER })),
+    )
+    await assertFails(
+      as(STRANGER)
+        .doc(id)
+        .set(invite({ owner: STRANGER })),
+    )
+    await assertFails(as(STRANGER).doc(id).set(invite()))
+    await assertFails(as(UNREGISTERED).doc(id).set(invite()))
+  })
+
+  test('it keeps its shape: id, email, access, kind and language', async () => {
+    await assertFails(as(OWNER).doc('pendingInvites/notes_n1_x').set(invite()))
+    await assertFails(
+      as(OWNER)
+        .doc(`pendingInvites/notes_n1_New.Person@example.com`)
+        .set(invite({ email: 'New.Person@example.com' })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc('pendingInvites/notes_n1_not-an-email')
+        .set(invite({ email: 'not-an-email' })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(`pendingInvites/notes_n1_${OWNER}@example.com`)
+        .set(invite({ email: `${OWNER}@example.com` })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(id)
+        .set(invite({ permission: 'delete' })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(id)
+        .set(invite({ lang: 'fr' })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(`pendingInvites/groups_n1_${email}`)
+        .set(invite({ collection: 'groups' })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(id)
+        .set(invite({ uid: STRANGER })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(id)
+        .set(invite({ emailStatus: 'sent' })),
+    )
+    await assertFails(
+      as(OWNER)
+        .doc(id)
+        .set(invite({ createdAt: new Date(0) })),
+    )
+  })
+
+  test('an item in the trash takes no new ones', async () => {
+    await seed('notes/n1', {
+      title: 'A note',
+      owner: OWNER,
+      permissions: { read: [OWNER], write: [OWNER] },
+      deletedAt: new Date(),
+    })
+    await assertFails(as(OWNER).doc(id).set(invite()))
+  })
+
+  test('the owner reads, changes the access of and cancels their own', async () => {
+    await seed(id, stored())
+    await assertSucceeds(as(OWNER).doc(id).get())
+    await assertSucceeds(
+      as(OWNER).collection('pendingInvites').where('owner', '==', OWNER).get(),
+    )
+    await assertSucceeds(as(OWNER).doc(id).update({ permission: 'write' }))
+    await assertFails(as(OWNER).doc(id).update({ permission: 'delete' }))
+    await assertFails(as(OWNER).doc(id).update({ email: 'x@example.com' }))
+    await assertFails(as(OWNER).doc(id).update({ uid: OWNER }))
+    await assertFails(as(OWNER).doc(id).update({ emailStatus: 'sent' }))
+    await assertSucceeds(as(OWNER).doc(id).delete())
+  })
+
+  test('others neither read, list, change nor cancel them', async () => {
+    await seed(id, stored())
+    for (const uid of [READER, STRANGER]) {
+      await assertFails(as(uid).doc(id).get())
+      await assertFails(as(uid).collection('pendingInvites').get())
+      await assertFails(as(uid).doc(id).update({ permission: 'write' }))
+      await assertFails(as(uid).doc(id).delete())
+    }
+    await assertFails(as().doc(id).get())
+  })
+
+  test('whoever signs in with the verified address finds it and puts their id on it', async () => {
+    await seed(id, stored())
+    await assertSucceeds(
+      asInvitee()
+        .collection('pendingInvites')
+        .where('email', '==', email)
+        .get(),
+    )
+    await assertSucceeds(asInvitee().doc(id).update({ uid: 'newcomer' }))
+  })
+
+  test('claiming needs a verified address, their own id, once, and nothing else', async () => {
+    await seed(id, stored())
+    await assertFails(asInvitee(false).doc(id).get())
+    await assertFails(asInvitee(false).doc(id).update({ uid: 'newcomer' }))
+    await assertFails(
+      asInvitee(true, 'someone.else@example.com').doc(id).update({
+        uid: 'newcomer',
+      }),
+    )
+    await assertFails(asInvitee().doc(id).update({ uid: STRANGER }))
+    await assertFails(
+      asInvitee().doc(id).update({ uid: 'newcomer', permission: 'write' }),
+    )
+    await assertFails(asInvitee().doc(id).delete())
+    await seed(id, stored({ uid: STRANGER }))
+    await assertFails(asInvitee().doc(id).update({ uid: 'newcomer' }))
+  })
+
+  test('the invite email limits are server-only', async () => {
+    for (const path of [
+      `inviteEmailSenders/${OWNER}`,
+      'inviteEmailAddresses/abc',
+    ]) {
+      await seed(path, { day: '2026-12-22', count: 1 })
+      await assertFails(as(OWNER).doc(path).get())
+      await assertFails(
+        as(OWNER).doc(path).set({ day: '2026-12-22', count: 0 }),
+      )
+      await assertFails(as(OWNER).doc(path).delete())
+    }
+  })
+})
+
 describe('config', () => {
   test('everyone reads it, signed in or not', async () => {
     await seed('config/app', { maintenance: false })

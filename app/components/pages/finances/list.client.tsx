@@ -123,6 +123,8 @@ export const List = () => {
       >
         <Share
           path={`/finances/${selectedFinance?.id}`}
+          collection="finances"
+          id={selectedFinance?.id}
           write={sharedFinance?.permissions?.write || []}
           read={sharedFinance?.permissions?.read || []}
           invited={sharedFinance?.invites}

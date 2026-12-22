@@ -83,6 +83,19 @@ export const readersOf = (fields) =>
     (value) => value.stringValue,
   )
 
+// Marks the account's email as verified, as following the link in the
+// verification email would. The app sees it after a reload.
+export const verifyEmail = async (uid) => {
+  await fetch(
+    `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:update`,
+    {
+      method: 'POST',
+      headers: { ...ADMIN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ localId: uid, emailVerified: true }),
+    },
+  )
+}
+
 export const uidOf = async (email) => {
   const lookup = await dbGet(`userLookup/${email.toLowerCase()}`)
   return lookup?.uid?.stringValue

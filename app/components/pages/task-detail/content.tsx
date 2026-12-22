@@ -153,6 +153,8 @@ export const Content = () => {
       >
         <Share
           path={`/tasks/${selectedTask?.id}`}
+          collection="tasks"
+          id={selectedTask?.id}
           write={taskData?.permissions?.write || []}
           read={taskData?.permissions?.read || []}
           invited={taskData?.invites}

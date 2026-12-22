@@ -5,13 +5,13 @@ import {
   Calculator,
   Copy,
   EyeOff,
-  Forward,
   Pin,
   Redo2,
   Save,
   Trash,
   Undo2,
   Users,
+  UserPlus,
   ListChecks,
   Type,
 } from 'lucide-react'
@@ -148,7 +148,7 @@ export const Action = (properties: TActionProperties) => {
               <span className="text-xs">{sharedCount}</span>
             </>
           ) : (
-            <Forward />
+            <UserPlus />
           )}
         </Button>
       )}

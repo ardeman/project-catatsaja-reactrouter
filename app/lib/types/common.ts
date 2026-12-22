@@ -3,6 +3,7 @@ import { HTMLAttributes, ReactNode } from 'react'
 import { z } from 'zod'
 
 import { cardColors, cardEmojis } from '~/lib/constants/card-style'
+import { TPendingInviteResponse } from '~/lib/types/pending-invite'
 import { TUserResponse } from '~/lib/types/user'
 import { shareSchema } from '~/lib/validations/common'
 
@@ -42,6 +43,9 @@ export type TPermissions = {
   > | void
   handleUnshare: (parameters: Pick<THandleDeletePermission, 'uid'>) => void
   path?: string
+  // The item, for inviting by email people who have no account yet.
+  collection: TInvitation['name']
+  id?: string
 }
 
 export type TParametersPermission = Pick<
@@ -55,6 +59,15 @@ export type TParametersPermission = Pick<
 } & {
   handleDeletePermission: (parameters: THandleDeletePermission) => void
   handleSetPermission: (parameters: THandleSetPermission) => void
+}
+
+export type TParametersPendingInvite = {
+  invite: TPendingInviteResponse
+  handleSetPermission: (permission: 'read' | 'write') => void
+  handleDelete: () => void
+  handleShareLink: () => void
+  // They signed up: their invitation can go now.
+  handleSend: () => void
 }
 
 export type TActionProperties = {

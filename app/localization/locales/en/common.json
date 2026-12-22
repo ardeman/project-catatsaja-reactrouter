@@ -73,6 +73,22 @@
       "alreadyIn": "{{email}} already has access or an invitation.",
       "refused": "{{email}} can’t be invited right now."
     },
+    "invite": {
+      "description": "No one uses Catat Saja with {{email}} yet. Invite them: we’ll email them, and once they sign up with this address, they get your invitation.",
+      "send": "Invite",
+      "already": "{{email}} is already invited by email.",
+      "emailing": "Invited by email",
+      "emailed": "Email sent",
+      "notEmailed": "Email not sent",
+      "joined": "Signed up",
+      "hint": "No account yet: they get your invitation after signing up with this address",
+      "sendNow": "Send invitation now",
+      "shareLink": "Send the link",
+      "cancel": "Cancel the invitation to {{email}}",
+      "shareTitle": "Catat Saja",
+      "shareText": "I shared something with you on Catat Saja. Sign up with {{email}} to see it:",
+      "linkCopied": "Invitation copied: paste it in a chat"
+    },
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "status": {
@@ -1017,9 +1033,10 @@
     },
     "sharing": {
       "title": "Sharing",
-      "description": "Share any note, task list, finance book or health log with other people who use Catat Saja.",
+      "description": "Share any note, task list, finance book or health log with other people, even if they don't use Catat Saja yet.",
       "steps": [
         "Choose Share in the icon bar, find someone by their email, and give them read-only or edit access. They get an invitation, and the item is added to their list once they accept.",
+        "If nobody uses Catat Saja with that email yet, choose Invite: they get an email, and your invitation reaches them once they sign up with that address. You can also send them the link yourself, or cancel the invitation.",
         "Something shared with you shows as an invitation at the top of your lists and under the bell: Accept to add it to your list, Decline, or Block to also stop that person inviting you (unblock them in Settings → Account).",
         "Changes show up for everyone straight away. People with read-only access can't change anything.",
         "You can copy a link to the item. Removing someone's access asks you to confirm first, and you can undo it from the dialog.",
@@ -1168,13 +1185,13 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Last updated: 20 December 2026",
+    "updated": "Last updated: 22 December 2026",
     "collect": "When you create an account, we store your email address and display name. If you sign in with Google, we also store your Google profile photo. We store the notes, tasks, finance books, health logs and settings you create. A health log can hold sensitive details, such as periods, sex (and whether it was protected) and medicines; turn on end-to-end encryption to keep them unreadable to us.",
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
     "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser. A note, task list, book or health log you delete stays for 30 days in Trash, then it is removed. You can download a copy of your data in Settings → Account; the file is opened on your device.",
     "encryption": "With end-to-end encryption (offered when you sign up, and available to everyone in Settings), the content of your notes, tasks, finance books and health logs is encrypted on your device before it is saved, with keys only you and the people you share with hold. We and Google can't read it. What the app needs to work stays readable: who an item belongs to, who it is shared with, when it changed, and how many months a finance book's entries span (never which months). If you lose both your passphrase and your recovery code, nobody can recover your encrypted data.",
     "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s AI (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
-    "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
+    "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. If you invite an email address that has no account yet, we store that address with the invitation and send it one email through Cloudflare Email Sending, with your name, your email address and the kind of item (never its title). The invitation is removed once that person signs up with the address and it reaches them, or after 30 days. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
     "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, a health reminder or medicine dose is due, a task is due, or a recurring entry is due, our server (Google Cloud Functions) sends a notification to your devices and to the people the health log, task list or book is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them; a recurring entry goes only to people who can write the book). The text, such as an item's title, a medicine's name, a task item or a recurring entry, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",

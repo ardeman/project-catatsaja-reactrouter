@@ -11,9 +11,10 @@ const secretFile = join(root, 'functions/.secret.local')
 const deliverySecret = 'local-delivery-secret'
 const checkoutSecret = 'local-checkout-secret'
 
+// The invite email function needs its secrets to load; it isn't called here.
 writeFileSync(
   secretFile,
-  `DAHLUNAS_DELIVERY_SECRET=${deliverySecret}\nPLUS_CHECKOUT_SECRET=${checkoutSecret}\n`,
+  `DAHLUNAS_DELIVERY_SECRET=${deliverySecret}\nPLUS_CHECKOUT_SECRET=${checkoutSecret}\nCLOUDFLARE_EMAIL_TOKEN=unused\nCLOUDFLARE_ACCOUNT_ID=unused\n`,
 )
 
 const run = (command, args, env = {}) =>

@@ -14,10 +14,12 @@ import { PushPrompt } from '~/components/layouts/push-prompt'
 import { isLook } from '~/lib/constants/looks'
 import { rememberStartPage } from '~/lib/constants/navigation'
 import { useTheme } from '~/lib/contexts/theme'
+import { useClaimPendingInvites } from '~/lib/hooks/use-claim-pending-invites'
 import { useClaimReferral } from '~/lib/hooks/use-claim-referral'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { usePlan } from '~/lib/hooks/use-plan'
 import { useRefreshUserData } from '~/lib/hooks/use-refresh-user-data'
+import { useSendClaimedInvites } from '~/lib/hooks/use-send-claimed-invites'
 import { forgetLook, rememberLook } from '~/lib/utils/look'
 
 export const clientLoader = async () => {
@@ -40,6 +42,8 @@ const Main = () => {
   const savedStartPage = userData?.startPage
   useRefreshUserData()
   useClaimReferral()
+  useClaimPendingInvites()
+  useSendClaimedInvites()
 
   useEffect(() => {
     setIsStylesActive(true)

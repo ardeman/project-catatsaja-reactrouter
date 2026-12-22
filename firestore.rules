@@ -338,6 +338,66 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
     }
 
+    // Someone invited by email before they have an account. The owner of
+    // the item files it (one per item and email: the id is both) and may
+    // change the access offered or cancel it; a Cloud Function emails the
+    // address and records how that went (`emailStatus`, `emailedAt`).
+    // Whoever signs in with that address, once it is verified, puts their
+    // id on it (`uid`); the owner's app then invites them as usual, so the
+    // item's own rules (blocking, encryption) still decide.
+    function isPendingInviteFor(data) {
+      return request.auth.token.get('email_verified', false) == true
+        && data.email == request.auth.token.email.lower();
+    }
+
+    function pendingInviteItem(data) {
+      return get(/databases/$(database)/documents/$(data.collection)/$(data.item)).data;
+    }
+
+    match /pendingInvites/{inviteId} {
+      allow read: if isAuthenticated()
+        && (resource.data.owner == request.auth.uid
+          || isPendingInviteFor(resource.data));
+      allow create: if isRegistered()
+        && request.resource.data.keys().hasOnly(['owner', 'email', 'collection', 'item', 'permission', 'lang', 'createdAt'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.collection in ['notes', 'tasks', 'finances', 'healthLogs']
+        && request.resource.data.item is string
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches("^[a-z0-9._%+'-]+@[a-z0-9-]+([.][a-z0-9-]+)*[.][a-z]{2,}$")
+        && request.resource.data.email != request.auth.token.email.lower()
+        && request.resource.data.permission in ['read', 'write']
+        && request.resource.data.lang in ['en', 'id']
+        && request.resource.data.createdAt == request.time
+        && inviteId == request.resource.data.collection + '_' + request.resource.data.item + '_' + request.resource.data.email
+        && pendingInviteItem(request.resource.data).owner == request.auth.uid
+        && !('deletedAt' in pendingInviteItem(request.resource.data));
+      allow update: if isAuthenticated()
+        && (
+          (resource.data.owner == request.auth.uid
+            && changedKeys().hasOnly(['permission'])
+            && request.resource.data.permission in ['read', 'write'])
+          || (isPendingInviteFor(resource.data)
+            && !('uid' in resource.data)
+            && resource.data.owner != request.auth.uid
+            && changedKeys().hasOnly(['uid'])
+            && request.resource.data.uid == request.auth.uid)
+        );
+      allow delete: if isAuthenticated()
+        && resource.data.owner == request.auth.uid;
+    }
+
+    // How many invite emails each person and each (hashed) address got
+    // lately: Cloud Functions only.
+    match /inviteEmailSenders/{userId} {
+      allow read, write: if false;
+    }
+
+    match /inviteEmailAddresses/{addressId} {
+      allow read, write: if false;
+    }
+
     // App-wide settings such as maintenance mode (`config/app`): everyone
     // reads them, even signed out, so the sign-in pages can show it too.
     // The app never writes them; the owner's Cloud Function does.

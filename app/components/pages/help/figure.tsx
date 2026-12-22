@@ -11,7 +11,6 @@ import {
   Copy,
   Download,
   EyeOff,
-  Forward,
   GripVertical,
   Keyboard,
   Languages,
@@ -35,6 +34,7 @@ import {
   Trash,
   Type,
   Undo2,
+  UserPlus,
 } from 'lucide-react'
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -254,7 +254,7 @@ const NotesFigure = () => {
       <IconBar
         controls={[
           { icon: Trash, label: t('actions.delete') },
-          { icon: Forward, label: t('actions.share') },
+          { icon: UserPlus, label: t('actions.share') },
           { icon: Undo2, label: t('actions.undo') },
           { icon: Redo2, label: t('actions.redo') },
           { icon: Type, label: t('notes.formatting.toggle') },
@@ -279,7 +279,7 @@ const TasksFigure = () => {
       <IconBar
         controls={[
           { icon: Trash, label: t('actions.delete') },
-          { icon: Forward, label: t('actions.share') },
+          { icon: UserPlus, label: t('actions.share') },
           { icon: ListChecks, label: t('actions.checkAll') },
           { icon: Undo2, label: t('actions.undo') },
           { icon: Redo2, label: t('actions.redo') },
@@ -422,7 +422,7 @@ const SharingFigure = () => {
         </div>
         <IconBar
           controls={[
-            { icon: Forward, label: t('actions.share') },
+            { icon: UserPlus, label: t('actions.share') },
             { icon: EyeOff, label: t('actions.unlink') },
           ]}
         />

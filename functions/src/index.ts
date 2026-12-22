@@ -32,6 +32,7 @@ export {
   staffReferralShares,
 } from './referral.js'
 export { reviewFeedback, submitFeedback } from './feedback.js'
+export { expirePendingInvites, sendInviteEmail } from './invite-email.js'
 export { purgeTrash } from './trash.js'
 
 export {

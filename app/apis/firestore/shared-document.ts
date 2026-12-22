@@ -503,6 +503,25 @@ export const setArchived = async (
   })
 }
 
+// One of the person's own items, decoded, to share it from outside its
+// page. 'gone' when it was removed, moved to the trash or isn't theirs (a
+// missing item can't be read either); 'locked' when it is encrypted and
+// this device is locked.
+export const readOwnShared = async (name: TCollection, id: string) => {
+  const { database, uid } = requireUser()
+  let snap
+  try {
+    snap = await getDoc(doc(database, name, id))
+  } catch (error: unknown) {
+    if (isPermissionDenied(error)) return 'gone' as const
+    throw error
+  }
+  const raw = snap.data()
+  if (!raw || raw.owner !== uid || isDeleted(raw)) return 'gone' as const
+  const data = await decodeDocument(name, id, raw, uid)
+  return data ? ({ ...data, id } as TShared) : ('locked' as const)
+}
+
 export const setSharedPermission = async (
   ...parameters: Parameters<typeof writeSharedPermission>
 ) => {

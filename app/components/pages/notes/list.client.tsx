@@ -110,6 +110,8 @@ export const List = () => {
       >
         <Share
           path={`/notes/${selectedNote?.id}`}
+          collection="notes"
+          id={selectedNote?.id}
           write={sharedNote?.permissions?.write || []}
           read={sharedNote?.permissions?.read || []}
           invited={sharedNote?.invites}

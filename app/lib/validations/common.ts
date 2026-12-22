@@ -6,3 +6,7 @@ export const shareSchema = (t: TFunction) =>
       error: t('zod:errors.invalid_type_received_null'),
     }),
   })
+
+// An address someone without an account can be invited at (firestore.rules
+// checks the same shape).
+export const inviteEmailSchema = z.email()

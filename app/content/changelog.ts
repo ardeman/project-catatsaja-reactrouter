@@ -14,6 +14,29 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-22',
+    title: {
+      en: 'Invite people who aren’t on Catat Saja yet',
+      id: 'Undang orang yang belum memakai Catat Saja',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'Sharing with an email address that isn’t on Catat Saja yet now offers to invite them: they get an email, and once they sign up with that address, your invitation reaches them, encrypted items included. You can also send them the link yourself, change their access or cancel it from the share window.',
+          id: 'Membagikan ke alamat email yang belum memakai Catat Saja kini menawarkan untuk mengundangnya: mereka menerima email, dan begitu mendaftar dengan alamat itu, undanganmu sampai, termasuk untuk item terenkripsi. Kamu juga bisa mengirim tautannya sendiri, mengubah aksesnya, atau membatalkannya dari jendela berbagi.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'The share button now shows a person with a plus sign, so it’s easier to tell apart from the other buttons.',
+          id: 'Tombol bagikan kini bergambar orang dengan tanda tambah, agar lebih mudah dibedakan dari tombol lain.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-21',
     title: {
       en: '30-day overview chart',

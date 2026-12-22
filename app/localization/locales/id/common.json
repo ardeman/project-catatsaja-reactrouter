@@ -73,6 +73,22 @@
       "alreadyIn": "{{email}} sudah punya akses atau undangan.",
       "refused": "{{email}} tidak bisa diundang saat ini."
     },
+    "invite": {
+      "description": "Belum ada yang memakai Catat Saja dengan {{email}}. Undang mereka: kami kirim email, dan begitu mereka mendaftar dengan alamat ini, undanganmu sampai.",
+      "send": "Undang",
+      "already": "{{email}} sudah diundang lewat email.",
+      "emailing": "Diundang lewat email",
+      "emailed": "Email terkirim",
+      "notEmailed": "Email tidak terkirim",
+      "joined": "Sudah mendaftar",
+      "hint": "Belum punya akun: undanganmu sampai setelah mereka mendaftar dengan alamat ini",
+      "sendNow": "Kirim undangan sekarang",
+      "shareLink": "Kirim tautannya",
+      "cancel": "Batalkan undangan untuk {{email}}",
+      "shareTitle": "Catat Saja",
+      "shareText": "Aku membagikan sesuatu denganmu di Catat Saja. Daftar dengan {{email}} untuk melihatnya:",
+      "linkCopied": "Undangan disalin: tempel di chat"
+    },
     "copyLink": "Salin tautan",
     "linkCopied": "Tautan disalin",
     "status": {
@@ -1017,9 +1033,10 @@
     },
     "sharing": {
       "title": "Berbagi",
-      "description": "Bagikan catatan, daftar tugas, buku keuangan, atau catatan kesehatan dengan orang lain yang memakai Catat Saja.",
+      "description": "Bagikan catatan, daftar tugas, buku keuangan, atau catatan kesehatan dengan orang lain, bahkan yang belum memakai Catat Saja.",
       "steps": [
         "Pilih Bagikan di bilah ikon, cari seseorang dengan emailnya, lalu beri akses hanya baca atau bisa mengubah. Mereka mendapat undangan, dan item masuk ke daftar mereka setelah diterima.",
+        "Jika belum ada yang memakai Catat Saja dengan email itu, pilih Undang: mereka menerima email, dan undanganmu sampai begitu mereka mendaftar dengan alamat itu. Kamu juga bisa mengirim tautannya sendiri, atau membatalkan undangannya.",
         "Item yang dibagikan kepadamu muncul sebagai undangan di bagian atas daftarmu dan di lonceng: Terima untuk menambahkannya ke daftarmu, Tolak, atau Blokir agar orang itu juga tidak bisa mengundangmu lagi (buka blokir di Pengaturan → Akun).",
         "Perubahan langsung terlihat oleh semua orang. Orang dengan akses hanya baca tidak bisa mengubah apa pun.",
         "Kamu bisa menyalin tautan ke item. Menghapus akses seseorang selalu minta konfirmasi dulu, dan kamu bisa mengurungkannya dari dialog itu.",
@@ -1168,13 +1185,13 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Terakhir diperbarui: 20 Desember 2026",
+    "updated": "Terakhir diperbarui: 22 Desember 2026",
     "collect": "Saat kamu membuat akun, kami menyimpan alamat email dan nama tampilanmu. Jika kamu masuk dengan Google, kami juga menyimpan foto profil Google-mu. Kami menyimpan catatan, tugas, buku keuangan, catatan kesehatan, dan pengaturan yang kamu buat. Catatan kesehatan bisa berisi hal yang sensitif, seperti menstruasi, hubungan seks (dan apakah memakai pengaman), serta obat; nyalakan enkripsi end-to-end agar kami tidak bisa membacanya.",
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu. Catatan, tugas, buku, atau catatan kesehatan yang kamu hapus tetap tersimpan 30 hari di Sampah, lalu dihapus. Kamu bisa mengunduh salinan datamu di Pengaturan → Akun; berkas itu dibuka di perangkatmu.",
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
     "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke AI milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
-    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
+    "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Jika kamu mengundang alamat email yang belum punya akun, kami menyimpan alamat itu bersama undangannya dan mengirim satu email ke sana lewat Cloudflare Email Sending, berisi namamu, alamat emailmu, dan jenis itemnya (tidak pernah judulnya). Undangan itu dihapus begitu orang tersebut mendaftar dengan alamat itu dan undangannya sampai, atau setelah 30 hari. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
     "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, pengingat kesehatan atau dosis obat jatuh tempo, tugas jatuh tempo, atau catatan rutin jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan, daftar tugas, atau buku tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka; catatan rutin hanya dikirim ke orang yang boleh mengubah buku). Teksnya, seperti judul item, nama obat, item tugas, atau catatan rutin, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",

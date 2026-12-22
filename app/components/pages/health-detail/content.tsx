@@ -162,6 +162,8 @@ export const Content = () => {
       >
         <Share
           path={`/health/${selectedHealthLog?.id}`}
+          collection="healthLogs"
+          id={selectedHealthLog?.id}
           write={healthLogData?.permissions?.write || []}
           read={healthLogData?.permissions?.read || []}
           invited={healthLogData?.invites}

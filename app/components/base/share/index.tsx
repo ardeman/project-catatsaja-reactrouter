@@ -1,5 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CircleUser, Copy as CopyIcon, Trash, UserSearch } from 'lucide-react'
+import {
+  CircleUser,
+  Copy as CopyIcon,
+  Send,
+  Trash,
+  UserSearch,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -17,10 +23,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Button } from '~/components/ui/button'
 import { Input as UIInput } from '~/components/ui/input'
 import { auth } from '~/lib/configs/firebase'
+import { useCreatePendingInvite } from '~/lib/hooks/use-create-pending-invite'
+import { useDeletePendingInvite } from '~/lib/hooks/use-delete-pending-invite'
 import { useGetContacts } from '~/lib/hooks/use-get-contacts'
+import { useGetInviteLink } from '~/lib/hooks/use-get-invite-link'
+import { useGetPendingInvites } from '~/lib/hooks/use-get-pending-invites'
 import { useGetUsers } from '~/lib/hooks/use-get-users'
 import { useSearchUsers } from '~/lib/hooks/use-search-users'
 import { toast } from '~/lib/hooks/use-toast'
+import { useUpdatePendingInvite } from '~/lib/hooks/use-update-pending-invite'
 import {
   THandleDeletePermission,
   THandleSetPermission,
@@ -28,12 +39,34 @@ import {
   TPermissions,
   TShareForm,
 } from '~/lib/types/common'
-import { shareSchema } from '~/lib/validations/common'
+import { TPendingInviteResponse } from '~/lib/types/pending-invite'
+import { inviteEmailSchema, shareSchema } from '~/lib/validations/common'
+
+import { PendingInvite } from './pending-invite'
 
 export const Share = (properties: TPermissions) => {
-  const { write, read, invited, handleShare, handleUnshare, path } = properties
+  const {
+    write,
+    read,
+    invited,
+    handleShare,
+    handleUnshare,
+    path,
+    collection,
+    id,
+  } = properties
   const [email, setEmail] = useState('')
-  const { t } = useTranslation(['common', 'zod'])
+  const { t, i18n } = useTranslation(['common', 'zod'])
+  const { data: allPendingInvites } = useGetPendingInvites()
+  const { mutate: mutateCreateInvite, isPending: isInviting } =
+    useCreatePendingInvite()
+  const { mutate: mutateUpdateInvite } = useUpdatePendingInvite()
+  const { mutate: mutateDeleteInvite } = useDeletePendingInvite()
+  const getInviteLink = useGetInviteLink()
+  const [invitePermission, setInvitePermission] = useState<'read' | 'write'>(
+    'read',
+  )
+  const [removingInvite, setRemovingInvite] = useState<TPendingInviteResponse>()
   const {
     data: searchResults,
     error: searchError,
@@ -55,7 +88,14 @@ export const Share = (properties: TPermissions) => {
   // An encrypted item, and the person hasn't turned encryption on: asked in
   // the dialog (a modal dialog blocks toasts outside it).
   const [needsPlain, setNeedsPlain] = useState<
-    { uid: string; email: string; permission: 'read' | 'write' } | undefined
+    | {
+        uid: string
+        email: string
+        permission: 'read' | 'write'
+        // Sent for an invite by email: removed once it has gone.
+        pendingId?: string
+      }
+    | undefined
   >()
   // Someone who can't be invited by this person (shown neutrally).
   const [refused, setRefused] = useState<string>()
@@ -96,6 +136,21 @@ export const Share = (properties: TPermissions) => {
     !!email && !isSearching && !searchError && typed === email.toLowerCase()
   const isNotFound = isSearchShown && searchResults?.length === 0
   const isAlreadyIn = isSearchShown && !!searchResults?.length && !isFound
+  // Invites by email to this item, for people without an account yet.
+  const pendingInvites = (allPendingInvites ?? []).filter(
+    (invite) => invite.collection === collection && invite.item === id,
+  )
+  const searched = email.trim().toLowerCase()
+  const isInvitedByEmail =
+    isNotFound && pendingInvites.some((invite) => invite.email === searched)
+  // Nobody found at a real address (not the person's own): they can be
+  // invited by email.
+  const canInviteByEmail =
+    isNotFound &&
+    !!id &&
+    !isInvitedByEmail &&
+    searched !== auth?.currentUser?.email?.toLowerCase() &&
+    inviteEmailSchema.safeParse(searched).success
   // People the person already shares with, not on this item yet, matching
   // what is typed; hidden while a search runs or shows someone.
   const suggestions =
@@ -161,9 +216,69 @@ export const Share = (properties: TPermissions) => {
 
   const handleSharePlain = async () => {
     if (!needsPlain) return
-    const { uid, permission } = needsPlain
+    const { uid, permission, pendingId } = needsPlain
     setNeedsPlain(undefined)
-    await handleShare({ uid, permission, allowPlain: true })
+    const result = await handleShare({ uid, permission, allowPlain: true })
+    if (pendingId && result === 'shared') await mutateDeleteInvite(pendingId)
+  }
+
+  const handleInviteByEmail = async () => {
+    if (!id) return
+    const isInvited = await mutateCreateInvite({
+      collection,
+      item: id,
+      email: searched,
+      permission: invitePermission,
+      lang: i18n.language === 'id' ? 'id' : 'en',
+    })
+    if (!isInvited) return
+    setEmail('')
+    setValue('user', '')
+    setInvitePermission('read')
+  }
+
+  // Their app has claimed it: sent from here (the app also does this on its
+  // own), which asks first when the item is encrypted and they haven't
+  // turned encryption on.
+  const handleSendInvite = async (invite: TPendingInviteResponse) => {
+    if (!invite.uid) return
+    setRemoved(undefined)
+    setRefused(undefined)
+    const result = await handleShare({
+      uid: invite.uid,
+      permission: invite.permission,
+    })
+    if (result === 'needsPlain')
+      setNeedsPlain({
+        uid: invite.uid,
+        email: invite.email,
+        permission: invite.permission,
+        pendingId: invite.id,
+      })
+    else if (result === 'shared' || result === 'refused') {
+      if (result === 'refused') setRefused(invite.email)
+      await mutateDeleteInvite(invite.id)
+    }
+  }
+
+  // The invite link, through the share sheet (or copied, without one), for
+  // when the email didn't go or they'd rather get it in a chat.
+  const handleShareInviteLink = async (invite: TPendingInviteResponse) => {
+    const url = await getInviteLink()
+    const text = t('form.invite.shareText', { email: invite.email })
+    if ('share' in navigator)
+      try {
+        await navigator.share({ title: t('form.invite.shareTitle'), text, url })
+        return
+      } catch (error: unknown) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+      }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`)
+      toast({ description: t('form.invite.linkCopied') })
+    } catch {
+      toast({ variant: 'destructive', description: t('errors.unknown') })
+    }
   }
 
   const handleCopyLink = async () => {
@@ -234,14 +349,60 @@ export const Share = (properties: TPermissions) => {
             {t('form.user.refused', { email: refused })}
           </p>
         )}
-        {(isNotFound || isAlreadyIn) && (
+        {canInviteByEmail && (
+          <div
+            role="status"
+            className="grid gap-3 rounded-md border px-3 py-3 text-sm"
+          >
+            <p className="text-muted-foreground">
+              {t('form.invite.description', { email: searched })}
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Select
+                onValueChange={(value: 'read' | 'write') =>
+                  setInvitePermission(value)
+                }
+                value={invitePermission}
+              >
+                <SelectTrigger
+                  aria-label={t('form.permissions.select')}
+                  className="w-fit min-w-16 gap-2 [&>span]:truncate"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="read">
+                    {t('form.permissions.readOnly')}
+                  </SelectItem>
+                  <SelectItem value="write">
+                    {t('form.permissions.write')}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                disabled={isInviting}
+                onClick={() => void handleInviteByEmail()}
+              >
+                <Send />
+                {t('form.invite.send')}
+              </Button>
+            </div>
+          </div>
+        )}
+        {((isNotFound && !canInviteByEmail) || isAlreadyIn) && (
           <p
             role="status"
             className="text-sm text-muted-foreground"
           >
-            {t(isNotFound ? 'form.user.notFound' : 'form.user.alreadyIn', {
-              email,
-            })}
+            {t(
+              isInvitedByEmail
+                ? 'form.invite.already'
+                : isNotFound
+                  ? 'form.user.notFound'
+                  : 'form.user.alreadyIn',
+              { email },
+            )}
           </p>
         )}
         {searchError && (
@@ -316,6 +477,18 @@ export const Share = (properties: TPermissions) => {
             />
           )
         })}
+        {pendingInvites.map((invite) => (
+          <PendingInvite
+            key={invite.id}
+            invite={invite}
+            handleSetPermission={(permission) =>
+              void mutateUpdateInvite({ id: invite.id, permission })
+            }
+            handleDelete={() => setRemovingInvite(invite)}
+            handleShareLink={() => void handleShareInviteLink(invite)}
+            handleSend={() => void handleSendInvite(invite)}
+          />
+        ))}
         {needsPlain && (
           <div
             role="alert"
@@ -374,6 +547,21 @@ export const Share = (properties: TPermissions) => {
         confirmLabel={t('actions.delete')}
         onConfirm={() => {
           if (removingAccess) handleDeletePermission(removingAccess)
+        }}
+      />
+      <ConfirmDelete
+        open={removingInvite !== undefined}
+        setOpen={(next) => {
+          const isOpen =
+            typeof next === 'function'
+              ? next(removingInvite !== undefined)
+              : next
+          if (!isOpen) setRemovingInvite(undefined)
+        }}
+        item={removingInvite?.email ?? ''}
+        confirmLabel={t('actions.delete')}
+        onConfirm={() => {
+          if (removingInvite) void mutateDeleteInvite(removingInvite.id)
         }}
       />
     </FormProvider>
