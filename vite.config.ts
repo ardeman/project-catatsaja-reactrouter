@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { reactRouter } from '@react-router/dev/vite'
@@ -21,8 +21,34 @@ const versionFile = (): Plugin => ({
   },
 })
 
+// Writes the build's /assets/ files into the service worker, which stores
+// them all on install so every page opens offline.
+const precacheList = (): Plugin => ({
+  name: 'precache-list',
+  apply: 'build',
+  applyToEnvironment: (environment) => environment.name === 'client',
+  writeBundle({ dir: directory = 'build/client' }, bundle) {
+    const files = Object.keys(bundle)
+      .filter((file) => file.startsWith('assets/'))
+      .map((file) => `/${file}`)
+      .toSorted((a, b) => a.localeCompare(b))
+    const workerPath = path.join(directory, 'sw.js')
+    const placeholder = 'const PRECACHE = []'
+    const worker = readFileSync(workerPath, 'utf8')
+    if (!worker.includes(placeholder))
+      throw new Error(`${placeholder} is missing from public/sw.js`)
+    writeFileSync(
+      workerPath,
+      worker.replace(
+        placeholder,
+        () => `const PRECACHE = ${JSON.stringify(files)}`,
+      ),
+    )
+  },
+})
+
 export default defineConfig({
-  plugins: [tailwindcss(), reactRouter(), versionFile()],
+  plugins: [tailwindcss(), reactRouter(), versionFile(), precacheList()],
   define: {
     'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId),
     // Milkdown uses Vue internally; keep Vue's default feature flags explicit.

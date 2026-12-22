@@ -214,7 +214,7 @@ The Gemini helpers call the **Agent Platform Gemini API** (formerly Vertex AI) t
 
 Hosting (`firebase.json`) serves the prerendered pages as files and every other path `__spa-fallback.html`, without trailing slashes. Pages are sent with `Cache-Control: no-cache` and the hashed files in `/assets/` are cached for a year, so a deploy never leaves browsers with pages that point at deleted files.
 
-The service worker (`public/sw.js`, registered in production builds only) caches the app shell, the public pages and the files they load, so the installed app starts offline. Pages are fetched from the network first, so an online visit always gets the latest deploy; Firebase and Firestore requests are not touched. To try the production build with these rules locally: `pnpm build && npx firebase-tools emulators:start --only hosting` (port 5000 is often taken on macOS; it moves to the next free one).
+The service worker (`public/sw.js`, registered in production builds only) caches the app shell, the public pages and every file of the build (listed into the built `sw.js` by `vite.config.ts`), so the installed app starts offline and every page opens offline; each deploy changes `sw.js`, so browsers install it again and fetch only the new files. Pages are fetched from the network first, so an online visit always gets the latest deploy; Firebase and Firestore requests are not touched. To try the production build with these rules locally: `pnpm build && npx firebase-tools emulators:start --only hosting` (port 5000 is often taken on macOS; it moves to the next free one).
 
 ### Maintenance mode
 

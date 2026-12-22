@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-23',
+    title: {
+      en: 'Opening the app offline',
+      id: 'Membuka aplikasi tanpa internet',
+    },
+    changes: [
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Opening Catat Saja without an internet connection no longer leaves a blank screen: every page now opens offline, even one you haven’t visited since the last update.',
+          id: 'Membuka Catat Saja tanpa koneksi internet tidak lagi menampilkan layar kosong: semua halaman kini bisa dibuka offline, termasuk yang belum kamu buka sejak pembaruan terakhir.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-22',
     title: {
       en: 'Invite people who aren’t on Catat Saja yet',

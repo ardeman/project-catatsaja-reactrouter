@@ -1,14 +1,17 @@
 // Service worker: lets the installed app open without a connection.
 // - Pages: network first, so an online visit always gets the latest
 //   deploy; the cached copy is used only when offline.
-// - /assets/*: hashed file names that never change, so cache first.
+// - /assets/*: hashed file names that never change, so cache first. Every
+//   file of the build is stored on install, so a page never opened online
+//   still opens offline (React Router reloads the page, endlessly, when a
+//   page's code can't load).
 // - Everything else (Firebase, Firestore, fonts, other sites) is not
 //   touched and goes to the network as usual.
 // - Push: shows the notifications sent through Firebase Cloud Messaging
 //   (invitations, health reminders) and opens their page when tapped.
 
 const PAGES = 'pages-v2'
-const ASSETS = 'assets-v1'
+const ASSETS = 'assets-v2'
 // The app shell served for every client-rendered route.
 const FALLBACK = '/__spa-fallback.html'
 // Pages rendered at build time, served as their own files.
@@ -20,30 +23,67 @@ const PUBLIC_PAGES = new Set([
   '/terms',
   '/changelog',
 ])
-const MAX_ASSETS = 200
+// Every file the build wrote to /assets/, filled in by `precacheList` in
+// `vite.config.ts`. It changes with each deploy, so the browser installs
+// this worker again and stores the new files.
+const PRECACHE = []
 
-// Stores the shell, the public pages and the files they load, so the app
-// can start offline and the public pages open even if never visited.
-const cachePage = async (path) => {
-  const response = await fetch(path, { cache: 'no-cache' })
-  if (!response.ok) return []
-  const pages = await caches.open(PAGES)
-  await pages.put(path, response.clone())
+const SHELL_PAGES = [FALLBACK, ...PUBLIC_PAGES]
+
+// The /assets/ files a page loads. React Router's manifest is written after
+// the bundle, so it is found only this way, not in PRECACHE.
+const linkedAssets = async (response) => {
   const html = await response.text()
   return [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(
     (match) => match[1],
   )
 }
 
+// Stores the shell and the public pages, so the app can start offline and
+// the public pages open even if never visited.
+const cachePage = async (path) => {
+  const response = await fetch(path, { cache: 'no-cache' })
+  if (!response.ok) return []
+  const pages = await caches.open(PAGES)
+  await pages.put(path, response.clone())
+  return linkedAssets(response)
+}
+
+// Files kept from an earlier install are not downloaded again.
 const cacheShell = async () => {
-  const files = await Promise.all(
-    [FALLBACK, ...PUBLIC_PAGES].map((path) => cachePage(path).catch(() => [])),
+  const linked = await Promise.all(
+    SHELL_PAGES.map((path) => cachePage(path).catch(() => [])),
   )
   const assets = await caches.open(ASSETS)
+  const stored = new Set(
+    (await assets.keys()).map((request) => new URL(request.url).pathname),
+  )
+  const files = new Set([...PRECACHE, ...linked.flat()])
   await Promise.all(
-    [...new Set(files.flat())].map((file) =>
-      assets.add(file).catch(() => undefined),
-    ),
+    [...files]
+      .filter((file) => !stored.has(file))
+      .map((file) => assets.add(file).catch(() => undefined)),
+  )
+}
+
+// Drops the files of earlier deploys: whatever neither PRECACHE nor the
+// stored pages refer to.
+const pruneAssets = async () => {
+  if (PRECACHE.length === 0) return
+  const pages = await caches.open(PAGES)
+  const linked = await Promise.all(
+    SHELL_PAGES.map(async (path) => {
+      const response = await pages.match(path)
+      return response ? linkedAssets(response) : []
+    }),
+  )
+  const current = new Set([...PRECACHE, ...linked.flat()])
+  const assets = await caches.open(ASSETS)
+  const keys = await assets.keys()
+  await Promise.all(
+    keys
+      .filter((request) => !current.has(new URL(request.url).pathname))
+      .map((request) => assets.delete(request)),
   )
 }
 
@@ -62,6 +102,7 @@ self.addEventListener('activate', (event) => {
             .map((key) => caches.delete(key)),
         ),
       )
+      .then(pruneAssets)
       .then(() => self.clients.claim()),
   )
 })
@@ -94,13 +135,6 @@ const handleAsset = async (request) => {
   if (response.ok) {
     const assets = await caches.open(ASSETS)
     await assets.put(request, response.clone())
-    // Old deploys leave files behind; drop the oldest beyond the limit.
-    const keys = await assets.keys()
-    await Promise.all(
-      keys
-        .slice(0, Math.max(0, keys.length - MAX_ASSETS))
-        .map((key) => assets.delete(key)),
-    )
   }
   return response
 }
