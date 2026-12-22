@@ -224,14 +224,18 @@ export const Share = (properties: TPermissions) => {
 
   const handleInviteByEmail = async () => {
     if (!id) return
+    const invitedEmail = searched
     const isInvited = await mutateCreateInvite({
       collection,
       item: id,
-      email: searched,
+      email: invitedEmail,
       permission: invitePermission,
       lang: i18n.language === 'id' ? 'id' : 'en',
     })
-    if (!isInvited) return
+    // The write resolves once the server has it, by which time the person
+    // may have typed another address: that one stays.
+    if (!isInvited || getValues().user.trim().toLowerCase() !== invitedEmail)
+      return
     setEmail('')
     setValue('user', '')
     setInvitePermission('read')

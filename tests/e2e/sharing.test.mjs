@@ -360,6 +360,10 @@ describe('sharing and finance storage', () => {
     assert.ok(!JSON.stringify(pending).includes('Tari reading list'))
 
     // Searching for them again says they are invited already.
+    await tari.page.waitForFunction(
+      () =>
+        document.querySelector('[role=dialog] input[name=user]')?.value === '',
+    )
     await dialog.locator('input[name=user]').fill('umar@example.com')
     await dialog.locator('input[name=user]').press('Enter')
     await dialog.getByText(/already invited by email/).waitFor()
@@ -985,24 +989,39 @@ describe('sharing and finance storage', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.waitForURL(/\/tasks\/(?!create)/, { timeout: 30_000 })
     const id = page.url().split('/').pop()
+    // A year ahead, so it reads "Due", not "Overdue".
+    const due = new Date()
+    due.setFullYear(due.getFullYear() + 1)
+    const [dd, mm, yyyy] = [
+      String(due.getDate()).padStart(2, '0'),
+      String(due.getMonth() + 1).padStart(2, '0'),
+      String(due.getFullYear()),
+    ]
     await page.getByRole('button', { name: 'Pay rent' }).click()
-    await page.locator('input[name="content.0.due"]').fill('21-12-2026')
+    await page
+      .locator('input[name="content.0.due"]')
+      .fill(`${dd}-${mm}-${yyyy}`)
     await page.locator('input[name="content.0.due"]').blur()
     await page.getByRole('button', { name: 'Done editing' }).click()
-    await page.getByText('Due 21-12-2026, 09:00').waitFor({ timeout: 15_000 })
+    await page
+      .getByText(`Due ${dd}-${mm}-${yyyy}, 09:00`)
+      .waitFor({ timeout: 15_000 })
     const stored = await dbGetWhen(`tasks/${id}`, (fields) =>
       fields?.content?.arrayValue?.values?.some(
-        (value) => value.mapValue?.fields?.due?.stringValue === '2026-12-21',
+        (value) =>
+          value.mapValue?.fields?.due?.stringValue === `${yyyy}-${mm}-${dd}`,
       ),
     )
     const item = stored.content.arrayValue.values.find(
       (value) => value.mapValue?.fields?.item?.stringValue === 'Pay rent',
     )
-    assert.equal(item.mapValue.fields.due.stringValue, '2026-12-21')
+    assert.equal(item.mapValue.fields.due.stringValue, `${yyyy}-${mm}-${dd}`)
     assert.equal(item.mapValue.fields.time.stringValue, '09:00')
     assert.ok(item.mapValue.fields.id.stringValue, 'stable id for the reminder')
     await page.reload()
-    await page.getByText('Due 21-12-2026, 09:00').waitFor({ timeout: 15_000 })
+    await page
+      .getByText(`Due ${dd}-${mm}-${yyyy}, 09:00`)
+      .waitFor({ timeout: 15_000 })
     await context.close()
   })
 })
