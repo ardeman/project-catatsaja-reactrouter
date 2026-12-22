@@ -68,9 +68,16 @@ jobs:
   # Whether anything besides documentation changed. A push or pull request
   # that changes only Markdown or docs skips the end-to-end tests; the
   # weekly and hand-started runs always test.
+  #
+  # A release on main compares against the last run that went out whole,
+  # not the previous push: a failed or cancelled run deploys nothing, so its
+  # rules, indexes and functions still count as changed until one succeeds.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       code: ${{ steps.diff.outputs.code }}
       rules: ${{ steps.diff.outputs.rules }}
@@ -85,19 +92,39 @@ jobs:
         id: diff
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          REF: ${{ github.ref }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           code=true
           rules=false
           indexes=false
           functions=false
+          base=
+          if [ "$REF" = refs/heads/main ] &&
+            { [ "$EVENT" = push ] || [ "$EVENT" = workflow_dispatch ]; }; then
+            base=$(gh api \
+              "repos/$REPO/actions/workflows/firebase-remix.yml/runs?branch=main&status=success&per_page=50" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].head_sha // empty' \
+              2>/dev/null || true)
+            echo "Last release: ${base:-none found}"
+            # Without a known release to compare with, deploy all of it.
+            if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              base=
+              rules=true
+              indexes=true
+              functions=true
+            fi
+          elif [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; then
+            base=$BEFORE
+          fi
           # A new branch or a force push has no usable base: test.
-          if { [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; } &&
-            git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            changed=$(git diff --name-only "$BASE" "$HEAD")
-            if ! printf '%s\n' "$changed" |
-              grep -qvE '(\.md$|^docs/|^LICENSE$)'; then
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$base" "$HEAD")
+            if { [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; } &&
+              ! printf '%s\n' "$changed" | grep -qvE '(\.md$|^docs/|^LICENSE$)'; then
               code=false
             fi
             if printf '%s\n' "$changed" | grep -qx 'firestore.rules'; then
@@ -278,7 +305,7 @@ jobs:
     needs: [checks, changes]
     if: >-
       github.ref == 'refs/heads/main' &&
-      github.event_name == 'push' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       (needs.changes.outputs.rules == 'true' ||
        needs.changes.outputs.indexes == 'true' ||
        needs.changes.outputs.functions == 'true')
