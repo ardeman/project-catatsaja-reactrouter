@@ -16,8 +16,8 @@ const emailActionModes = new Set<string>([
 const isEmailActionMode = (mode: string | null): mode is TEmailActionMode =>
   !!mode && emailActionModes.has(mode)
 
-// Opened from the links in account emails, set as the action URL of the
-// email templates in the Firebase console.
+// Opened from the links in account emails: Cloudflare redirects Firebase's
+// `/__/auth/action` here (README → Account email links).
 export const AuthActionPage = () => {
   const { t } = useTranslation()
   const [searchParameters] = useSearchParams()
