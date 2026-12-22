@@ -96,6 +96,22 @@ export const verifyEmail = async (uid) => {
   )
 }
 
+// The newest link of this kind (`VERIFY_EMAIL`, `PASSWORD_RESET`, …) the
+// Auth emulator would have emailed, pointed at the app's own page as the
+// email templates' action URL is.
+export const emailedLink = async (email, requestType) => {
+  const response = await fetch(
+    `http://127.0.0.1:9099/emulator/v1/projects/${PROJECT}/oobCodes`,
+  )
+  const { oobCodes = [] } = await response.json()
+  const sent = oobCodes.findLast(
+    (code) => code.email === email && code.requestType === requestType,
+  )
+  if (!sent) throw new Error(`No ${requestType} email for ${email}`)
+  const mode = new URL(sent.oobLink).searchParams.get('mode')
+  return `${APP}/auth/action?mode=${mode}&oobCode=${sent.oobCode}`
+}
+
 export const uidOf = async (email) => {
   const lookup = await dbGet(`userLookup/${email.toLowerCase()}`)
   return lookup?.uid?.stringValue

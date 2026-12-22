@@ -1,7 +1,7 @@
 import { User } from 'firebase/auth'
 import { NavigateFunction, type Location } from 'react-router'
 
-import { authPages, protectedPages } from '~/lib/configs/page'
+import { authActionPage, authPages, protectedPages } from '~/lib/configs/page'
 import { readStartPage } from '~/lib/constants/navigation'
 import { extractPathSegment } from '~/lib/utils/parser'
 
@@ -29,7 +29,9 @@ export const middleware = (properties: TProperties) => {
     return navigate('/auth/sign-in', { replace: true })
   }
 
-  if (!user || !authPages.has(extractedPath)) return
+  if (!user || pathname === authActionPage || !authPages.has(extractedPath)) {
+    return
+  }
 
   const redirect = new URLSearchParams(search).get('redirect')
   const url = redirect || `/${readStartPage()}`

@@ -13,9 +13,11 @@ import {
   dbList,
   dbListWhen,
   dbPatch,
+  emailedLink,
   launch,
   newDevice,
   setUpEncryption,
+  signIn,
   signUp,
   skipEncryptionSetup,
   startApp,
@@ -418,8 +420,7 @@ for (const encrypted of [false, true]) {
     await page.waitForURL(/\/tasks\/(?!create)/)
     const id = page.url().split('/').pop()
     const row = (index) => page.locator(`[data-task-index="${index}"]`)
-    const checkbox = (name) =>
-      page.getByRole('checkbox', { name, exact: true })
+    const checkbox = (name) => page.getByRole('checkbox', { name, exact: true })
     // Tab indents the item being edited; the button does the same.
     await row(1).locator('button.cursor-text').click()
     await page.locator('textarea[name="content.1.item"]').press('Tab')
@@ -868,5 +869,47 @@ test('a new device is asked about notifications once, after encryption', async (
     assert.equal(await step.count(), 0)
   } finally {
     await context.close()
+  }
+})
+
+test('links in account emails open on the app’s own page', async () => {
+  const email = `email-links-${Date.now()}@example.com`
+  const { page, context } = await newDevice(browser)
+  try {
+    await signUp(page, 'Link tester', email)
+    await skipEncryptionSetup(page)
+
+    // Signed in, the verification link stays on its page.
+    const verify = await emailedLink(email, 'VERIFY_EMAIL')
+    await page.goto(verify)
+    await shows(page, 'Email verified')
+    assert.match(page.url(), /\/auth\/action\?/)
+    // A link works once.
+    await page.goto(verify)
+    await shows(page, 'already been used')
+  } finally {
+    await context.close()
+  }
+
+  const device = await newDevice(browser)
+  try {
+    await device.page.goto(`${APP}/auth/forgot-password`)
+    await device.page.locator('input[name=email]').fill(email)
+    await device.page.locator('form button[type=submit]').click()
+    await shows(device.page, 'If an account uses this email')
+    await device.page.goto(await emailedLink(email, 'PASSWORD_RESET'))
+    await shows(device.page, email)
+    await device.page.locator('input[name=password]').fill('new password 1')
+    await device.page
+      .locator('input[name=confirmPassword]')
+      .fill('new password 1')
+    await device.page.getByRole('button', { name: 'Save password' }).click()
+    await shows(device.page, 'Password changed')
+    await signIn(device.page, email, 'new password 1')
+    await device.page.waitForURL((url) => !url.pathname.startsWith('/auth'), {
+      timeout: 30_000,
+    })
+  } finally {
+    await device.context.close()
   }
 })

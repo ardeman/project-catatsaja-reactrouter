@@ -1,5 +1,8 @@
 import { FirebaseError } from 'firebase/app'
 import {
+  applyActionCode,
+  checkActionCode as checkActionCodeAuth,
+  confirmPasswordReset,
   createUserWithEmailAndPassword,
   EmailAuthProvider,
   getAdditionalUserInfo,
@@ -33,7 +36,12 @@ import {
   TUpdateNavigationRequest,
   TUpdateProfileRequest,
 } from '~/lib/types/settings'
-import { TSignInRequest, TSignUpRequest, TUserResponse } from '~/lib/types/user'
+import {
+  TActionCodeResponse,
+  TSignInRequest,
+  TSignUpRequest,
+  TUserResponse,
+} from '~/lib/types/user'
 import { forgetReferralCode, savedReferralCode } from '~/lib/utils/referral'
 import { waitForAuth } from '~/lib/utils/wait-for-auth'
 
@@ -377,6 +385,41 @@ export const changePassword = async (
     throw error
   }
   await updatePasswordAuth(user, newPassword)
+}
+
+// The links in account emails (reset password, verify or change the email)
+// open `/auth/action` with a one-time code.
+export const checkActionCode = async (
+  oobCode: string,
+): Promise<TActionCodeResponse> => {
+  if (!auth) throw new Error('Firebase Auth is not initialized.')
+  const { data } = await checkActionCodeAuth(auth, oobCode)
+  return {
+    email: data.email ?? '',
+    previousEmail: data.previousEmail ?? undefined,
+  }
+}
+
+export const resetPasswordWithCode = async (
+  oobCode: string,
+  newPassword: string,
+) => {
+  if (!auth) throw new Error('Firebase Auth is not initialized.')
+  await confirmPasswordReset(auth, oobCode, newPassword)
+}
+
+// Uses the code once: a second try fails as an invalid code.
+export const applyEmailActionCode = async (oobCode: string) => {
+  if (!auth) throw new Error('Firebase Auth is not initialized.')
+  const info = await checkActionCode(oobCode)
+  await applyActionCode(auth, oobCode)
+  try {
+    // A signed-in tab sees the verified or changed email at once.
+    await auth.currentUser?.reload()
+  } catch {
+    // The email change ended this session: Auth signs it out.
+  }
+  return info
 }
 
 export const register = async (userData: TSignUpRequest) => {

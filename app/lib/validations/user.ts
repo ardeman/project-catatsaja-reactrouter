@@ -44,6 +44,17 @@ export const emailSchema = (t: TFunction) =>
     email: emailValidation(t),
   })
 
+export const resetPasswordSchema = (t: TFunction) =>
+  z
+    .object({
+      password: passwordValidation(t),
+      confirmPassword: passwordValidation(t),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      error: t('auth.validation.confirmPassword.passwordMismatch'),
+      path: ['confirmPassword'],
+    })
+
 export const changePasswordSchema = (t: TFunction) =>
   z
     .object({

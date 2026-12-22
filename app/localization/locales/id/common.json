@@ -172,6 +172,45 @@
       "confirmPassword": {
         "passwordMismatch": "Kata sandi tidak cocok"
       }
+    },
+    "action": {
+      "checking": "Memeriksa tautanmu…",
+      "continue": "Lanjutkan",
+      "failed": "Tautan ini tidak bisa dipakai",
+      "incomplete": "Tautan ini tidak lengkap. Buka lagi dari email-nya.",
+      "resetPassword": {
+        "title": "Atur ulang kata sandi",
+        "description": "Pilih kata sandi baru untuk <span>{{email}}</span>.",
+        "newPassword": "Kata sandi baru",
+        "submit": "Simpan kata sandi",
+        "requestNew": "Minta tautan baru",
+        "done": {
+          "title": "Kata sandi diubah",
+          "description": "Masuk dengan kata sandi barumu."
+        }
+      },
+      "verifyEmail": {
+        "title": "Verifikasi email",
+        "done": {
+          "title": "Email terverifikasi",
+          "description": "<span>{{email}}</span> sekarang sudah terverifikasi."
+        }
+      },
+      "verifyAndChangeEmail": {
+        "title": "Ganti email",
+        "done": {
+          "title": "Email diganti",
+          "description": "Akunmu sekarang memakai <span>{{email}}</span>. Pakai email ini saat masuk berikutnya."
+        }
+      },
+      "recoverEmail": {
+        "title": "Pulihkan email",
+        "resetPassword": "Kirim tautan untuk mengatur ulang kata sandi",
+        "done": {
+          "title": "Email dipulihkan",
+          "description": "Akunmu memakai <span>{{email}}</span> lagi. Jika bukan kamu yang menggantinya, atur ulang kata sandimu juga."
+        }
+      }
     }
   },
   "notes": {
@@ -1752,6 +1791,9 @@
     "popupClosed": "Jendela masuk ditutup sebelum selesai.",
     "credentialInUse": "Akun ini sudah terhubung dengan pengguna lain.",
     "accountExists": "Email ini sudah punya akun. Masuk dengan email dan kata sandi, lalu hubungkan Google di Pengaturan → Akun.",
+    "invalidActionCode": "Tautan ini sudah dipakai atau tidak valid. Minta tautan baru.",
+    "expiredActionCode": "Tautan ini sudah kedaluwarsa. Minta tautan baru.",
+    "userDisabled": "Akun ini sudah dinonaktifkan.",
     "unknown": "Terjadi kesalahan. Silakan coba lagi.",
     "wrongPassphrase": "Frasa sandi itu salah",
     "wrongRecoveryCode": "Kode pemulihan itu salah",

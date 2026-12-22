@@ -9,6 +9,7 @@ import { TCurrencyFormatRequest } from '~/lib/types/settings'
 import {
   changePasswordSchema,
   emailSchema,
+  resetPasswordSchema,
   signInSchema,
   signUpSchema,
 } from '~/lib/validations/user'
@@ -21,6 +22,23 @@ export type TEmailRequest = z.infer<ReturnType<typeof emailSchema>>
 export type TChangePasswordRequest = z.infer<
   ReturnType<typeof changePasswordSchema>
 >
+export type TResetPasswordRequest = z.infer<
+  ReturnType<typeof resetPasswordSchema>
+>
+export type TConfirmPasswordResetRequest = {
+  oobCode: string
+  password: string
+}
+
+// What a link in an account email asks for (`mode` in the link).
+export type TEmailActionMode =
+  'verifyEmail' | 'verifyAndChangeEmail' | 'recoverEmail'
+
+// The account's email, and for an email change, the one it replaces.
+export type TActionCodeResponse = {
+  email: string
+  previousEmail?: string
+}
 
 export type TUserResponse = {
   uid: string

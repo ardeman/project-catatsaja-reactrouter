@@ -172,6 +172,45 @@
       "confirmPassword": {
         "passwordMismatch": "Passwords don't match"
       }
+    },
+    "action": {
+      "checking": "Checking your link…",
+      "continue": "Continue",
+      "failed": "This link can't be used",
+      "incomplete": "This link is incomplete. Open it again from the email.",
+      "resetPassword": {
+        "title": "Reset password",
+        "description": "Choose a new password for <span>{{email}}</span>.",
+        "newPassword": "New password",
+        "submit": "Save password",
+        "requestNew": "Ask for a new link",
+        "done": {
+          "title": "Password changed",
+          "description": "Sign in with your new password."
+        }
+      },
+      "verifyEmail": {
+        "title": "Verify email",
+        "done": {
+          "title": "Email verified",
+          "description": "<span>{{email}}</span> is now verified."
+        }
+      },
+      "verifyAndChangeEmail": {
+        "title": "Change email",
+        "done": {
+          "title": "Email changed",
+          "description": "Your account now uses <span>{{email}}</span>. Use it the next time you sign in."
+        }
+      },
+      "recoverEmail": {
+        "title": "Restore email",
+        "resetPassword": "Send a link to reset the password",
+        "done": {
+          "title": "Email restored",
+          "description": "Your account uses <span>{{email}}</span> again. If you didn't change it yourself, reset your password too."
+        }
+      }
     }
   },
   "notes": {
@@ -1752,6 +1791,9 @@
     "popupClosed": "The sign-in window was closed before finishing.",
     "credentialInUse": "This account is already linked to another user.",
     "accountExists": "This email already has an account. Sign in with your email and password, then link Google in Settings → Account.",
+    "invalidActionCode": "This link has already been used or isn't valid. Ask for a new one.",
+    "expiredActionCode": "This link has expired. Ask for a new one.",
+    "userDisabled": "This account has been turned off.",
     "unknown": "Something went wrong. Please try again.",
     "wrongPassphrase": "That passphrase isn't right",
     "wrongRecoveryCode": "That recovery code isn't right",

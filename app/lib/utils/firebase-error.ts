@@ -29,6 +29,9 @@ const errorKeys: Record<string, string> = {
   'auth/cancelled-popup-request': 'errors.popupClosed',
   'auth/credential-already-in-use': 'errors.credentialInUse',
   'auth/account-exists-with-different-credential': 'errors.accountExists',
+  'auth/invalid-action-code': 'errors.invalidActionCode',
+  'auth/expired-action-code': 'errors.expiredActionCode',
+  'auth/user-disabled': 'errors.userDisabled',
   // End-to-end encryption (thrown by the app itself).
   'encryption/wrong-passphrase': 'errors.wrongPassphrase',
   'encryption/wrong-recovery-code': 'errors.wrongRecoveryCode',

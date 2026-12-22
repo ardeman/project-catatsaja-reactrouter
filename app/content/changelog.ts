@@ -34,6 +34,13 @@ export const releases: TRelease[] = [
           id: 'Tombol bagikan kini bergambar orang dengan tanda tambah, agar lebih mudah dibedakan dari tombol lain.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Links in emails to reset your password, verify your email or change it now open in Catat Saja itself, in your language and theme, instead of a plain Firebase page.',
+          id: 'Tautan di email untuk mengatur ulang kata sandi, memverifikasi email, atau menggantinya kini terbuka di Catat Saja sendiri, dengan bahasa dan temamu, bukan halaman Firebase yang polos.',
+        },
+      },
     ],
   },
   {
