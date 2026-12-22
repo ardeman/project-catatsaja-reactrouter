@@ -37,6 +37,9 @@ export const Lookup = () => {
     void mutate(email)
   }
 
+  // Wide screens: the search and the invitation stack on the left, beside the
+  // taller account card, instead of the invitation waiting below it. Narrow
+  // screens keep search, account, invitation.
   return (
     <div
       className={cn(
@@ -44,50 +47,62 @@ export const Lookup = () => {
         data && 'xl:grid-cols-2',
       )}
     >
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-1">
-            {t('staff.lookup.title')}
-            <Hint label={t('actions.about', { name: t('staff.lookup.title') })}>
-              {t('staff.lookup.description')}
-            </Hint>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form
-            className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
-            onSubmit={onSubmit}
-          >
-            <div className="grid gap-1.5">
-              <Label htmlFor="staff-email">{t('auth.form.email.label')}</Label>
-              <Input
-                id="staff-email"
-                type="email"
-                autoComplete="off"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder={t('auth.form.email.placeholder')}
-                required
-              />
-            </div>
-            <Button
-              type="submit"
-              disabled={!email || isPending}
-              isLoading={isPending}
+      <div className="contents xl:grid xl:gap-6 [&>*]:min-w-0">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-1">
+              {t('staff.lookup.title')}
+              <Hint
+                label={t('actions.about', { name: t('staff.lookup.title') })}
+              >
+                {t('staff.lookup.description')}
+              </Hint>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form
+              className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+              onSubmit={onSubmit}
             >
-              {t('staff.lookup.find')}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+              <div className="grid gap-1.5">
+                <Label htmlFor="staff-email">
+                  {t('auth.form.email.label')}
+                </Label>
+                <Input
+                  id="staff-email"
+                  type="email"
+                  autoComplete="off"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder={t('auth.form.email.placeholder')}
+                  required
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={!email || isPending}
+                isLoading={isPending}
+              >
+                {t('staff.lookup.find')}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+        {data?.referral && (
+          <div className="order-2 xl:order-none">
+            <Referral referral={data.referral} />
+          </div>
+        )}
+      </div>
       {data && (
-        <Account
-          account={data.account}
-          deliveries={data.deliveries}
-          onAccount={(account) => setData({ ...data, account })}
-        />
+        <div className="order-1 xl:order-none">
+          <Account
+            account={data.account}
+            deliveries={data.deliveries}
+            onAccount={(account) => setData({ ...data, account })}
+          />
+        </div>
       )}
-      {data?.referral && <Referral referral={data.referral} />}
     </div>
   )
 }
