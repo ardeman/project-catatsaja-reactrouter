@@ -11,6 +11,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { HydratedRouter } from 'react-router/dom'
 
 import { listenForInstallPrompt } from './lib/hooks/use-install-app'
+import { listenForErrors, reportError } from './lib/utils/report-error'
 import i18n from './localization/i18n'
 import { resources } from './localization/resource'
 
@@ -35,6 +36,7 @@ const SavedLanguage = (
   return children
 }
 
+listenForErrors()
 listenForInstallPrompt()
 
 // Offline start and the full install experience; production builds only, so
@@ -74,7 +76,9 @@ async function hydrate() {
       <I18nextProvider i18n={i18next}>
         <StrictMode>
           <SavedLanguage language={savedLanguage}>
-            <HydratedRouter />
+            <HydratedRouter
+              onError={(error) => void reportError(error, 'page')}
+            />
           </SavedLanguage>
         </StrictMode>
       </I18nextProvider>,

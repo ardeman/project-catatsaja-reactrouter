@@ -1224,7 +1224,7 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Last updated: 22 December 2026",
+    "updated": "Last updated: 25 December 2026",
     "collect": "When you create an account, we store your email address and display name. If you sign in with Google, we also store your Google profile photo. We store the notes, tasks, finance books, health logs and settings you create. A health log can hold sensitive details, such as periods, sex (and whether it was protected) and medicines; turn on end-to-end encryption to keep them unreadable to us.",
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
     "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser. A note, task list, book or health log you delete stays for 30 days in Trash, then it is removed. You can download a copy of your data in Settings → Account; the file is opened on your device.",
@@ -1233,6 +1233,7 @@
     "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. If you invite an email address that has no account yet, we store that address with the invitation and send it one email through Cloudflare Email Sending, with your name, your email address and the kind of item (never its title). The invitation is removed once that person signs up with the address and it reaches them, or after 30 days. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
     "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, a health reminder or medicine dose is due, a task is due, or a recurring entry is due, our server (Google Cloud Functions) sends a notification to your devices and to the people the health log, task list or book is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them; a recurring entry goes only to people who can write the book). The text, such as an item's title, a medicine's name, a task item or a recurring entry, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
+    "errors": "When something in the app breaks, it may send us a short technical report: the kind of error, where in the app’s code it happened, the type of page (never which item), the app version, and your browser and system. It never includes the error’s text, what you write or your account.",
     "security": "To keep out abuse, the app uses Firebase App Check with Google reCAPTCHA, which checks that requests come from this app using signals from your browser.",
     "plus": "If you buy Catat Saja Plus, we give your account ID and email address to Dahlunas, the shop run by the same owner, when you continue to payment. Dahlunas stores them with your order and takes the payment through Midtrans; we never see your card or bank details. Once you have paid, Dahlunas sends us your account ID, the order number, the months bought and the order time, which we keep so the same payment never counts twice, along with the date your Plus ends. Dahlunas has its own privacy policy at dahlunas.ardeman.com/privacy.",
     "video": "The home page has videos hosted on YouTube. They load only when you press play or choose a story, from YouTube's privacy-enhanced mode (youtube-nocookie.com); YouTube's own privacy policy then applies to them.",
@@ -1586,6 +1587,13 @@
       "locked": "Unlock encryption first, so encrypted items can go into the file.",
       "done": "Data downloaded"
     }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "This page stopped working. Reload it to try again; what you had already saved is safe.",
+    "reload": "Reload",
+    "home": "Go to the start page",
+    "privacy": "A short technical report may be sent to help us fix it. It never includes what you write."
   },
   "notFound": {
     "title": "This page went missing",

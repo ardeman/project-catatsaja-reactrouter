@@ -33,6 +33,7 @@ export {
 } from './referral.js'
 export { reviewFeedback, submitFeedback } from './feedback.js'
 export { expirePendingInvites, sendInviteEmail } from './invite-email.js'
+export { reportClientError } from './report-client-error.js'
 export { purgeTrash } from './trash.js'
 
 export {

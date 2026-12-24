@@ -1224,7 +1224,7 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Terakhir diperbarui: 22 Desember 2026",
+    "updated": "Terakhir diperbarui: 25 Desember 2026",
     "collect": "Saat kamu membuat akun, kami menyimpan alamat email dan nama tampilanmu. Jika kamu masuk dengan Google, kami juga menyimpan foto profil Google-mu. Kami menyimpan catatan, tugas, buku keuangan, catatan kesehatan, dan pengaturan yang kamu buat. Catatan kesehatan bisa berisi hal yang sensitif, seperti menstruasi, hubungan seks (dan apakah memakai pengaman), serta obat; nyalakan enkripsi end-to-end agar kami tidak bisa membacanya.",
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu. Catatan, tugas, buku, atau catatan kesehatan yang kamu hapus tetap tersimpan 30 hari di Sampah, lalu dihapus. Kamu bisa mengunduh salinan datamu di Pengaturan → Akun; berkas itu dibuka di perangkatmu.",
@@ -1233,6 +1233,7 @@
     "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Jika kamu mengundang alamat email yang belum punya akun, kami menyimpan alamat itu bersama undangannya dan mengirim satu email ke sana lewat Cloudflare Email Sending, berisi namamu, alamat emailmu, dan jenis itemnya (tidak pernah judulnya). Undangan itu dihapus begitu orang tersebut mendaftar dengan alamat itu dan undangannya sampai, atau setelah 30 hari. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
     "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, pengingat kesehatan atau dosis obat jatuh tempo, tugas jatuh tempo, atau catatan rutin jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan, daftar tugas, atau buku tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka; catatan rutin hanya dikirim ke orang yang boleh mengubah buku). Teksnya, seperti judul item, nama obat, item tugas, atau catatan rutin, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
+    "errors": "Saat ada yang rusak di aplikasi, laporan teknis singkat mungkin dikirim ke kami: jenis error, letaknya di kode aplikasi, jenis halamannya (tidak pernah item yang mana), versi aplikasi, serta browser dan sistemmu. Teks error, isi tulisanmu, dan akunmu tidak pernah disertakan.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
     "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
     "video": "Halaman utama memuat video yang di-hosting di YouTube. Video baru dimuat saat kamu menekan putar atau memilih sebuah cerita, melalui mode privasi YouTube (youtube-nocookie.com); setelah itu kebijakan privasi YouTube berlaku untuknya.",
@@ -1586,6 +1587,13 @@
       "locked": "Buka enkripsi dulu, supaya isi yang terenkripsi ikut ke berkas.",
       "done": "Data diunduh"
     }
+  },
+  "errorPage": {
+    "title": "Ada yang bermasalah",
+    "description": "Halaman ini berhenti bekerja. Muat ulang untuk mencoba lagi; yang sudah tersimpan tetap aman.",
+    "reload": "Muat ulang",
+    "home": "Ke halaman awal",
+    "privacy": "Laporan teknis singkat mungkin dikirim untuk membantu kami memperbaikinya. Isi tulisanmu tidak pernah disertakan."
   },
   "notFound": {
     "title": "Halaman ini hilang entah ke mana",

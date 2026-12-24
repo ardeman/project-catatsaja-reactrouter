@@ -27,6 +27,13 @@ export const releases: TRelease[] = [
           id: 'Kartu di Catatan, Tugas, Kesehatan, dan Keuangan kini mengisi kolom terpendek lebih dulu, sehingga ruang kosong besar di antaranya berkurang.',
         },
       },
+      {
+        kind: 'new',
+        text: {
+          en: 'If a page stops working, you now see a clear message with a way to reload it, and we get a short technical report so we can fix it. It never includes what you write.',
+          id: 'Jika sebuah halaman berhenti bekerja, kini muncul pesan yang jelas dengan tombol muat ulang, dan kami menerima laporan teknis singkat agar bisa memperbaikinya. Isi tulisanmu tidak pernah disertakan.',
+        },
+      },
     ],
   },
   {

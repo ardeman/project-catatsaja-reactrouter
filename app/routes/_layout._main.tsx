@@ -104,4 +104,7 @@ const Main = () => {
   )
 }
 
+// Keeps the app's document (theme, language) when a signed-in page fails.
+export { ErrorPage as ErrorBoundary } from '~/components/pages/error'
+
 export default Main

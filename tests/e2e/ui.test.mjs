@@ -913,3 +913,37 @@ test('links in account emails open on the app’s own page', async () => {
     await device.context.close()
   }
 })
+
+test('a page that crashes shows the error page, and leads back', async () => {
+  const { page, context } = await newDevice(browser)
+  const crash = (file, name) =>
+    page.route(`**/app/components/pages/${file}/index.tsx*`, (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `export const ${name} = () => { throw new Error('my diary') }`,
+      }),
+    )
+  const failed = page.getByRole('heading', { name: 'Something went wrong' })
+  try {
+    // A public page: the error replaces the whole document.
+    await crash('about', 'AboutPage')
+    await page.goto(`${APP}/about`)
+    await failed.waitFor({ timeout: 30_000 })
+    assert.equal(await page.getByText('my diary').count(), 0)
+    await page.unroute('**/app/components/pages/about/index.tsx*')
+    await page.getByRole('button', { name: 'Reload' }).click()
+    await failed.waitFor({ state: 'hidden', timeout: 30_000 })
+
+    // A signed-in page.
+    await signUp(page, 'Crash tester', `crash-${Date.now()}@example.com`)
+    await skipEncryptionSetup(page)
+    await crash('trash', 'TrashPage')
+    await page.goto(`${APP}/trash`)
+    await failed.waitFor({ timeout: 30_000 })
+    await page.getByRole('link', { name: 'Go to the start page' }).click()
+    await page.waitForURL(`${APP}/notes`, { timeout: 30_000 })
+    assert.equal(await failed.count(), 0)
+  } finally {
+    await context.close()
+  }
+})

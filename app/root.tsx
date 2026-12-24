@@ -30,6 +30,9 @@ const App = () => {
 
 export { meta, links } from '~/lib/constants/metadata'
 
+// Shown instead of the whole app when an error isn't caught further down.
+export { ErrorDocument as ErrorBoundary } from '~/components/pages/error'
+
 // Shown while the app starts. It runs outside ThemeProvider, so the saved
 // theme and size come from the script in ThemeHead, not from React.
 export const HydrateFallback = () => {

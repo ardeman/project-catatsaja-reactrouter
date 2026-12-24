@@ -12,6 +12,7 @@ const paragraphs = [
   'sharing',
   'push',
   'analytics',
+  'errors',
   'security',
   'plus',
   'referral',

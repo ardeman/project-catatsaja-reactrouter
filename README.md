@@ -185,7 +185,7 @@ pnpm validate   # lint + typecheck + knip + unit tests
 - `tests/e2e/encryption.test.mjs`: the dependent encryption lifecycle with Ana, Budi and Cici.
 - `tests/e2e/sharing.test.mjs`: independent accounts, sharing suggestions and invitations (with the title sealed for the invited person's push devices), inviting by email someone without an account (sent, encrypted, once they sign up and verify the address), read-only note editing, archiving, blocking, trash and restore, a backup download, a task due date kept after a reload, encrypted finance month storage, a book's groups of categories, budgets, savings goals and keywords (Plus, encrypted, seen by a reader), recurring entries (made from an entry, added and skipped when due, shown in the bell, encrypted), and a free writer using a Plus owner's book to set goals and link an expense to one.
 - `tests/e2e/ai.test.mjs`: receipt scanning, quick add, note and task list helpers, dictation (with Chrome’s fake microphone), text from a photo and taking back consent, with Gemini replaced by fixed answers, plus health reminders and medicines.
-- `tests/e2e/ui.test.mjs`: interface behaviour only: adding, editing and reordering tasks and keeping unfinished task input, subtasks (indenting, checking with their item, kept after a reload), touch cursor placement on mobile, note keyboard saving with and without encryption, button and right-click formatting (touch and hold left to the phone), undo and redo in task lists, books and health logs, the one-time notifications step after encryption (as an iPhone outside the installed app, since the emulators have no push service), and the links in account emails (verifying the email while signed in, a used link, and resetting the password) on the app's own page.
+- `tests/e2e/ui.test.mjs`: interface behaviour only: the error page after a crash, adding, editing and reordering tasks and keeping unfinished task input, subtasks (indenting, checking with their item, kept after a reload), touch cursor placement on mobile, note keyboard saving with and without encryption, button and right-click formatting (touch and hold left to the phone), undo and redo in task lists, books and health logs, the one-time notifications step after encryption (as an iPhone outside the installed app, since the emulators have no push service), and the links in account emails (verifying the email while signed in, a used link, and resetting the password) on the app's own page.
 
 The deploy workflow runs the four files in parallel on separate runners, each with its own app and emulators, and runs a failed file once more before it counts as failed. Every suite except `ui` must pass before a deploy: they guard what is stored, shared and encrypted. `ui` runs in its own job beside the deploy; when it fails twice, the job still passes with a warning annotation, so neither the deploy nor the run's status is held back. The system packages Chrome needs are cached per runner image, since Ubuntu's mirror is sometimes slow. A push or pull request that changes only Markdown or `docs/` skips them. Scenarios within each file run in order; the local command stays sequential to avoid port and database conflicts. For adding or splitting suites, follow [AGENTS.md](AGENTS.md).
 
@@ -237,6 +237,12 @@ For a change to how data is stored, raise `appVersion` in the release and set `m
 
 Open apps switch at once, without a reload; the public pages (landing, About, How to use and the rest) stay up. Deploy, check the app, then set `maintenance` to `false`. The owner can also do this from Manage site, which calls a Cloud Function; the app still cannot write `config` (`firestore.rules`). Mark that account as owner once with `pnpm staff:owner --email you@example.com` after the rules and Functions that know `staff` are deployed.
 
+### Error reports
+
+When a page crashes or an error goes uncaught in the production app, it calls the `reportClientError` Cloud Function, which logs it for [Error Reporting](https://console.cloud.google.com/errors?project=catat-saja) under the service `catatsaja-web`, with the build's commit as its version. Turn on notifications there to get an email about a new error. What a report holds, and why it has no message, is in `docs/decisions.md` (2026-12-25).
+
+Its lines name built files (`assets/…js:1:2345`). To find the source, check out that commit, build it with the production settings and `pnpm exec react-router build --sourcemapClient`, and look the position up in the file's `.map`. Development builds send nothing.
+
 ### Google Search Console
 
 The production build groups shared icons, UI libraries and the small components used by public pages in `vite.config.ts` to reduce script requests. Feature modules keep their separate dynamic imports; avoid merging all shared code into one bundle, which pulls unused app features onto public pages.
@@ -275,7 +281,7 @@ app/
   localization/       i18next setup; locales/<en|id>/common.json and zod.json
   styles/             tailwind.css (Tailwind 4 config: theme, plugins, colours), Milkdown editor theme
 public/               Icons (generated), site.webmanifest (generated), sw.js (offline start, push notifications), robots.txt, sitemap.xml
-functions/            Cloud Functions (own pnpm workspace package, Node 24, asia-southeast2 beside Firestore) that send push notifications and invitation emails, deliver Plus, grant a new account's 3-day Plus trial, settle invite rewards and shares, store reports, and serve Find account and Manage site
+functions/            Cloud Functions (own pnpm workspace package, Node 24, asia-southeast2 beside Firestore) that send push notifications and invitation emails, deliver Plus, grant a new account's 3-day Plus trial, settle invite rewards and shares, store reports, log the app's errors, and serve Find account and Manage site
 scripts/              generate-manifest.mjs, generate-icons.mjs and the logo's vector master (icon/logo.svg)
 firestore.rules       Security rules (owner and read/write permission lists)
 firestore.indexes.json
