@@ -66,6 +66,9 @@ const errorKeys: Record<string, string> = {
   'staff/unavailable': 'errors.offline',
   'referral/unavailable': 'errors.offline',
   'feedback/unavailable': 'errors.offline',
+  'account/unavailable': 'errors.offline',
+  'account/staff': 'errors.accountStaff',
+  'account/sign-in-again': 'errors.recentLogin',
 }
 
 // Codes the app throws itself, as the error's message.
@@ -82,6 +85,7 @@ const appCodes = [
   'staff/',
   'referral/',
   'feedback/',
+  'account/',
 ]
 
 const codeOf = (error: unknown) => {

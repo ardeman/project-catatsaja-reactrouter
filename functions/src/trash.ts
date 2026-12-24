@@ -2,6 +2,8 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { logger } from 'firebase-functions'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 
+import { finishDeletedAccounts } from './delete-account.js'
+
 const trashMs = 30 * 24 * 60 * 60 * 1000
 const collections = ['notes', 'tasks', 'finances', 'healthLogs'] as const
 
@@ -27,7 +29,8 @@ const removeItem = async (
 }
 
 // Items left in the trash for 30 days are removed for good. The app also
-// removes an expired item when its owner opens Trash.
+// removes an expired item when its owner opens Trash. Deleted accounts are
+// checked in the same daily run.
 export const purgeTrash = onSchedule('every 24 hours', async () => {
   const cutoff = Timestamp.fromMillis(Date.now() - trashMs)
   const database = getFirestore()
@@ -45,4 +48,5 @@ export const purgeTrash = onSchedule('every 24 hours', async () => {
       }
     }
   }
+  await finishDeletedAccounts()
 })

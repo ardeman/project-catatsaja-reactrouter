@@ -31,6 +31,7 @@ export {
   staffMarkReferralPaid,
   staffReferralShares,
 } from './referral.js'
+export { deleteAccount } from './delete-account.js'
 export { reviewFeedback, submitFeedback } from './feedback.js'
 export { expirePendingInvites, sendInviteEmail } from './invite-email.js'
 export { reportClientError } from './report-client-error.js'

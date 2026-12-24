@@ -1237,7 +1237,7 @@
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
     "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
     "video": "Halaman utama memuat video yang di-hosting di YouTube. Video baru dimuat saat kamu menekan putar atau memilih sebuah cerita, melalui mode privasi YouTube (youtube-nocookie.com); setelah itu kebijakan privasi YouTube berlaku untuknya.",
-    "contact": "Untuk menghapus akun beserta semua isinya, kirim email ke <a>{{email}}</a>.",
+    "contact": "Kamu bisa menghapus akun beserta semua isinya di Pengaturan → Akun, atau lewat email ke <a>{{email}}</a>. Yang kami simpan hanya catatan pembayaran dan bagian undangan, dengan ID akun yang tidak lagi mengarah kepadamu di aplikasi, serta cadangan selama waktu yang dijelaskan di atas.",
     "referral": "Jika kamu membuka tautan undangan, kami menyimpan kode undangan itu sampai akun dibuat, lalu mencatat akun mana yang mengundangmu. Yang mengundang melihat nama tampilanmu dan apakah hadiahnya sudah diberikan, bukan catatan atau isi lain. Jika kamu membeli Plus, kami mencatat bagian 20% untuk yang mengundang, jumlahnya, dan apakah bagian itu sudah dibayar. Orang yang menjalankan Catat Saja, saat mencari sebuah akun, melihat siapa yang mengundangnya, email akun yang diundangnya, apakah tiap hadiah sudah diberikan, dan bagiannya.",
     "feedback": "Jika kamu mengirim laporan masalah atau saran, kami menyimpan judul, ceritanya, dan gambar yang kamu lampirkan. Gambar dikecilkan di perangkatmu sebelum dikirim. Laporan dan gambarnya bisa dibaca oleh orang yang menjalankan Catat Saja, supaya mereka bisa memeriksanya; laporan tidak dienkripsi end-to-end. Jangan lampirkan frasa sandi, kode pemulihan, atau isi yang tidak ingin kamu tunjukkan."
   },
@@ -1579,6 +1579,18 @@
         "both": "Format tanggal dan hari pertama minggu diperbarui."
       }
     },
+    "deleteAccount": {
+      "title": "Hapus akun",
+      "description": "Hapus akunmu beserta semua isinya. Kalau ingin menyimpan salinannya, unduh datamu dulu.",
+      "action": "Hapus akun…",
+      "confirmTitle": "Hapus akunmu?",
+      "items": "Semua catatan, tugas, buku, dan catatan kesehatanmu dihapus, termasuk yang ada di Sampah.",
+      "shared": "Yang kamu bagikan juga hilang bagi orang yang menerimanya. Yang dibagikan orang lain kepadamu tetap ada pada mereka.",
+      "plus": "Sisa masa Plus dan bagian undangan yang belum dibayar hangus.",
+      "final": "Ini tidak bisa dibatalkan, dan kami tidak bisa mengembalikan akunmu.",
+      "confirm": "Saya mengerti bahwa semua isi akun saya dihapus selamanya.",
+      "submit": "Hapus akun saya selamanya"
+    },
     "export": {
       "title": "Data kamu",
       "description": "Unduh salinan catatan, tugas, buku, catatan kesehatan, dan mata uangmu. Isinya dibuka di perangkat ini. Item di sampah tidak ikut.",
@@ -1795,6 +1807,7 @@
     "invalidEmail": "Alamat email tidak valid.",
     "emailInUse": "Akun dengan email ini sudah ada. Silakan masuk.",
     "weakPassword": "Pilih kata sandi yang lebih kuat.",
+    "accountStaff": "Akun ini ikut mengelola Catat Saja, jadi tidak bisa dihapus di sini. Minta perannya dicabut dulu.",
     "recentLogin": "Silakan masuk lagi untuk melakukan ini.",
     "popupClosed": "Jendela masuk ditutup sebelum selesai.",
     "credentialInUse": "Akun ini sudah terhubung dengan pengguna lain.",

@@ -34,6 +34,13 @@ export const releases: TRelease[] = [
           id: 'Jika sebuah halaman berhenti bekerja, kini muncul pesan yang jelas dengan tombol muat ulang, dan kami menerima laporan teknis singkat agar bisa memperbaikinya. Isi tulisanmu tidak pernah disertakan.',
         },
       },
+      {
+        kind: 'new',
+        text: {
+          en: 'You can now delete your account and everything in it yourself, in Settings → Account.',
+          id: 'Kini kamu bisa menghapus akun beserta semua isinya sendiri, di Pengaturan → Akun.',
+        },
+      },
     ],
   },
   {

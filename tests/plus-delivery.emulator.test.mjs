@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 
 // Smoke against the Functions + Firestore emulators: Dahlunas-style HMAC
 // POST to deliverPlus sets plan / planEndsAt, rejects bad signatures, and
-// is idempotent per orderId. Run via `pnpm test:plus-delivery`.
+// is idempotent per orderId. Run via `pnpm test:functions`.
 
 const PROJECT = 'demo-catatsaja'
 const REGION = 'asia-southeast2'
@@ -13,8 +13,7 @@ const DATABASE = `http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(defaul
 const ADMIN = { Authorization: 'Bearer owner' }
 const SECRET = process.env.DAHLUNAS_DELIVERY_SECRET ?? 'local-delivery-secret'
 
-const sign = (body) =>
-  createHmac('sha256', SECRET).update(body).digest('hex')
+const sign = (body) => createHmac('sha256', SECRET).update(body).digest('hex')
 
 const dbGet = async (path) => {
   const response = await fetch(`${DATABASE}/${path}`, { headers: ADMIN })

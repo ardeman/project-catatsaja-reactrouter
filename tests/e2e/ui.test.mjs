@@ -947,3 +947,46 @@ test('a page that crashes shows the error page, and leads back', async () => {
     await context.close()
   }
 })
+
+// The deletion itself is tested with the functions (`pnpm test:functions`);
+// here the function's answer is a fixed one.
+test('deleting the account asks for the password and signs out', async () => {
+  const { page, context } = await newDevice(browser)
+  let calls = 0
+  await page.route('**/deleteAccount', (route) => {
+    if (route.request().method() === 'POST') calls++
+    return route.fulfill({
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': '*',
+      },
+      json: { result: { ok: true } },
+    })
+  })
+  try {
+    await signUp(page, 'Leaver', `leaver-${Date.now()}@example.com`)
+    await skipEncryptionSetup(page)
+    await page.goto(`${APP}/settings/account`)
+    await page.getByRole('button', { name: 'Delete account…' }).click()
+    const dialog = page.getByRole('dialog')
+    const submit = dialog.getByRole('button', { name: 'Delete my account' })
+    const password = dialog.locator('input[name=password]')
+    await password.fill('not my password')
+    assert.equal(await submit.isDisabled(), true)
+    await dialog.getByRole('checkbox').click()
+    await submit.click()
+    await dialog.getByRole('alert').waitFor({ timeout: 30_000 })
+    assert.equal(calls, 0)
+
+    await password.fill('password123')
+    await submit.click()
+    await page.waitForURL(`${APP}/`, { timeout: 30_000 })
+    assert.equal(calls, 1)
+    await page.goto(`${APP}/notes`)
+    await page.waitForURL((url) => url.pathname === '/auth/sign-in', {
+      timeout: 30_000,
+    })
+  } finally {
+    await context.close()
+  }
+})

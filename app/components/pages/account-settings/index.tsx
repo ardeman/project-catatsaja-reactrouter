@@ -3,6 +3,7 @@ import { CardColumns } from '~/components/base/card-columns'
 import { Ai } from './ai'
 import { Blocked } from './blocked'
 import { AccountSettingsProvider } from './context'
+import { DeleteAccount } from './delete-account'
 import { Email } from './email'
 import { ExportData } from './export-data'
 import { Google } from './google'
@@ -21,6 +22,7 @@ export const AccountSettingsPage = () => {
           { key: 'ai', column: 1, node: <Ai /> },
           { key: 'blocked', column: 1, node: <Blocked /> },
           { key: 'export', column: 0, node: <ExportData /> },
+          { key: 'delete', column: 1, node: <DeleteAccount /> },
         ]}
       />
     </AccountSettingsProvider>

@@ -3,8 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// Builds functions, writes emulator secrets, and runs deliverPlus smoke
-// against Firestore + Functions emulators (needs Java 21).
+// Builds functions, writes emulator secrets, and runs the functions' tests
+// against the Auth, Firestore and Functions emulators (needs Java 21).
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const secretFile = join(root, 'functions/.secret.local')
@@ -37,10 +37,10 @@ await run(
     'firebase-tools@15.33.0',
     'emulators:exec',
     '--only',
-    'firestore,functions',
+    'auth,firestore,functions',
     '--project',
     'demo-catatsaja',
-    'node --test tests/plus-delivery.emulator.test.mjs',
+    'node --test --test-concurrency=1 tests/plus-delivery.emulator.test.mjs tests/delete-account.emulator.test.mjs',
   ],
   { DAHLUNAS_DELIVERY_SECRET: deliverySecret, PATH: process.env.PATH },
 )
