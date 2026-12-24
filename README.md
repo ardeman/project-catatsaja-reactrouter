@@ -217,7 +217,7 @@ Hosting (`firebase.json`) serves the prerendered pages as files and every other 
 
 The service worker (`public/sw.js`, registered in production builds only) caches the app shell, the public pages and every file of the build (listed into the built `sw.js` by `vite.config.ts`), so the installed app starts offline and every page opens offline; each deploy changes `sw.js`, so browsers install it again and fetch only the new files. Pages are fetched from the network first, so an online visit always gets the latest deploy; Firebase and Firestore requests are not touched. To try the production build with these rules locally: `pnpm build && npx firebase-tools emulators:start --only hosting` (port 5000 is often taken on macOS; it moves to the next free one).
 
-The workflow's service account needs **Secret Manager Viewer** on every secret the functions use (it sees that the secret exists, not its value); without it, deploying the functions fails with a 403. It can't open a new function to the public, so deploy a new callable or HTTPS function once from your own machine with `--only functions:<name>` before pushing it.
+The workflow's service account needs **Secret Manager Viewer** on every secret the functions use (it sees that the secret exists, not its value); without it, deploying the functions fails with a 403. It also needs the project's own role **Function schedule deployer** (`functionScheduleDeployer`: get, create and update Cloud Scheduler jobs) for the scheduled functions. It can't open a new function to the public, so deploy a new callable or HTTPS function once from your own machine with `--only functions:<name>` before pushing it.
 
 ### Maintenance mode
 
