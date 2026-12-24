@@ -216,6 +216,8 @@ Hosting (`firebase.json`) serves the prerendered pages as files and every other 
 
 The service worker (`public/sw.js`, registered in production builds only) caches the app shell, the public pages and every file of the build (listed into the built `sw.js` by `vite.config.ts`), so the installed app starts offline and every page opens offline; each deploy changes `sw.js`, so browsers install it again and fetch only the new files. Pages are fetched from the network first, so an online visit always gets the latest deploy; Firebase and Firestore requests are not touched. To try the production build with these rules locally: `pnpm build && npx firebase-tools emulators:start --only hosting` (port 5000 is often taken on macOS; it moves to the next free one).
 
+The workflow's service account needs **Secret Manager Viewer** on every secret the functions use (it sees that the secret exists, not its value); without it, deploying the functions fails with a 403. It can't open a new function to the public, so deploy a new callable or HTTPS function once from your own machine with `--only functions:<name>` before pushing it.
+
 ### Maintenance mode
 
 For a deploy that could break the app while it runs (a data change, or rules that refuse what the running app writes), close the app first. In the [Firebase console](https://console.firebase.google.com/project/catat-saja/firestore), open the `config` collection and the `app` document (create them the first time) and set the fields below, or use `pnpm maintenance` (`scripts/maintenance.mjs`), which writes only the fields you name through Firestore's REST API with your `gcloud auth login`:
@@ -236,6 +238,27 @@ pnpm maintenance off
 For a change to how data is stored, raise `appVersion` in the release and set `minAppVersion` to it when you turn maintenance off: maintenance alone lets a tab left open on the old app resume and write the old format.
 
 Open apps switch at once, without a reload; the public pages (landing, About, How to use and the rest) stay up. Deploy, check the app, then set `maintenance` to `false`. The owner can also do this from Manage site, which calls a Cloud Function; the app still cannot write `config` (`firestore.rules`). Mark that account as owner once with `pnpm staff:owner --email you@example.com` after the rules and Functions that know `staff` are deployed.
+
+### Backups
+
+Firestore backs up the production database every day (kept 7 days) and every Sunday (kept 8 weeks), and delete protection is on. These are settings of the database, not of the repository. The privacy policy names the 8 weeks: change both together. Backups hold Firestore only, not the sign-in accounts (Firebase Authentication) or the rules.
+
+```sh
+gcloud firestore backups schedules list --project catat-saja --database='(default)'
+gcloud firestore backups list --project catat-saja
+```
+
+A backup is restored into a new database, so the running one isn't touched:
+
+```sh
+gcloud firestore databases restore --project catat-saja --destination-database=restored \
+  --source-backup=projects/catat-saja/locations/asia-southeast2/backups/BACKUP_ID
+```
+
+- **Some data is lost or damaged:** compare `restored` with the running database and copy back only the documents that need it, then delete `restored` (it is billed like any database).
+- **The whole database is lost:** the app and the Functions only use `(default)`. Turn on maintenance mode first if the database still answers. Check the backup in `restored`, delete what is left of `(default)` (this needs `gcloud firestore databases update --no-delete-protection`), restore the same backup with `--destination-database='(default)'`, deploy the rules and indexes, and turn delete protection and both backup schedules on again.
+
+A restore hasn't been tried yet; try one into `restored` once the first backup exists.
 
 ### Error reports
 
