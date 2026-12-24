@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-25',
+    title: {
+      en: 'Tidier lists',
+      id: 'Daftar yang lebih rapi',
+    },
+    changes: [
+      {
+        kind: 'improved',
+        text: {
+          en: 'Cards in Notes, Tasks, Health and Finances now fill the shortest column first, so there are fewer large gaps between them.',
+          id: 'Kartu di Catatan, Tugas, Kesehatan, dan Keuangan kini mengisi kolom terpendek lebih dulu, sehingga ruang kosong besar di antaranya berkurang.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: {
       en: 'Opening the app offline',

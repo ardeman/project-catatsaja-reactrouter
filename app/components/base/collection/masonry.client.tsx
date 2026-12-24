@@ -20,7 +20,6 @@ export const MasonryGrid = (properties: TLayoutProperties) => {
     masonryReference.current = new Masonry(gridReference.current, {
       itemSelector: `.${ITEM_CLASS}`,
       gutter: 16,
-      horizontalOrder: true,
       fitWidth: true,
     })
     return () => {
