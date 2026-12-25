@@ -1,6 +1,6 @@
 // Interface behaviour that doesn't decide what is stored, shared or
 // encrypted: editing tasks and notes, mobile taps, undo and redo. Run on its
-// own CI runner and doesn't block a deploy (the other suites do). Each
+// own CI runner; like the other suites it must pass before a deploy. Each
 // scenario creates its own accounts. Run against the Auth and Firestore
 // emulators.
 import assert from 'node:assert/strict'
@@ -41,6 +41,27 @@ after(async () => {
 // Text the page also keeps in the side panel of wide screens: the shown one.
 const visibleText = (page, text) =>
   page.getByText(text, { exact: true }).filter({ visible: true }).first()
+
+// Selects the text just typed in the note editor, with the keyboard (Select
+// all takes ProseMirror's whole document instead). For a moment after a
+// change the editor puts its own selection back, dropping keys pressed
+// meanwhile, so on a slow runner this waits for it and checks that the
+// selection stays.
+const selectTyped = async (page, text) => {
+  const selected = () =>
+    page.evaluate(() => globalThis.getSelection()?.toString() ?? '')
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await page.waitForTimeout(300)
+    // Only what is still missing: keys dropped before are pressed again.
+    const missing = text.length - (await selected()).length
+    if (missing === 0) return
+    await page.keyboard.down('Shift')
+    for (let index = 0; index < missing; index++)
+      await page.keyboard.press('ArrowLeft')
+    await page.keyboard.up('Shift')
+  }
+  assert.equal(await selected(), text, 'the typed text is selected')
+}
 
 const shows = (page, text) =>
   page.getByText(text).first().waitFor({ timeout: 30_000 })
@@ -613,23 +634,7 @@ test('note formatting opens by button and right click, not long touch', async ()
       bar.getByRole('button', { name: label, exact: true }).click()
     await editor.click()
     await page.keyboard.insertText('Project plan')
-    // Select text rather than ProseMirror's whole-document selection.
-    await page.keyboard.down('Shift')
-    for (let index = 0; index < 'Project plan'.length; index++)
-      await page.keyboard.press('ArrowLeft')
-    await page.keyboard.up('Shift')
-    // The editor takes the selection from the browser's selectionchange
-    // event, which comes later; right-clicking before it collapsed the
-    // selection on slow runners.
-    await page.waitForFunction(
-      () => globalThis.getSelection()?.toString() === 'Project plan',
-    )
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => setTimeout(resolve)),
-        ),
-    )
+    await selectTyped(page, 'Project plan')
     assert.equal(
       await page.locator('.milkdown-toolbar').count(),
       0,
@@ -837,6 +842,12 @@ test('undo and redo in task lists, finance books and health logs', async () => {
     await page.locator('textarea[name=name]').fill('Rara')
     await page.getByRole('button', { name: 'Save' }).click()
     await page.waitForURL(/\/health\/(?!create)/, { timeout: 30_000 })
+    // The saved log's own page has replaced the creation form (which would
+    // take an open dialog with it): only a saved log can be shared.
+    await page
+      .getByRole('button', { name: 'Share', exact: true })
+      .first()
+      .waitFor({ timeout: 30_000 })
     await page.getByRole('button', { name: 'Add reminder' }).click()
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await shows(page, 'Every 7 days')
