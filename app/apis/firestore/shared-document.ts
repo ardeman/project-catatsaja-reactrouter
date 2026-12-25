@@ -152,8 +152,13 @@ export const createShared = async (
     isPinned: _isPinned,
     isArchived: _isArchived,
     invites: _invites,
-    ...stored
+    ...rest
   } = data
+  // Firestore refuses a write with an undefined field: a copy of an item
+  // that lacks one (an old book without a currency) lacks it too.
+  const stored = Object.fromEntries(
+    Object.entries(rest).filter(([, value]) => value !== undefined),
+  )
   const reference = doc(collection(database, name))
   const { commit } = await whilePreparingWrite(async () => {
     const { document, contentKey } = await encodeNew(name, {

@@ -576,6 +576,96 @@ describe('sharing and finance storage', () => {
     await mira.context.close()
   })
 
+  test('a book is copied, deleted and brought back from the list with its months', async () => {
+    const { context, page } = await newDevice(browser)
+    await signUp(page, 'Nanda', 'nanda@example.com')
+    await skipEncryptionSetup(page)
+    const uid = await uidOf('nanda@example.com')
+    const text = (value) => ({ stringValue: value })
+    const map = (fields) => ({ mapValue: { fields } })
+    const list = (values) => ({ arrayValue: { values } })
+    const people = list([text(uid)])
+    // Without a currency, as an old book can be: the copy lacks it too.
+    await dbPatch('finances/oldbook', {
+      owner: text(uid),
+      permissions: map({ read: people, write: people }),
+      title: text('Old book'),
+      entryStore: { integerValue: '2' },
+      createdAt: { timestampValue: new Date().toISOString() },
+      summary: map({
+        count: { integerValue: '2' },
+        income: { integerValue: '0' },
+        expense: { integerValue: '70000' },
+        spending: list([]),
+        recent: list([]),
+      }),
+    })
+    const isOwn = (item) => item.fields.owner?.stringValue === uid
+    const months = ['2026-08', '2026-09']
+    for (const month of months)
+      await dbPatch(`finances/oldbook/months/${month}`, {
+        month: text(month),
+        content: list([
+          map({
+            id: text(month),
+            date: text(`${month}-02`),
+            type: text('expense'),
+            category: text('fnb'),
+            description: text(`Lunch ${month}`),
+            quantity: { integerValue: '1' },
+            amount: { integerValue: '35000' },
+            rate: { integerValue: '1' },
+            currency: map({
+              code: text('IDR'),
+              symbol: text('Rp'),
+              maximumFractionDigits: { integerValue: '0' },
+            }),
+          }),
+        ]),
+      })
+    const monthIdsOf = async (id) =>
+      (await dbList(`finances/${id}/months`))
+        .map((month) => month.id)
+        .toSorted()
+    const card = page.locator(String.raw`.group\/card`).filter({
+      has: page.getByRole('link', { name: 'Old book', exact: true }),
+    })
+    // Whichever message comes: an error's is gone before a wait for the
+    // other one runs out.
+    const says = async (expected) => {
+      const message = page
+        .getByText(expected, { exact: true })
+        .or(page.getByText('Something went wrong. Please try again.'))
+        .first()
+      await message.waitFor({ timeout: 30_000 })
+      assert.equal(await message.textContent(), expected)
+    }
+
+    await page.goto(`${APP}/finances`)
+    await card.getByRole('button', { name: 'Duplicate' }).click()
+    await says('Book duplicated')
+    const books = await dbListWhen(
+      'finances',
+      (items) => items.filter(isOwn).length === 2,
+    )
+    const copy = books.find((item) => isOwn(item) && item.id !== 'oldbook')
+    assert.equal(copy?.fields.title.stringValue, 'Old book (copy)')
+    assert.deepEqual(await monthIdsOf(copy.id), months)
+
+    await card.getByRole('button', { name: 'Delete' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete', exact: true })
+      .click()
+    await card.waitFor({ state: 'hidden', timeout: 15_000 })
+    await page.getByRole('button', { name: 'Undo' }).first().click()
+    await card.waitFor({ timeout: 15_000 })
+    const restored = await dbGetWhen('finances/oldbook', (f) => !f?.deletedAt)
+    assert.ok(restored && !restored.deletedAt, 'brought back')
+    assert.deepEqual(await monthIdsOf('oldbook'), months)
+    await context.close()
+  })
+
   test("a book's own groups of categories, budgets, savings goals and keywords are Plus, encrypted and shared", async () => {
     const openAnalysis = async (page, id) => {
       await page.goto(`${APP}/finances/${id}`)

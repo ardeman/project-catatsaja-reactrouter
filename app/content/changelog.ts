@@ -41,6 +41,13 @@ export const releases: TRelease[] = [
           id: 'Kini kamu bisa menghapus akun beserta semua isinya sendiri, di Pengaturan → Akun.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Copying an older finance book that has no currency set no longer fails.',
+          id: 'Menyalin buku keuangan lama yang belum punya mata uang kini tidak lagi gagal.',
+        },
+      },
     ],
   },
   {
