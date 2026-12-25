@@ -19,6 +19,7 @@ import {
   signCheckoutToken,
   verifyDeliverySignature,
 } from './plus.js'
+import { pushResult } from './push-result.js'
 import { recordReferralShare } from './referral.js'
 import { invitationText, reminderText, TKind, TLang } from './text.js'
 
@@ -78,6 +79,7 @@ type TText = { title: string; body: string; detailed: string }
 // the text sealed for that device when there is one. A device whose token
 // stopped working is removed.
 const sendToDevices = async ({
+  kind,
   people,
   text,
   sealed,
@@ -85,6 +87,8 @@ const sendToDevices = async ({
   tag,
   ttl,
 }: {
+  // What it is about (invitation, medicine, …), for the log.
+  kind: string
   people: string[]
   text: (lang: TLang) => TText
   sealed: Record<string, string>
@@ -103,7 +107,10 @@ const sendToDevices = async ({
     }),
   )
   const devices = tokens.flat()
-  if (devices.length === 0) return
+  if (devices.length === 0) {
+    logger.info('Push sent', pushResult(kind, []))
+    return
+  }
 
   const response = await getMessaging().sendEach(
     devices.map(({ device }) => {
@@ -127,6 +134,10 @@ const sendToDevices = async ({
       }
     }),
   )
+
+  const result = pushResult(kind, response.responses)
+  if (result.failed > 0) logger.warn('Push sent', result)
+  else logger.info('Push sent', result)
 
   const gone = devices.filter((_, index) => {
     const code = response.responses[index]?.error?.code
@@ -171,6 +182,7 @@ export const sendInvitationPush = onDocumentCreated(
       const sender = await database.doc(`users/${message.from}`).get()
       const name = String(sender.get('displayName') ?? '').slice(0, 60)
       await sendToDevices({
+        kind: 'invitation',
         people: [message.to],
         text: (lang) => invitationText(lang, message.collection, name),
         sealed: message.sealed ?? {},
@@ -246,6 +258,7 @@ const sendReminder = async (schedule: QueryDocumentSnapshot, now: number) => {
         ? pages.finances
         : pages.healthLogs
   await sendToDevices({
+    kind,
     people,
     text: (lang) => reminderText(lang, kind),
     sealed: schedule.get('sealed') ?? {},

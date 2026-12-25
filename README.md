@@ -266,6 +266,14 @@ When a page crashes or an error goes uncaught in the production app, it calls th
 
 Its lines name built files (`assets/…js:1:2345`). To find the source, check out that commit, build it with the production settings and `pnpm exec react-router build --sourcemapClient`, and look the position up in the file's `.map`. Development builds send nothing.
 
+### Push notification log
+
+Each notification sent logs `Push sent` with its kind, how many devices it was for, how many Cloud Messaging accepted (which doesn't prove the phone showed it), and the error codes of the rest: no person, item, token or text. To read the last day:
+
+```sh
+gcloud logging read 'jsonPayload.message="Push sent"' --project catat-saja --freshness=1d --format='value(timestamp,jsonPayload.kind,jsonPayload.devices,jsonPayload.sent,jsonPayload.errors)'
+```
+
 ### Google Search Console
 
 The production build groups shared icons, UI libraries and the small components used by public pages in `vite.config.ts` to reduce script requests. Feature modules keep their separate dynamic imports; avoid merging all shared code into one bundle, which pulls unused app features onto public pages.
