@@ -257,7 +257,14 @@ gcloud firestore databases restore --project catat-saja --destination-database=r
 - **Some data is lost or damaged:** compare `restored` with the running database and copy back only the documents that need it, then delete `restored` (it is billed like any database).
 - **The whole database is lost:** the app and the Functions only use `(default)`. Turn on maintenance mode first if the database still answers. Check the backup in `restored`, delete what is left of `(default)` (this needs `gcloud firestore databases update --no-delete-protection`), restore the same backup with `--destination-database='(default)'`, deploy the rules and indexes, and turn delete protection and both backup schedules on again.
 
-A restore hasn't been tried yet; try one into `restored` once the first backup exists.
+The command returns before the restore is done: wait for `SUCCESSFUL` in `gcloud firestore operations list --project catat-saja --database=restored`, and a minute or two more if other commands still say it is in the middle of a restore. The restored database has the documents and indexes, but no backup schedules and no released rules, and it starts with delete protection on, so deleting it takes two steps:
+
+```sh
+gcloud firestore databases update --project catat-saja --database=restored --no-delete-protection
+gcloud firestore databases delete --project catat-saja --database=restored
+```
+
+Last tried on 2026-12-25, with that day's backup into `restored`: it took 10 minutes for 177 documents, and every document not changed since the backup was identical to the running one. Replacing `(default)` hasn't been tried.
 
 ### Error reports
 
