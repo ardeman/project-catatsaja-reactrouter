@@ -66,7 +66,10 @@ export const Form = (properties: TFormProperties) => {
   const canWrite = note?.permissions?.write.includes(userData?.uid || '')
   const isOwner = note?.owner === userData?.uid
   const isEditable = isOwner || canWrite
-  const isReadOnly = !!note && !isEditable
+  // Locked from saving a new note until its own page replaces this form, so
+  // nothing can be typed into a form that is about to go (as for tasks).
+  const [isLocked, setIsLocked] = useState(false)
+  const isReadOnly = isLocked || (!!note && !isEditable)
   const permissionLabel = isEditable
     ? !isOwner && t('form.permissions.shared')
     : t('form.permissions.readOnly')
@@ -143,10 +146,14 @@ export const Form = (properties: TFormProperties) => {
     }
     if (isCreating.current || (!data.title && !data.content.trim())) return
     isCreating.current = true
+    setIsLocked(true)
     const reference = await mutateCreateNote(data)
     // Stays set after success: the page switches to the new item and this
     // form unmounts, which must not create it a second time.
-    if (!reference) isCreating.current = false
+    if (!reference) {
+      isCreating.current = false
+      setIsLocked(false)
+    }
     return reference
   }
 

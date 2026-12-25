@@ -11,6 +11,7 @@ import {
   acceptInvitation,
   createNote,
   dbGet,
+  dbGetResealed,
   dbGetWhen,
   dbList,
   dbListWhen,
@@ -743,10 +744,7 @@ describe('sharing and finance storage', () => {
       .click()
     await rani.page.getByRole('option', { name: 'Needs' }).click()
     await rani.page.keyboard.press('Escape')
-    const book = await dbGetWhen(
-      `finances/${bookId}`,
-      (fields) => fields?.encrypted.mapValue.fields.ct.stringValue !== sealed,
-    )
+    const book = await dbGetResealed(`finances/${bookId}`, sealed)
     assert.ok(!book.categoryGroups, 'no readable groups')
     assert.ok(!JSON.stringify(book).includes('Needs'), 'encrypted')
     await openAnalysis(rani.page, bookId)
@@ -765,11 +763,7 @@ describe('sharing and finance storage', () => {
     await budgetEditor.getByRole('button', { name: 'Add budget' }).click()
     await budgetEditor.getByLabel('Limit for Food & drinks').fill('80000')
     await rani.page.keyboard.press('Escape')
-    const budgeted = await dbGetWhen(
-      `finances/${bookId}`,
-      (fields) =>
-        fields?.encrypted.mapValue.fields.ct.stringValue !== sealedGroups,
-    )
+    const budgeted = await dbGetResealed(`finances/${bookId}`, sealedGroups)
     assert.ok(!budgeted.budgets, 'no readable budgets')
     await openAnalysis(rani.page, bookId)
     await budgets(rani.page)
@@ -789,11 +783,7 @@ describe('sharing and finance storage', () => {
     await goalEditor.getByLabel('Goal', { exact: true }).fill('Rani laptop')
     await goalEditor.getByLabel('Amount', { exact: true }).fill('1200000')
     await rani.page.keyboard.press('Escape')
-    const planned = await dbGetWhen(
-      `finances/${bookId}`,
-      (fields) =>
-        fields?.encrypted.mapValue.fields.ct.stringValue !== sealedBudgets,
-    )
+    const planned = await dbGetResealed(`finances/${bookId}`, sealedBudgets)
     assert.ok(!planned.goals && !planned.payday, 'no readable goals')
     assert.ok(!JSON.stringify(planned).includes('Rani laptop'), 'encrypted')
     await openAnalysis(rani.page, bookId)
@@ -811,11 +801,7 @@ describe('sharing and finance storage', () => {
       .getByLabel('Keyword', { exact: true })
       .fill('LUNCH, dinner')
     await rani.page.keyboard.press('Escape')
-    const tagged = await dbGetWhen(
-      `finances/${bookId}`,
-      (fields) =>
-        fields?.encrypted.mapValue.fields.ct.stringValue !== sealedGoals,
-    )
+    const tagged = await dbGetResealed(`finances/${bookId}`, sealedGoals)
     assert.ok(!tagged.keywords, 'no readable keywords')
     assert.ok(!JSON.stringify(tagged).includes('dinner'), 'encrypted')
     await openAnalysis(rani.page, bookId)
@@ -1007,10 +993,7 @@ describe('sharing and finance storage', () => {
       .click()
     await card.getByText(/^Next: Yasmin rent on /).waitFor()
 
-    const saved = await dbGetWhen(
-      `finances/${bookId}`,
-      (fields) => fields?.encrypted.mapValue.fields.ct.stringValue !== sealed,
-    )
+    const saved = await dbGetResealed(`finances/${bookId}`, sealed)
     assert.ok(!saved.recurring, 'no readable recurring entries')
     await yasmin.page.waitForTimeout(3000)
     await yasmin.page.reload()

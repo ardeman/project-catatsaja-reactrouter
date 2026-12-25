@@ -167,7 +167,10 @@ export const Form = (properties: TFormProperties) => {
   const isOwner = finance?.owner === userData?.uid
   const { hasPlus } = useBookPlan(finance?.owner)
   const isEditable = isOwner || canWrite
-  const isReadOnly = !!finance && !isEditable
+  // Locked from saving a new book until its own page replaces this form, so
+  // nothing can be typed into a form that is about to go (as for tasks).
+  const [isLocked, setIsLocked] = useState(false)
+  const isReadOnly = isLocked || (!!finance && !isEditable)
   useRefreshFinanceSummary(finance, !!isEditable)
   const sharedCount = new Set(
     [
@@ -536,10 +539,14 @@ export const Form = (properties: TFormProperties) => {
     )
       return
     isCreating.current = true
+    setIsLocked(true)
     const reference = await mutateCreateFinance(data)
     // Stays set after success: the page switches to the new book and this
     // form unmounts, which must not create it a second time.
-    if (!reference) isCreating.current = false
+    if (!reference) {
+      isCreating.current = false
+      setIsLocked(false)
+    }
     return reference
   }
 

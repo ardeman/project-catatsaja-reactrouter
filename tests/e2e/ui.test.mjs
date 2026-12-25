@@ -872,6 +872,50 @@ test('undo and redo in task lists, finance books and health logs', async () => {
   }
 })
 
+test('a new item takes no typing between saving it and its own page', async () => {
+  const { page, context } = await newDevice(browser)
+  try {
+    await signUp(page, 'Fast typist', `fast-typist-${Date.now()}@example.com`)
+    await skipEncryptionSetup(page)
+    const network = await context.newCDPSession(page)
+    const setLatency = (latency) =>
+      network.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency,
+        downloadThroughput: -1,
+        uploadThroughput: -1,
+      })
+    for (const [kind, field] of [
+      ['notes', 'title'],
+      ['tasks', 'title'],
+      ['finances', 'title'],
+      ['health', 'name'],
+    ]) {
+      await page.goto(`${APP}/${kind}/create`)
+      const name = page.locator(`textarea[name=${field}]`)
+      await name.fill('First')
+      // Slow enough that the creation form is still there after saving.
+      await setLatency(1500)
+      await page.getByRole('button', { name: 'Save' }).first().click()
+      await page
+        .locator(`textarea[name=${field}][readonly]`)
+        .waitFor({ timeout: 5000 })
+      assert.ok(page.url().endsWith('/create'), `${kind}: still saving`)
+      await setLatency(0)
+      await page.waitForURL((url) => !url.pathname.endsWith('/create'), {
+        timeout: 30_000,
+      })
+      // The item's own page can be edited again.
+      await page
+        .locator(`textarea[name=${field}]:not([readonly])`)
+        .waitFor({ timeout: 30_000 })
+      assert.equal(await name.inputValue(), 'First')
+    }
+  } finally {
+    await context.close()
+  }
+})
+
 test('a new device is asked about notifications once, after encryption', async () => {
   // The emulators have no push service, so only an iPhone outside the
   // installed app is asked: there it says to install first.

@@ -53,6 +53,25 @@ export const dbGetWhen = async (path, isReady, timeout = 15_000) => {
   return fields
 }
 
+// The document once its encrypted content differs from `sealed` and has then
+// stayed the same for 2 seconds. Autosave writes after each pause of half a
+// second, so on a slow runner several changes are several writes: going on
+// after the first one would reload the page before the rest is saved.
+export const dbGetResealed = async (path, sealed, timeout = 30_000) => {
+  const end = Date.now() + timeout
+  const ctOf = (fields) => fields?.encrypted?.mapValue.fields.ct.stringValue
+  let fields = await dbGet(path)
+  let since = Date.now()
+  while (Date.now() < end) {
+    if (ctOf(fields) !== sealed && Date.now() - since >= 2000) return fields
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    const next = await dbGet(path)
+    if (ctOf(next) !== ctOf(fields)) since = Date.now()
+    fields = next
+  }
+  throw new Error(`${path} was not saved, or kept changing`)
+}
+
 // The collection's documents once `isReady` holds, like `dbGetWhen`.
 export const dbListWhen = async (collection, isReady, timeout = 15_000) => {
   const end = Date.now() + timeout

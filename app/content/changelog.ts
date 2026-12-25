@@ -69,6 +69,13 @@ export const releases: TRelease[] = [
           id: 'Mengetuk item tugas kini menaruh kursor di tempat yang kamu ketuk di semua browser. Di sebagian browser, kursor selalu pindah ke awal.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'What you typed right after saving a new note, finance book or health log could disappear on a slow connection. The page now waits until it is saved.',
+          id: 'Tulisan yang kamu ketik tepat setelah menyimpan catatan, buku keuangan, atau log kesehatan baru bisa hilang di koneksi lambat. Kini halaman menunggu sampai tersimpan.',
+        },
+      },
     ],
   },
   {

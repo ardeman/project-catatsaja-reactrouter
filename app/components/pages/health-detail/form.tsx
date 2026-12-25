@@ -83,7 +83,10 @@ export const Form = (properties: TFormProperties) => {
   const canWrite = healthLog?.permissions?.write.includes(userData?.uid || '')
   const isOwner = healthLog?.owner === userData?.uid
   const isEditable = isOwner || canWrite
-  const isReadOnly = !!healthLog && !isEditable
+  // Locked from saving a new log until its own page replaces this form, so
+  // nothing can be typed into a form that is about to go (as for tasks).
+  const [isLocked, setIsLocked] = useState(false)
+  const isReadOnly = isLocked || (!!healthLog && !isEditable)
   const sharedCount = new Set(
     [
       ...(healthLog?.permissions?.read || []),
@@ -230,10 +233,14 @@ export const Form = (properties: TFormProperties) => {
     }
     if (isCreating.current || (!data.name && data.content.length === 0)) return
     isCreating.current = true
+    setIsLocked(true)
     const reference = await mutateCreate(data)
     // Stays set after success: the page switches to the new log and this
     // form unmounts, which must not create it a second time.
-    if (!reference) isCreating.current = false
+    if (!reference) {
+      isCreating.current = false
+      setIsLocked(false)
+    }
     return reference
   }
 
