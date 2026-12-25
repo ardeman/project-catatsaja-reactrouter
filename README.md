@@ -84,7 +84,6 @@ Optional prepaid Catat Saja Plus pays for what costs money to run; the core stay
 
 **Technical**
 
-- [ ] More end-to-end tests (today they cover encryption, sharing, month documents, the AI features, health reminders and medicines; archiving, blocking and offline drafts have none yet; the rules have their own tests).
 - [ ] Drop the `@eslint/compat` wrapper once `eslint-plugin-react`, `-import` and `-jsx-a11y` support ESLint 10.
 - [ ] TypeScript 7, once typescript-eslint supports it.
 
@@ -183,7 +182,7 @@ pnpm validate   # lint + typecheck + knip + unit tests
 **End-to-end tests** — `pnpm test:e2e` runs four suites sequentially against the Auth and Firestore emulators, using Playwright and the installed Google Chrome (needs Java 21 and port 5199 free):
 
 - `tests/e2e/encryption.test.mjs`: the dependent encryption lifecycle with Ana, Budi and Cici.
-- `tests/e2e/sharing.test.mjs`: independent accounts, sharing suggestions and invitations (with the title sealed for the invited person's push devices), inviting by email someone without an account (sent, encrypted, once they sign up and verify the address), read-only note editing, archiving, blocking, trash and restore, a backup download, a task due date kept after a reload, encrypted finance month storage, a book's groups of categories, budgets, savings goals and keywords (Plus, encrypted, seen by a reader), recurring entries (made from an entry, added and skipped when due, shown in the bell, encrypted), and a free writer using a Plus owner's book to set goals and link an expense to one.
+- `tests/e2e/sharing.test.mjs`: independent accounts, sharing suggestions and invitations (with the title sealed for the invited person's push devices), inviting by email someone without an account (sent, encrypted, once they sign up and verify the address), read-only note editing, archiving, blocking, trash and restore, a backup download, a task due date kept after a reload, what is written offline (an item, an entry, a new list) surviving a reload and uploading once, encrypted finance month storage, a book's groups of categories, budgets, savings goals and keywords (Plus, encrypted, seen by a reader), recurring entries (made from an entry, added and skipped when due, shown in the bell, encrypted), and a free writer using a Plus owner's book to set goals and link an expense to one.
 - `tests/e2e/ai.test.mjs`: receipt scanning, quick add, note and task list helpers, dictation (with Chrome’s fake microphone), text from a photo and taking back consent, with Gemini replaced by fixed answers, plus health reminders and medicines.
 - `tests/e2e/ui.test.mjs`: interface behaviour only: the error page after a crash, adding, editing and reordering tasks and keeping unfinished task input, subtasks (indenting, checking with their item, kept after a reload), touch cursor placement on mobile, note keyboard saving with and without encryption, button and right-click formatting (touch and hold left to the phone), undo and redo in task lists, books and health logs, the one-time notifications step after encryption (as an iPhone outside the installed app, since the emulators have no push service), and the links in account emails (verifying the email while signed in, a used link, and resetting the password) on the app's own page.
 

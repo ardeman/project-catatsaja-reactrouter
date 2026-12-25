@@ -43,6 +43,7 @@
     "trash": "Sampah"
   },
   "form": {
+    "savedOffline": "Tersimpan di perangkat ini. Diunggah begitu kamu terhubung lagi.",
     "save": "Simpan",
     "delete": "Hapus <span>{{item}}</span> ini?",
     "unlink": "Hapus <span>{{item}}</span> ini dari daftarmu?",

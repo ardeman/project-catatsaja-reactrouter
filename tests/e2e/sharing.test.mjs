@@ -16,6 +16,8 @@ import {
   dbListWhen,
   dbPatch,
   filePushKey,
+  goOffline,
+  goOnline,
   keysOf,
   launch,
   newDevice,
@@ -24,11 +26,13 @@ import {
   sees,
   setUpEncryption,
   shareWith,
+  signIn,
   signUp,
   skipEncryptionSetup,
   startApp,
   stopApp,
   uidOf,
+  unlock,
   verifyEmail,
   warmUpApp,
 } from './helpers.mjs'
@@ -1114,4 +1118,139 @@ describe('sharing and finance storage', () => {
       .waitFor({ timeout: 15_000 })
     await context.close()
   })
+
+  for (const encrypted of [false, true]) {
+    test(`what is written offline survives a reload and uploads once (${encrypted ? 'encrypted' : 'plain'})`, async () => {
+      const { page, context } = await newDevice(browser)
+      const email = `offline-${encrypted}@example.com`
+      const passphrase = 'offline passphrase 1'
+      await signUp(page, 'Offline tester', email)
+      await page.getByText('Protect your data').waitFor({ timeout: 30_000 })
+      if (encrypted) await setUpEncryption(page, passphrase)
+      else await skipEncryptionSetup(page)
+      const uid = await uidOf(email)
+      const own = (items) =>
+        items.filter((item) => item.fields.owner?.stringValue === uid)
+      // The browser asks before closing while a new item is being saved.
+      page.on('dialog', (dialog) => void dialog.accept())
+      const addItem = async (text) => {
+        await page.locator('textarea[name=item]').fill(text)
+        await page.getByRole('button', { name: 'Add', exact: true }).click()
+        await checkbox(page, text).waitFor()
+      }
+      const checkbox = (on, text) =>
+        on.getByRole('checkbox', { name: text, exact: true })
+      const create = async (path, title) => {
+        await page.goto(`${APP}/${path}/create`)
+        await page.locator('textarea[name=title]').fill(title)
+        await page.getByRole('button', { name: 'Save', exact: true }).click()
+        await page.waitForURL((url) => !url.pathname.endsWith('/create'), {
+          timeout: 30_000,
+        })
+        return new URL(page.url()).pathname.split('/').pop()
+      }
+
+      // Online: a book, and a list with one item.
+      const bookId = await create('finances', 'Trip book')
+      const listId = await create('tasks', 'Trip list')
+      await addItem('Pack bags')
+      const isStored = (fields) =>
+        encrypted ? !!fields?.updatedAt : !!fields?.content?.arrayValue?.values
+      const listBefore = await dbGetWhen(`tasks/${listId}`, isStored)
+      assert.ok(isStored(listBefore), 'the first item is stored')
+      await page.waitForTimeout(1500)
+
+      // Offline: an item in the list, an entry in the book, and a new list.
+      await goOffline(context)
+      await addItem('Buy tickets')
+      await page.waitForTimeout(1500)
+      await page.reload()
+      await checkbox(page, 'Buy tickets').waitFor({ timeout: 30_000 })
+
+      await page.goto(`${APP}/finances/${bookId}`)
+      await page
+        .getByRole('button', { name: 'Add entry' })
+        .click({ timeout: 30_000 })
+      await page.locator('input[name=description]').fill('Train fare')
+      await page.locator('#finance-entry-amount').fill('50000')
+      await page.getByRole('combobox', { name: 'Category' }).click()
+      await page.getByRole('option', { name: 'Food & drinks' }).click()
+      await page
+        .locator('form')
+        .getByRole('button', { name: 'Save' })
+        .last()
+        .click()
+      await page.getByText('Train fare').first().waitFor()
+      await page.waitForTimeout(1500)
+      await page.reload()
+      await page.getByText('Train fare').first().waitFor({ timeout: 30_000 })
+
+      await page.goto(`${APP}/tasks/create`)
+      await page.locator('textarea[name=title]').fill('Made offline')
+      await addItem('Call hotel')
+      await page.getByRole('button', { name: 'Save', exact: true }).click()
+      // It opens as when online, and says it uploads later.
+      await page
+        .getByText(/^Saved on this device/)
+        .first()
+        .waitFor({ timeout: 10_000 })
+      await page.waitForURL(/\/tasks\/(?!create)/)
+      await checkbox(page, 'Call hotel').waitFor()
+      // Leaving the page saves once more: it must not make a second copy.
+      await page.getByRole('link', { name: 'Tasks' }).first().click()
+      await page.waitForURL(`${APP}/tasks`)
+      await page.getByText('Made offline').first().waitFor()
+      await page.reload()
+      await page.getByText('Made offline').first().waitFor({ timeout: 30_000 })
+
+      // None of it has reached the server.
+      assert.equal(own(await dbList('tasks')).length, 1)
+      assert.deepEqual(await dbGet(`tasks/${listId}`), listBefore)
+      assert.deepEqual(await dbList(`finances/${bookId}/months`), [])
+
+      // Back online everything uploads by itself, once.
+      await goOnline(context)
+      const lists = await dbListWhen(
+        'tasks',
+        (items) => own(items).length > 1,
+        90_000,
+      )
+      assert.equal(own(lists).length, 2, 'the new list is uploaded')
+      const months = await dbListWhen(
+        `finances/${bookId}/months`,
+        (items) => items.length > 0,
+      )
+      assert.equal(months.length, 1)
+      await page.waitForTimeout(3000)
+      assert.equal(own(await dbList('tasks')).length, 2, 'no second copy')
+      if (encrypted)
+        for (const item of [...own(await dbList('tasks')), ...months])
+          assert.doesNotMatch(
+            JSON.stringify(item),
+            /Buy tickets|Made offline|Call hotel|Train fare/,
+          )
+
+      // Another device reads all of it.
+      const other = await newDevice(browser)
+      await signIn(other.page, email)
+      if (encrypted) await unlock(other.page, passphrase)
+      else
+        await other.page.waitForURL((url) => !url.pathname.startsWith('/auth'))
+      await other.page.goto(`${APP}/tasks/${listId}`)
+      await checkbox(other.page, 'Buy tickets').waitFor({ timeout: 30_000 })
+      await checkbox(other.page, 'Pack bags').waitFor()
+      await other.page.goto(`${APP}/tasks`)
+      await other.page
+        .getByText('Call hotel')
+        .first()
+        .waitFor({ timeout: 30_000 })
+      await other.page.goto(`${APP}/finances/${bookId}`)
+      await other.page
+        .getByText('Train fare')
+        .first()
+        .waitFor({ timeout: 30_000 })
+      await other.context.close()
+      await context.close()
+    })
+  }
 })

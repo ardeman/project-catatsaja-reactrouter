@@ -43,6 +43,7 @@
     "trash": "Trash"
   },
   "form": {
+    "savedOffline": "Saved on this device. It uploads once you're back online.",
     "save": "Save",
     "delete": "Delete this <span>{{item}}</span>?",
     "unlink": "Remove this <span>{{item}}</span> from your list?",

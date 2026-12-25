@@ -48,6 +48,13 @@ export const releases: TRelease[] = [
           id: 'Menyalin buku keuangan lama yang belum punya mata uang kini tidak lagi gagal.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Saving a new note, list, book or health log without a connection now opens it and tells you it uploads later, instead of leaving the Save button greyed out.',
+          id: 'Menyimpan catatan, daftar tugas, buku, atau catatan kesehatan baru tanpa koneksi kini langsung membukanya dan memberi tahu bahwa isinya diunggah nanti, bukan membiarkan tombol Simpan nonaktif.',
+        },
+      },
     ],
   },
   {

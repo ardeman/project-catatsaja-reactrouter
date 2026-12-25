@@ -407,3 +407,16 @@ export const openSealed = (page, sealed, privateKey) =>
     },
     { text: sealed, pkcs8: privateKey },
   )
+
+const FIRESTORE = /:8080\//
+
+// Cuts the page off from the database: every connection drops, then only
+// Firestore stays out of reach. The app itself still loads from the dev
+// server, as the service worker serves it offline in production.
+export const goOffline = async (context) => {
+  await context.route(FIRESTORE, (route) => route.abort())
+  await context.setOffline(true)
+  await context.setOffline(false)
+}
+
+export const goOnline = (context) => context.unroute(FIRESTORE)

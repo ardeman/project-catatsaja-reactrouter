@@ -139,6 +139,8 @@ const rewriteChildren = async (
   }
 }
 
+// The new item's reference once it is safe in this browser, and `committed`,
+// which settles when the server answers: never while offline.
 export const createShared = async (
   name: TCollection,
   data: Record<string, unknown>,
@@ -173,8 +175,7 @@ export const createShared = async (
     // Wrapped, so the guard ends once committed, not once the server answers.
     return { commit: batch.commit() }
   })
-  await commit
-  return reference
+  return { reference, committed: commit }
 }
 
 export const updateShared = async (
