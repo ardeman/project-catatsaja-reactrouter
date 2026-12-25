@@ -39,6 +39,14 @@ export const clearDraft = (key: string) => {
   }
 }
 
+// A new item's draft goes along once the item has an id.
+export const moveDraft = (from: string, to: string, isPrivate: boolean) => {
+  const draft = readDraft<unknown>(from)
+  if (draft === undefined) return
+  writeDraft(to, draft, isPrivate)
+  clearDraft(from)
+}
+
 export const clearAllDrafts = () => {
   try {
     for (const storage of [localStorage, sessionStorage])

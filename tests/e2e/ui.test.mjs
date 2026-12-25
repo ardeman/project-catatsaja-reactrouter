@@ -916,6 +916,58 @@ test('a new item takes no typing between saving it and its own page', async () =
   }
 })
 
+test('an entry still being typed goes along when its new book is saved', async () => {
+  const { page, context } = await newDevice(browser)
+  try {
+    await signUp(page, 'Entry typist', `entry-typist-${Date.now()}@example.com`)
+    await setUpEncryption(page, 'entry typing passphrase')
+    const description = page.locator('input[name=description]')
+    const amount = page.locator('#finance-entry-amount')
+    const expectEntry = async (text) => {
+      await description.waitFor({ timeout: 30_000 })
+      assert.equal(await description.inputValue(), text)
+      assert.equal(await amount.inputValue(), '5,000')
+    }
+
+    // In a book not saved yet it comes back after a reload, like in others.
+    await page.goto(`${APP}/finances/create`)
+    await page.getByRole('button', { name: 'Add entry' }).click()
+    await description.fill('Parking')
+    await amount.fill('5000')
+    await page.waitForTimeout(500)
+    await page.reload()
+    await expectEntry('Parking')
+
+    // Saving the book opens it with the entry still there, not added yet.
+    await page.locator('textarea[name=title]').fill('Trip')
+    await page.getByRole('button', { name: 'Save' }).first().click()
+    await page.waitForURL(/\/finances\/(?!create)/, { timeout: 30_000 })
+    await expectEntry('Parking')
+    // Readable text of a book that may be encrypted stays in this tab only.
+    assert.deepEqual(
+      await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) =>
+          key.startsWith('catatsaja-draft:entry:'),
+        ),
+      ),
+      [],
+    )
+    await page
+      .locator('form')
+      .getByRole('button', { name: 'Save' })
+      .last()
+      .click()
+    await visibleText(page, 'Parking').waitFor()
+
+    // The next new book starts empty.
+    await page.goto(`${APP}/finances/create`)
+    await page.getByRole('button', { name: 'Add entry' }).waitFor()
+    assert.equal(await description.count(), 0)
+  } finally {
+    await context.close()
+  }
+})
+
 test('a new device is asked about notifications once, after encryption', async () => {
   // The emulators have no push service, so only an iPhone outside the
   // installed app is asked: there it says to install first.

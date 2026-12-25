@@ -76,6 +76,13 @@ export const releases: TRelease[] = [
           id: 'Tulisan yang kamu ketik tepat setelah menyimpan catatan, buku keuangan, atau log kesehatan baru bisa hilang di koneksi lambat. Kini halaman menunggu sampai tersimpan.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'An entry you were still typing in a new finance book is no longer lost when you save the book. It stays open for you to finish.',
+          id: 'Entri yang masih kamu ketik di buku keuangan baru tidak lagi hilang saat bukunya disimpan. Formulirnya tetap terbuka untuk kamu selesaikan.',
+        },
+      },
     ],
   },
   {

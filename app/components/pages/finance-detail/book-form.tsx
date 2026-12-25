@@ -59,7 +59,7 @@ import {
 import { normalizeBudgets } from '~/lib/utils/budgets'
 import { toCardStyle } from '~/lib/utils/card-style'
 import { normalizeGroups } from '~/lib/utils/category-groups'
-import { readDraft } from '~/lib/utils/drafts'
+import { moveDraft, readDraft } from '~/lib/utils/drafts'
 import {
   emptyEntryFilter,
   filterEntries,
@@ -475,12 +475,14 @@ export const Form = (properties: TFormProperties) => {
   // A new entry's date: the day under the floating Add button.
   const [entryDate, setEntryDate] = useState<string>()
   // Unsaved new entries and Quick add text, per book (lib/utils/drafts);
-  // a waiting entry draft opens the form again.
-  const entryDraftKey = finance ? `entry:${finance.id}` : undefined
+  // a waiting entry draft opens the form again. A new book's entry draft
+  // moves to the book when it is saved.
+  const entryDraftKey = `entry:${finance?.id ?? 'create'}`
   const quickAddDraftKey = finance ? `quick-add:${finance.id}` : undefined
-  const isPrivate = !!finance?.isEncrypted
+  // A new book may be encrypted once saved.
+  const isPrivate = !finance || !!finance.isEncrypted
   const [isEntryOpen, setIsEntryOpen] = useState(
-    () => !!entryDraftKey && !!readDraft(entryDraftKey),
+    () => !!readDraft(entryDraftKey),
   )
   const [isAddingCurrency, setIsAddingCurrency] = useState(false)
   const [isLockHintOpen, setIsLockHintOpen] = useState(false)
@@ -541,6 +543,7 @@ export const Form = (properties: TFormProperties) => {
     isCreating.current = true
     setIsLocked(true)
     const reference = await mutateCreateFinance(data)
+    if (reference) moveDraft(entryDraftKey, `entry:${reference.id}`, isPrivate)
     // Stays set after success: the page switches to the new book and this
     // form unmounts, which must not create it a second time.
     if (!reference) {
