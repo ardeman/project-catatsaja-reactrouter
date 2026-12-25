@@ -18,7 +18,10 @@ export const getClickedCaret = (element: HTMLElement, x: number, y: number) => {
 
   // Some browsers cannot hit-test button text, or return a node outside it
   // for clicks in padding. Pick the nearest caret on the nearest text line.
-  const text = element.firstChild
+  // The item's text is the first text inside, however it is wrapped.
+  const text = document
+    .createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    .nextNode()
   if (!(text instanceof Text)) return 0
   let nearest = 0
   let verticalDistance = Infinity

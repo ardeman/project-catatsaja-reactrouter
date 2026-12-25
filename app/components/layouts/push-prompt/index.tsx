@@ -26,7 +26,7 @@ const Ask = ({
 }: TPushPromptProperties & { onDismiss: () => void }) => {
   const { t } = useTranslation()
   const { status, isPending, enable } = useUpdatePush()
-  const { canInstall, steps } = useInstallApp()
+  const { canInstall, isAppleMobile } = useInstallApp()
 
   if (status === 'loading')
     return (
@@ -36,8 +36,7 @@ const Ask = ({
       />
     )
 
-  const needsInstall =
-    status === 'unsupported' && canInstall && steps === 'appleMobile'
+  const needsInstall = status === 'unsupported' && canInstall && isAppleMobile
   const canAsk = status === 'off' && Notification.permission === 'default'
   if (!needsInstall && !canAsk) return children
 

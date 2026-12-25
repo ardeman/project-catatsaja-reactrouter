@@ -38,6 +38,10 @@ after(async () => {
   stopApp(server)
 })
 
+// Text the page also keeps in the side panel of wide screens: the shown one.
+const visibleText = (page, text) =>
+  page.getByText(text, { exact: true }).filter({ visible: true }).first()
+
 const shows = (page, text) =>
   page.getByText(text).first().waitFor({ timeout: 30_000 })
 
@@ -87,7 +91,7 @@ for (const encrypted of [false, true]) {
     assert.equal(await page.getByRole('checkbox').count(), 3)
     const clickItemText = async (index, caret) => {
       const text = page.locator(
-        `[data-task-index="${index}"] button.cursor-text`,
+        `[data-task-index="${index}"] button.cursor-text > span:first-child`,
       )
       const point = await text.evaluate((element, offset) => {
         const range = document.createRange()
@@ -136,7 +140,7 @@ for (const encrypted of [false, true]) {
     await page
       .getByRole('checkbox', { name: 'Buy brown rice', exact: true })
       .click()
-    await page.getByRole('heading', { name: 'Completed (1 of 3)' }).waitFor()
+    await page.getByRole('heading', { name: 'Completed (1)' }).waitFor()
     await input.fill('Take bags\nBring wallet')
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await page
@@ -297,9 +301,11 @@ for (const encrypted of [false, true]) {
       .getByRole('dialog')
       .getByRole('button', { name: 'Delete completed', exact: true })
       .click()
+    // The closing dialog hides the page behind it until it is gone.
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
     assert.equal(await page.getByRole('checkbox').count(), 4)
     await page.getByRole('button', { name: 'Undo', exact: true }).last().click()
-    await page.getByRole('heading', { name: 'Completed (1 of 5)' }).waitFor()
+    await page.getByRole('heading', { name: 'Completed (1)' }).waitFor()
     const stored = await dbGetWhen(`tasks/${id}`, (fields) =>
       encrypted
         ? fields?.encrypted
@@ -438,14 +444,14 @@ for (const encrypted of [false, true]) {
       .click()
     // The item is done once all its subtasks are, and reopens with one.
     await checkbox('Tent').click()
-    await page.getByText('1 of 3 done', { exact: true }).waitFor()
+    await visibleText(page, '1 of 3 done').waitFor()
     assert.equal(await checkbox('Pack').isChecked(), false)
     await checkbox('Stove').click()
-    await page.getByRole('heading', { name: 'Completed (3 of 3)' }).waitFor()
+    await page.getByRole('heading', { name: 'Completed (3)' }).waitFor()
     assert.equal(await checkbox('Pack').isChecked(), true)
     await checkbox('Stove').click()
     await page
-      .getByRole('heading', { name: 'Completed (3 of 3)' })
+      .getByRole('heading', { name: 'Completed (3)' })
       .waitFor({ state: 'detached' })
     assert.equal(await checkbox('Pack').isChecked(), false)
     assert.equal(await checkbox('Tent').isChecked(), true)
@@ -471,102 +477,114 @@ for (const encrypted of [false, true]) {
   })
 }
 
-test('mobile taps preserve the caret and focus within the tap event', async () => {
-  const { page, context } = await newDevice(browser, {
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-  })
-  try {
-    await page.addInitScript(() => {
-      let isInClick = false
-      window.addEventListener(
-        'click',
-        (event) => {
-          isInClick = true
-          // Cover touch-generated clicks with no mouse click count as well.
-          if (
-            event.target instanceof HTMLElement &&
-            event.target.closest('button.cursor-text')
-          )
-            Object.defineProperty(event, 'detail', { value: 0 })
-        },
-        true,
-      )
-      window.addEventListener('click', () => {
-        isInClick = false
-      })
-      const focus = HTMLTextAreaElement.prototype.focus
-      HTMLTextAreaElement.prototype.focus = function focusTaskInput(options) {
-        if (this.name.startsWith('content.'))
-          window.__taskFocusOutsideTap = !isInClick
-        return focus.call(this, options)
-      }
+for (const hasHitTest of [true, false]) {
+  test(`mobile taps preserve the caret and focus within the tap event (${hasHitTest ? 'letter found by the browser' : 'nearest letter'})`, async () => {
+    const { page, context } = await newDevice(browser, {
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
     })
-    await signUp(
-      page,
-      'Mobile task tester',
-      `mobile-tasks-${Date.now()}@example.com`,
-    )
-    await skipEncryptionSetup(page)
-    await page.goto(`${APP}/tasks/create`)
-    const wrapped =
-      'A longer mobile task item that wraps across several lines on a phone screen.'
-    await page.locator('textarea[name=title]').fill('Mobile cursor')
-    await page.locator('textarea[name=item]').fill(wrapped)
-    await page.getByRole('button', { name: 'Save', exact: true }).tap()
-    await page.waitForURL(/\/tasks\/(?!create)/)
-    const edit = page.locator('textarea[name="content.0.item"]')
-    for (const text of [wrapped, 'First line\nSecond mobile line']) {
-      if (text !== wrapped) {
-        await edit.fill(text)
-        await page
-          .getByRole('button', { name: 'Done editing', exact: true })
-          .tap()
-      }
-      const caret = text.indexOf(text === wrapped ? 'phone' : 'mobile') + 2
-      const item = page.locator('[data-task-index="0"] button.cursor-text')
-      // Navigation can leave the old creation form in the DOM briefly.
-      // Wait for the saved item's visible, enabled text before measuring.
-      await item.click({ trial: true })
-      const point = await item.evaluate((element, offset) => {
-        const range = document.createRange()
-        range.setStart(element.firstChild, 0)
-        range.setEnd(element.firstChild, 1)
-        const firstTop = range.getBoundingClientRect().top
-        range.setStart(element.firstChild, offset)
-        range.setEnd(element.firstChild, offset + 1)
-        const rectangle = range.getBoundingClientRect()
-        return {
-          x: rectangle.left + 1,
-          y: rectangle.top + rectangle.height / 2,
-          isLowerLine: rectangle.top > firstTop,
-        }
-      }, caret)
-      assert.equal(point.isLowerLine, true, JSON.stringify(point))
-      await page.touchscreen.tap(point.x, point.y)
-      await page.waitForFunction((caret) => {
-        const input = document.querySelector('textarea[name="content.0.item"]')
-        return (
-          document.activeElement === input &&
-          input.selectionStart === caret &&
-          input.selectionEnd === caret
+    try {
+      if (!hasHitTest)
+        await page.addInitScript(() => {
+          // As in browsers that can't tell which letter is under a point.
+          Document.prototype.caretPositionFromPoint = undefined
+          Document.prototype.caretRangeFromPoint = undefined
+        })
+      await page.addInitScript(() => {
+        let isInClick = false
+        window.addEventListener(
+          'click',
+          (event) => {
+            isInClick = true
+            // Cover touch-generated clicks with no mouse click count as well.
+            if (
+              event.target instanceof HTMLElement &&
+              event.target.closest('button.cursor-text')
+            )
+              Object.defineProperty(event, 'detail', { value: 0 })
+          },
+          true,
         )
-      }, caret)
-      assert.equal(
-        await page.evaluate(() => window.__taskFocusOutsideTap),
-        false,
+        window.addEventListener('click', () => {
+          isInClick = false
+        })
+        const focus = HTMLTextAreaElement.prototype.focus
+        HTMLTextAreaElement.prototype.focus = function focusTaskInput(options) {
+          if (this.name.startsWith('content.'))
+            window.__taskFocusOutsideTap = !isInClick
+          return focus.call(this, options)
+        }
+      })
+      await signUp(
+        page,
+        'Mobile task tester',
+        `mobile-tasks-${Date.now()}@example.com`,
       )
-      await page.keyboard.type('|')
-      assert.equal(
-        await edit.inputValue(),
-        `${text.slice(0, caret)}|${text.slice(caret)}`,
-      )
+      await skipEncryptionSetup(page)
+      await page.goto(`${APP}/tasks/create`)
+      const wrapped =
+        'A longer mobile task item that wraps across several lines on a phone screen.'
+      await page.locator('textarea[name=title]').fill('Mobile cursor')
+      await page.locator('textarea[name=item]').fill(wrapped)
+      await page.getByRole('button', { name: 'Save', exact: true }).tap()
+      await page.waitForURL(/\/tasks\/(?!create)/)
+      const edit = page.locator('textarea[name="content.0.item"]')
+      for (const text of [wrapped, 'First line\nSecond mobile line']) {
+        if (text !== wrapped) {
+          await edit.fill(text)
+          await page
+            .getByRole('button', { name: 'Done editing', exact: true })
+            .tap()
+        }
+        const caret = text.indexOf(text === wrapped ? 'phone' : 'mobile') + 2
+        const item = page.locator(
+          '[data-task-index="0"] button.cursor-text > span:first-child',
+        )
+        // Navigation can leave the old creation form in the DOM briefly.
+        // Wait for the saved item's visible, enabled text before measuring.
+        await item.click({ trial: true })
+        const point = await item.evaluate((element, offset) => {
+          const range = document.createRange()
+          range.setStart(element.firstChild, 0)
+          range.setEnd(element.firstChild, 1)
+          const firstTop = range.getBoundingClientRect().top
+          range.setStart(element.firstChild, offset)
+          range.setEnd(element.firstChild, offset + 1)
+          const rectangle = range.getBoundingClientRect()
+          return {
+            x: rectangle.left + 1,
+            y: rectangle.top + rectangle.height / 2,
+            isLowerLine: rectangle.top > firstTop,
+          }
+        }, caret)
+        assert.equal(point.isLowerLine, true, JSON.stringify(point))
+        await page.touchscreen.tap(point.x, point.y)
+        await page.waitForFunction((caret) => {
+          const input = document.querySelector(
+            'textarea[name="content.0.item"]',
+          )
+          return (
+            document.activeElement === input &&
+            input.selectionStart === caret &&
+            input.selectionEnd === caret
+          )
+        }, caret)
+        assert.equal(
+          await page.evaluate(() => window.__taskFocusOutsideTap),
+          false,
+        )
+        await page.keyboard.type('|')
+        assert.equal(
+          await edit.inputValue(),
+          `${text.slice(0, caret)}|${text.slice(caret)}`,
+        )
+      }
+    } finally {
+      await context.close()
     }
-  } finally {
-    await context.close()
-  }
-})
+  })
+}
 
 test('note formatting opens by button and right click, not long touch', async () => {
   const { page, context } = await newDevice(browser, { hasTouch: true })
@@ -720,9 +738,9 @@ for (const encrypted of [false, true]) {
       await title.press('Control+s')
       assert.equal(new URL(page.url()).pathname, '/notes/create')
       await title.press('Enter')
-      assert.equal(
-        await editor.evaluate((element) => element === document.activeElement),
-        true,
+      // The editor takes the focus a moment after the key.
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute('aria-label') === 'Content',
       )
       await page.keyboard.insertText('Remember the milk')
       // Save before Milkdown's debounced form update can run.
@@ -746,7 +764,7 @@ for (const encrypted of [false, true]) {
       await page.keyboard.press('ControlOrMeta+End')
       await page.keyboard.insertText(' and bread')
       await page.keyboard.press('Meta+s')
-      await page.getByText('Saved', { exact: true }).waitFor()
+      await visibleText(page, 'Saved').waitFor()
       await page.reload()
       await editor.waitFor()
       assert.match(await editor.textContent(), /Remember the milk and bread/)
@@ -822,7 +840,7 @@ test('undo and redo in task lists, finance books and health logs', async () => {
     await page.getByRole('button', { name: 'Add reminder' }).click()
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await shows(page, 'Every 7 days')
-    await page.getByText('Saved', { exact: true }).waitFor()
+    await visibleText(page, 'Saved').waitFor()
     await page.reload()
     await page.waitForTimeout(3000)
     const name = page.locator('textarea[name=name]')
@@ -867,6 +885,10 @@ test('a new device is asked about notifications once, after encryption', async (
     await page.goto(`${APP}/tasks/create`)
     await page.locator('textarea[name=title]').waitFor({ timeout: 30_000 })
     assert.equal(await step.count(), 0)
+
+    // Settings say the same, not that this browser can't.
+    await page.goto(`${APP}/settings`)
+    await shows(page, 'notifications work only in the installed app')
   } finally {
     await context.close()
   }

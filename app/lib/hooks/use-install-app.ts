@@ -100,6 +100,8 @@ export const useInstallApp = () => {
     canInstall: !standalone && (canPrompt || steps !== null),
     // No prompt available: show these steps instead.
     steps: canPrompt ? null : steps,
+    // An iPhone or iPad, in any browser: push needs the installed app there.
+    isAppleMobile: steps === 'safariIphone' || steps === 'appleMobile',
     install,
   }
 }

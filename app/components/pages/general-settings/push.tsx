@@ -22,13 +22,12 @@ export const Push = () => {
   const { t } = useTranslation()
   const { status, isPending, enable, disable, hideDetails, changeHideDetails } =
     useUpdatePush()
-  const { canInstall, steps } = useInstallApp()
+  const { canInstall, isAppleMobile } = useInstallApp()
   const isStandalone = useIsStandalone()
 
   if (status === 'loading') return
 
-  const needsInstall =
-    status === 'unsupported' && canInstall && steps === 'appleMobile'
+  const needsInstall = status === 'unsupported' && canInstall && isAppleMobile
 
   const message = needsInstall
     ? 'settings.push.needsInstall'

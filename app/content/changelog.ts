@@ -55,6 +55,20 @@ export const releases: TRelease[] = [
           id: 'Menyimpan catatan, daftar tugas, buku, atau catatan kesehatan baru tanpa koneksi kini langsung membukanya dan memberi tahu bahwa isinya diunggah nanti, bukan membiarkan tombol Simpan nonaktif.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'In Safari on iPhone, the app again says to install it to get notifications, instead of saying the browser can’t receive them.',
+          id: 'Di Safari iPhone, aplikasi kembali memberi tahu untuk memasangnya agar bisa menerima notifikasi, bukan menyebut browsernya tidak bisa.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Tapping a task item puts the cursor where you tapped in every browser. In some it always went to the start.',
+          id: 'Mengetuk item tugas kini menaruh kursor di tempat yang kamu ketuk di semua browser. Di sebagian browser, kursor selalu pindah ke awal.',
+        },
+      },
     ],
   },
   {
