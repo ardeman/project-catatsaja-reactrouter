@@ -76,9 +76,7 @@ async function hydrate() {
       <I18nextProvider i18n={i18next}>
         <StrictMode>
           <SavedLanguage language={savedLanguage}>
-            <HydratedRouter
-              onError={(error) => void reportError(error, 'page')}
-            />
+            <HydratedRouter onError={(error) => reportError(error, 'page')} />
           </SavedLanguage>
         </StrictMode>
       </I18nextProvider>,

@@ -16,4 +16,7 @@ const Auth = () => {
   )
 }
 
+// Keeps the app's document (theme, language) when a page here fails.
+export { ErrorPage as ErrorBoundary } from '~/components/pages/error'
+
 export default Auth
