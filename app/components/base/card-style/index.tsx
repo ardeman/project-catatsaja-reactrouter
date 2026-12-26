@@ -26,8 +26,7 @@ const EmojiPicker = lazy(() => import('./emoji-picker'))
 // top corner, clear of the action bar at the bottom. The card needs
 // `isolate` so this layer stays above its surface and below its text. On a
 // detail page (`isPage`) it covers the whole screen behind the page, softer
-// so long text stays easy to read; `main` is isolated for it. The
-// emoji never moves there, behind text being read. Its height is
+// so long text stays easy to read; `main` is isolated for it. Its height is
 // set (`h-lvh`) because Chrome left `inset-0` alone 16px short of the bottom.
 export const CardStyleLayer = (properties: {
   cardStyle?: TCardStyle
@@ -36,8 +35,6 @@ export const CardStyleLayer = (properties: {
   const { cardStyle, isPage = false } = properties
   const { color, emoji, animated } = cardStyle ?? {}
   if (!color && !emoji) return
-  // Still on a detail page, behind text being read.
-  const isMoving = animated && !isPage
   return (
     <div
       aria-hidden="true"
@@ -61,7 +58,7 @@ export const CardStyleLayer = (properties: {
               : '-top-3 -right-3 text-[6rem]',
           )}
         >
-          {isMoving ? (
+          {animated ? (
             <Suspense fallback={emoji}>
               <AnimatedEmoji
                 key={emoji}
