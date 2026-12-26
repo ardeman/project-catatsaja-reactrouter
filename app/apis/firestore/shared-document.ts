@@ -39,6 +39,7 @@ import {
   sealFor,
   TCollection,
 } from '~/lib/utils/encrypted-document'
+import { getPrivateKey } from '~/lib/utils/encryption-session'
 import { decodeMonth, encodeMonth } from '~/lib/utils/finance-months'
 import { sealForDevice } from '~/lib/utils/push-seal'
 import { whilePreparingWrite } from '~/lib/utils/write-guard'
@@ -637,47 +638,85 @@ export const subscribeToInvitations = (
   }
 }
 
+// Items opened at a time, so one the person opens meanwhile isn't kept
+// waiting behind a whole long list.
+const OPEN_AT_ONCE = 40
+
+// The order a list page shows its items in, from what is readable without
+// opening them: pinned first, archived last, newest first.
+const byListOrder =
+  (uid: string) => (a: QueryDocumentSnapshot, b: QueryDocumentSnapshot) => {
+    const rank = (data: DocumentData) => {
+      if (data.archivedBy?.includes(uid)) return 2
+      return data.pinnedBy?.includes(uid) ? 0 : 1
+    }
+    const changedAt = (data: DocumentData) =>
+      (data.updatedAt ?? data.createdAt)?.seconds ?? 0
+    const [first, second] = [a.data(), b.data()]
+    return rank(first) - rank(second) || changedAt(second) - changedAt(first)
+  }
+
 // Live items for a person, decrypted. Decrypting takes a moment, so only
-// the newest snapshot is passed on.
+// the newest snapshot is passed on. An item that didn't change is the same
+// object as last time, so its card needn't be drawn again. `onFirst` gets the
+// top of the list as soon as it is readable, before the first `onData`.
 export const subscribeShared = <T>(
   name: TCollection,
   uid: string,
   onData: (items: T[]) => void,
   onError: (error: unknown) => void,
+  onFirst?: (items: T[]) => void,
 ) => {
   const { database } = requireUser()
   let latest = 0
+  let hasDelivered = false
+  let openedWith = getPrivateKey()
+  const opened = new Map<string, Promise<T | undefined>>()
+
+  const read = async (document: QueryDocumentSnapshot) => {
+    const data = await decodeDocument(name, document.id, document.data(), uid)
+    if (!data) return
+    return {
+      ...data,
+      id: document.id,
+      isPinned: (data.pinnedBy as string[] | undefined)?.includes(uid),
+      isArchived: (data.archivedBy as string[] | undefined)?.includes(uid),
+    } as T
+  }
+  const open = (document: QueryDocumentSnapshot) => {
+    const known = opened.get(document.id)
+    if (known) return known
+    const item = read(document)
+    opened.set(document.id, item)
+    return item
+  }
+
   return onSnapshot(
     readableBy(database, name, uid),
     (snap) => {
       const run = ++latest
+      const privateKey = getPrivateKey()
+      if (privateKey !== openedWith) opened.clear()
+      openedWith = privateKey
+      for (const change of snap.docChanges()) opened.delete(change.doc.id)
       void (async () => {
-        const items = await Promise.all(
-          snap.docs
-            .filter((document) => !isDeleted(document.data()))
-            .map(async (document) => {
-              const data = await decodeDocument(
-                name,
-                document.id,
-                document.data(),
-                uid,
-              )
-              return data
-                ? ({
-                    ...data,
-                    id: document.id,
-                    isPinned: (data.pinnedBy as string[] | undefined)?.includes(
-                      uid,
-                    ),
-                    isArchived: (
-                      data.archivedBy as string[] | undefined
-                    )?.includes(uid),
-                  } as T)
-                : undefined
-            }),
-        )
-        if (run === latest)
-          onData(items.filter((item): item is Awaited<T> => !!item) as T[])
+        const documents = snap.docs
+          .filter((document) => !isDeleted(document.data()))
+          .toSorted(byListOrder(uid))
+        const items: T[] = []
+        for (let start = 0; start < documents.length; start += OPEN_AT_ONCE) {
+          const batch = await Promise.all(
+            documents
+              .slice(start, start + OPEN_AT_ONCE)
+              .map((document) => open(document)),
+          )
+          if (run !== latest) return
+          items.push(...batch.filter((item) => item !== undefined))
+          if (start === 0 && !hasDelivered && documents.length > OPEN_AT_ONCE)
+            onFirst?.([...items])
+        }
+        hasDelivered = true
+        onData(items)
       })()
     },
     onError,

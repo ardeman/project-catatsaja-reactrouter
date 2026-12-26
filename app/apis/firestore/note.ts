@@ -82,6 +82,19 @@ export const subscribeToNotes: TLiveSubscription<TNoteResponse[]> = (
   onError,
 ) => subscribeShared<TNoteResponse>('notes', uid, onData, onError)
 
+// The same, with the top of the list first while the rest is being opened.
+export const subscribeToNoteList: TLiveSubscription<{
+  notes: TNoteResponse[]
+  isComplete: boolean
+}> = (uid, onData, onError) =>
+  subscribeShared<TNoteResponse>(
+    'notes',
+    uid,
+    (notes) => onData({ notes, isComplete: true }),
+    onError,
+    (notes) => onData({ notes, isComplete: false }),
+  )
+
 export const subscribeToNote = (
   id: string,
   uid: string,

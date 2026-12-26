@@ -3,6 +3,8 @@
 // never readable), so the device stays unlocked until "Lock". Plus the
 // keys and decrypted content of the items read so far.
 
+import { startOpener, stopOpener } from './content-opener'
+
 type TStatus = 'unknown' | 'locked' | 'unlocked'
 
 type TState = { status: TStatus; uid?: string }
@@ -92,6 +94,7 @@ export const restoreSession = async (uid: string) => {
     if (kept?.privateKey) {
       session.privateKey = kept.privateKey
       session.publicKey = kept.publicKey
+      startOpener(kept.privateKey)
       setState({ status: 'unlocked', uid })
       return true
     }
@@ -109,6 +112,7 @@ export const startSession = async (
 ) => {
   session.privateKey = key
   session.publicKey = ownPublicKey
+  startOpener(key)
   try {
     await withStore('readwrite', (store) =>
       store.put({ privateKey: key, publicKey: ownPublicKey }, uid),
@@ -123,6 +127,7 @@ export const lockSession = async () => {
   const uid = session.state.uid
   session.privateKey = undefined
   session.publicKey = undefined
+  stopOpener()
   contentKeys.clear()
   plainContent.clear()
   decrypted.clear()

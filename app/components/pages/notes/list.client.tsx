@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Collection } from '~/components/base/collection'
 import { Modal } from '~/components/base/modal'
 import { Share } from '~/components/base/share'
-import { useGetNotes } from '~/lib/hooks/use-get-notes'
+import { useGetNoteList } from '~/lib/hooks/use-get-note-list'
 import { useShareNote } from '~/lib/hooks/use-share-note'
 import { useUpdateArchive } from '~/lib/hooks/use-update-archive'
 import {
@@ -28,7 +28,7 @@ export const List = () => {
     selectedNote,
     handleCreateNote,
   } = useNote()
-  const { data: notesData, isLoading } = useGetNotes()
+  const { data: notesData, isComplete, isLoading } = useGetNoteList()
   const { mutate: mutateShare } = useShareNote()
   const { mutate: archive } = useUpdateArchive()
   const sharedNote = notesData?.find((item) => item.id === selectedNote?.id)
@@ -49,6 +49,7 @@ export const List = () => {
         collection="notes"
         items={notesData}
         isLoading={isLoading}
+        isComplete={isComplete}
         layout="masonry"
         icon={StickyNote}
         emptyTitle={t('notes.empty.title')}

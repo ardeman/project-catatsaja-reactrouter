@@ -1,10 +1,9 @@
+import { openContent } from './content-opener'
 import {
-  decryptJson,
   encryptJson,
   generateContentKey,
   importPublicKey,
   TEncrypted,
-  unwrapContentKey,
   wrapContentKey,
 } from './crypto'
 import {
@@ -101,12 +100,11 @@ export const decodeDocument = async (
     const cached = decrypted.get(key)
     const isUnchanged =
       cached?.iv === encrypted.iv && cached.wrapped === wrapped
-    const contentKey = isUnchanged
-      ? cached.contentKey
-      : await unwrapContentKey(wrapped, privateKey)
-    const plain = isUnchanged
-      ? cached.plain
-      : await decryptJson<TData>(encrypted, contentKey)
+    const { contentKey, plain } = isUnchanged
+      ? cached
+      : await openContent(wrapped, encrypted, privateKey)
+    // Locked meanwhile: nothing readable is kept.
+    if (getPrivateKey() !== privateKey) return
     decrypted.set(key, { iv: encrypted.iv, wrapped, contentKey, plain })
     contentKeys.set(key, contentKey)
     plainContent.set(key, plain)

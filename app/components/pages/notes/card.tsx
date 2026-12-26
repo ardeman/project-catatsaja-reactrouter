@@ -1,4 +1,5 @@
 import { Lock } from 'lucide-react'
+import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -23,7 +24,8 @@ import { cn } from '~/lib/utils/shadcn'
 import { useNote } from './context'
 import { TCardProperties } from './type'
 
-export const Card = (properties: TCardProperties) => {
+// Drawn again only when its own note changes, not with every change to the list.
+export const Card = memo((properties: TCardProperties) => {
   const { note, className } = properties
   const { t, i18n } = useTranslation()
   const { mutate: archive } = useUpdateArchive()
@@ -114,4 +116,5 @@ export const Card = (properties: TCardProperties) => {
       )}
     </UICard>
   )
-}
+})
+Card.displayName = 'Card'

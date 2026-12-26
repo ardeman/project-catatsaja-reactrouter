@@ -1027,6 +1027,10 @@ test('card colours and animated emojis need Plus', async () => {
   )
   assert.equal(stored.cardStyle.mapValue.fields.animated.booleanValue, true)
 
+  // The note's own page shows the same moving emoji.
+  await page.goto(`${APP}/notes/${id}`)
+  await picture.waitFor()
+
   // Once Plus ends the card keeps its colour, and it can be taken away.
   await setPlus('2020-01-01T00:00:00Z')
   await openPicker()
@@ -1041,6 +1045,55 @@ test('card colours and animated emojis need Plus', async () => {
         .querySelector('[aria-label="Brushed metal"]')
         ?.getAttribute('aria-pressed') === 'false',
   )
+  await context.close()
+})
+
+test('a long encrypted list draws its newest notes first, the rest on scroll', async () => {
+  const { page, context } = await newDevice(browser)
+  const email = `long-list-${Date.now()}@example.com`
+  await signUp(page, 'Long list', email)
+  await setUpEncryption(page, 'long list passphrase')
+  const id = await createNote(page, 'Zebra original')
+  const fields = await dbGetWhen(`notes/${id}`, (stored) => stored?.encrypted)
+  // The same sealed note many times over, each a day older than the last.
+  const at = (days) => ({
+    timestampValue: new Date(Date.now() - days * 864e5).toISOString(),
+  })
+  for (let index = 1; index <= 60; index++)
+    await dbPatch(`notes/long-${id}-${index}`, {
+      ...fields,
+      createdAt: at(index),
+      updatedAt: at(index),
+      // The oldest is pinned, so it belongs at the top.
+      ...(index === 60 && {
+        pinnedBy: fields.permissions.mapValue.fields.read,
+      }),
+    })
+
+  const cards = page.locator('.collection-item')
+  const card = (index) => page.locator(`a[href="/notes/long-${id}-${index}"]`)
+  let workers = 0
+  page.on('worker', () => workers++)
+  await page.goto(`${APP}/notes`)
+  await card(1).waitFor({ timeout: 30_000 })
+  await card(60).waitFor()
+  assert.ok(workers > 0, 'the notes are opened in the background')
+  assert.ok((await cards.count()) < 61, 'not every card is drawn at once')
+  assert.equal(await card(59).count(), 0)
+
+  // Every note is found by the search, drawn or not.
+  await page.goto(`${APP}/notes?q=zebra`)
+  await page.getByText('61 results for').waitFor({ timeout: 30_000 })
+
+  await page.goto(`${APP}/notes`)
+  await card(1).waitFor({ timeout: 30_000 })
+  for (let step = 0; step < 20 && (await card(59).count()) === 0; step++) {
+    await page.mouse.wheel(0, 3000)
+    await page.waitForTimeout(200)
+  }
+  await card(59).waitFor()
+  assert.equal(await cards.count(), 61)
+
   await context.close()
 })
 

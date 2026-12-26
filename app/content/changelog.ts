@@ -23,6 +23,20 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'Long lists open much faster: the newest notes show first, and the rest appear as you scroll.',
+          id: 'Daftar panjang terbuka jauh lebih cepat: catatan terbaru tampil lebih dulu, sisanya muncul saat digulir.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'An animated emoji now also moves behind the item when you open it, not only on its card.',
+          id: 'Emoji beranimasi kini juga bergerak di latar saat catatan atau daftarnya dibuka, tidak hanya di kartunya.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'The home page and the other public pages show sooner on slow connections.',
           id: 'Halaman depan dan halaman publik lainnya tampil lebih cepat di koneksi lambat.',
         },

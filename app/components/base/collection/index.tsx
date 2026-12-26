@@ -9,8 +9,13 @@ import { Invitations } from '~/components/layouts/invitations'
 import { useTheme } from '~/lib/contexts/theme'
 import { cn } from '~/lib/utils/shadcn'
 
+import { LoadMore } from './load-more'
 import { ITEM_CLASS, MasonryGrid, TLayoutProperties } from './masonry.client'
 import { TCollectionItem, TCollectionProperties } from './type'
+
+// Cards drawn at first, and added each time the end comes near: whole rows in
+// every layout (2, 3, 4 or 6 columns).
+const PAGE = 24
 
 const byNewest = (a: TCollectionItem, b: TCollectionItem) =>
   (b.updatedAt?.seconds || b.createdAt?.seconds || 0) -
@@ -47,6 +52,7 @@ export const Collection = <T extends TCollectionItem>(
     collection,
     items,
     isLoading,
+    isComplete = true,
     getSearchText,
     renderCard,
     layout,
@@ -75,6 +81,14 @@ export const Collection = <T extends TCollectionItem>(
   const pinned = active.filter((item) => item.isPinned)
   const others = active.filter((item) => !item.isPinned)
   const [isArchiveOpen, setIsArchiveOpen] = useState(false)
+  // Only the first cards are drawn, in the order they are shown; the counts
+  // and the search still cover every item.
+  const [limit, setLimit] = useState(PAGE)
+  const sections = query
+    ? [matches]
+    : [pinned, others, isArchiveOpen ? archived : []]
+  const total = sections.flat().length
+  const visible = new Set(sections.flat().slice(0, limit))
   const Layout =
     layoutFamily === 'default'
       ? layout === 'masonry'
@@ -92,8 +106,10 @@ export const Collection = <T extends TCollectionItem>(
     )
   }
 
-  const renderSection = (sectionItems: T[], heading?: string) =>
-    sectionItems.length > 0 && (
+  const renderSection = (items_: T[], heading?: string) => {
+    const sectionItems = items_.filter((item) => visible.has(item))
+    if (sectionItems.length === 0) return
+    return (
       <section>
         <Layout
           itemKeys={sectionItems.map((item) => item.id).join(',')}
@@ -105,9 +121,12 @@ export const Collection = <T extends TCollectionItem>(
         </Layout>
       </section>
     )
+  }
 
   const renderContent = () => {
-    if (isLoading) return <LoadingSpinner classname="min-h-40 flex-1" />
+    // A search, or a list that looks empty so far, waits for every item.
+    if (isLoading || (!isComplete && (query || active.length === 0)))
+      return <LoadingSpinner classname="min-h-40 flex-1" />
 
     if (query) {
       return (
@@ -155,7 +174,7 @@ export const Collection = <T extends TCollectionItem>(
         )}
         {renderSection(pinned, t('collection.pinned'))}
         {renderSection(others, pinned.length > 0 ? t('collection.others') : '')}
-        {archived.length > 0 && (
+        {isComplete && archived.length > 0 && (
           <div className="mx-auto grid w-full max-w-(--breakpoint-2xl) gap-3">
             <button
               type="button"
@@ -197,6 +216,12 @@ export const Collection = <T extends TCollectionItem>(
         {/* Below the create button, so it never covers them. */}
         <Invitations collection={collection} />
         {renderContent()}
+        {!isLoading && total > limit && (
+          <LoadMore
+            shown={limit}
+            onReach={() => setLimit((current) => current + PAGE)}
+          />
+        )}
       </div>
     </div>
   )

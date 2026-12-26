@@ -16,6 +16,8 @@ export type TCollectionProperties<T extends TCollectionItem> = {
   collection: TInvitation['name']
   items?: T[]
   isLoading: boolean
+  // False while only the top of the list has arrived (default true).
+  isComplete?: boolean
   // Text searched by the navbar search (`?q=`), e.g. title and content.
   getSearchText: (item: T) => string
   renderCard: (item: T, className: string) => ReactNode
