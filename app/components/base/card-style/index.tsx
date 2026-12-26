@@ -1,15 +1,19 @@
-import { Check, Palette } from 'lucide-react'
+import { Check, Palette, Search } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '~/components/ui/button'
+import { Input } from '~/components/ui/input'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover'
-import { cardColors, cardEmojis } from '~/lib/constants/card-style'
+import { cardColors, cardEmojiGroups } from '~/lib/constants/card-style'
 import { TCardStyle } from '~/lib/types/common'
+import { matchesWords } from '~/lib/utils/search'
 import { cn } from '~/lib/utils/shadcn'
+import { supportedLanguages } from '~/localization/resource'
 
 // A card's colour and background emoji, behind its content: the emoji in the
 // top corner, clear of the action bar at the bottom. The card needs
@@ -51,6 +55,129 @@ export const CardStyleLayer = (properties: {
         </span>
       )}
     </div>
+  )
+}
+
+// The background emojis by category, with a search field, by name or related words in
+// either language, whichever one the app is shown in. Kept inside the
+// popover, so the search starts empty each time it opens.
+const EmojiPicker = (properties: {
+  emoji: TCardStyle['emoji']
+  onChange: (emoji: TCardStyle['emoji']) => void
+}) => {
+  const { emoji: chosen, onChange } = properties
+  const { t } = useTranslation()
+  const id = useId()
+  const [query, setQuery] = useState('')
+  const search = query.trim()
+  // Only the categories with something to show.
+  const groups = (
+    Object.keys(cardEmojiGroups) as (keyof typeof cardEmojiGroups)[]
+  )
+    .map((key) => ({
+      key,
+      emojis: (
+        [...cardEmojiGroups[key]] as NonNullable<TCardStyle['emoji']>[]
+      ).filter((emoji) =>
+        matchesWords(
+          [
+            emoji,
+            ...supportedLanguages.map((lng) =>
+              t(`cardStyle.emojis.${emoji}`, { lng }),
+            ),
+            ...supportedLanguages.map((lng) =>
+              t(`cardStyle.groups.${key}`, { lng }),
+            ),
+          ].join(' '),
+          search,
+        ),
+      ),
+    }))
+    .filter(({ emojis }) => emojis.length > 0)
+
+  return (
+    <fieldset className="grid min-w-0 gap-2">
+      <legend className="mb-2 text-xs text-muted-foreground">
+        {t('cardStyle.emoji')}
+      </legend>
+      <div className="relative">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('cardStyle.search')}
+          aria-label={t('cardStyle.search')}
+          autoComplete="off"
+          className="pl-8"
+        />
+      </div>
+      {/* A fixed height, so the popover doesn't move while searching. */}
+      <div className="-m-1 h-52 overflow-y-auto overscroll-contain p-1">
+        {!search && (
+          <div className="grid grid-cols-8 gap-1">
+            <button
+              type="button"
+              aria-label={t('cardStyle.none')}
+              title={t('cardStyle.none')}
+              aria-pressed={!chosen}
+              onClick={() => onChange(undefined)}
+              className={cn(
+                'grid aspect-square place-items-center rounded-md text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                !chosen && 'bg-accent ring-1 ring-primary',
+              )}
+            >
+              <span className="text-xs">∅</span>
+            </button>
+          </div>
+        )}
+        {groups.map(({ key, emojis }) => (
+          <div
+            key={key}
+            role="group"
+            aria-labelledby={`${id}-${key}`}
+            className="mt-3 first:mt-0"
+          >
+            <h3
+              id={`${id}-${key}`}
+              className="mb-1 text-xs text-muted-foreground"
+            >
+              {t(`cardStyle.groups.${key}`)}
+            </h3>
+            <div className="grid grid-cols-8 gap-1">
+              {emojis.map((emoji) => {
+                const name = t(`cardStyle.emojis.${emoji}`).split(',', 1)[0]
+                return (
+                  <button
+                    key={emoji}
+                    type="button"
+                    aria-label={name}
+                    title={name}
+                    aria-pressed={chosen === emoji}
+                    onClick={() => onChange(emoji)}
+                    className={cn(
+                      'grid aspect-square place-items-center rounded-md text-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                      chosen === emoji && 'bg-accent ring-1 ring-primary',
+                    )}
+                  >
+                    {emoji}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+        <p
+          role="status"
+          className="text-center text-sm wrap-anywhere text-muted-foreground"
+        >
+          {groups.length === 0 && t('cardStyle.nothing', { query: search })}
+        </p>
+      </div>
+    </fieldset>
   )
 }
 
@@ -119,42 +246,10 @@ export const CardStylePicker = (properties: {
               ))}
             </div>
           </fieldset>
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-xs text-muted-foreground">
-              {t('cardStyle.emoji')}
-            </legend>
-            <div className="-m-1 grid max-h-52 grid-cols-8 gap-1 overflow-y-auto overscroll-contain p-1">
-              <button
-                type="button"
-                aria-label={t('cardStyle.none')}
-                title={t('cardStyle.none')}
-                aria-pressed={!cardStyle.emoji}
-                onClick={() => onChange({ ...cardStyle, emoji: undefined })}
-                className={cn(
-                  'grid aspect-square place-items-center rounded-md text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-                  !cardStyle.emoji && 'bg-accent ring-1 ring-primary',
-                )}
-              >
-                <span className="text-xs">∅</span>
-              </button>
-              {cardEmojis.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  aria-label={emoji}
-                  aria-pressed={cardStyle.emoji === emoji}
-                  onClick={() => onChange({ ...cardStyle, emoji })}
-                  className={cn(
-                    'grid aspect-square place-items-center rounded-md text-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-                    cardStyle.emoji === emoji &&
-                      'bg-accent ring-1 ring-primary',
-                  )}
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <EmojiPicker
+            emoji={cardStyle.emoji}
+            onChange={(emoji) => onChange({ ...cardStyle, emoji })}
+          />
         </PopoverContent>
       </Popover>
     </div>

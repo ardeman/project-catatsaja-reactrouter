@@ -11,8 +11,8 @@ import {
   acceptInvitation,
   createNote,
   dbGet,
+  dbGetResealed,
   dbList,
-  dbListWhen,
   dbPatch,
   keysOf,
   launch,
@@ -76,16 +76,18 @@ describe('end-to-end encryption', () => {
     // edit: the date stays.
     const sealed = note.fields.encrypted.mapValue.fields.ct.stringValue
     await page.getByRole('button', { name: 'Colour and emoji' }).click()
-    await page.getByRole('button', { name: 'Blue' }).click()
-    await page.getByRole('button', { name: '🌿' }).click()
+    await page.getByRole('button', { name: 'Blue', exact: true }).click()
+    // The emoji search takes words in either language.
+    const emojiSearch = page.getByRole('searchbox', { name: 'Search emoji' })
+    await emojiSearch.fill('zzz')
+    await page.getByText('No emoji matches “zzz”.').waitFor()
+    await emojiSearch.fill('daun')
+    await page.getByRole('button', { name: 'herb', exact: true }).click()
     await page.keyboard.press('Escape')
-    const [styled] = await dbListWhen(
-      'notes',
-      ([item]) =>
-        item?.fields.encrypted.mapValue.fields.ct.stringValue !== sealed,
-    )
-    assert.ok(!styled.fields.cardStyle, 'no readable card style')
-    assert.deepEqual(styled.fields.updatedAt, note.fields.updatedAt)
+    // The colour and the emoji are saved one after the other: wait for both.
+    const styled = await dbGetResealed(`notes/${note.id}`, sealed)
+    assert.ok(!styled.cardStyle, 'no readable card style')
+    assert.deepEqual(styled.updatedAt, note.fields.updatedAt)
     await page.reload()
     await page.getByText('🌿').waitFor({ timeout: 15_000 })
     await page.context().close()

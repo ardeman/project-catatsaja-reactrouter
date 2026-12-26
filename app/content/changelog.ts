@@ -14,6 +14,36 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-26',
+    title: {
+      en: 'More colours and emojis for your cards',
+      id: 'Lebih banyak warna dan emoji untuk kartumu',
+    },
+    changes: [
+      {
+        kind: 'improved',
+        text: {
+          en: 'Cards have 11 more colours, such as coral, lime, sky blue and brown.',
+          id: 'Kartu punya 11 warna baru, seperti koral, hijau limau, biru langit, dan cokelat.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'Search the background emojis in Card look by name, in English or Indonesian.',
+          id: 'Cari emoji latar di Tampilan kartu berdasarkan nama, dalam bahasa Indonesia atau Inggris.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          en: 'There are many more background emojis to choose from, grouped by category, such as food, animals, sports and travel.',
+          id: 'Pilihan emoji latar kini jauh lebih banyak dan dikelompokkan per kategori, seperti makanan, hewan, olahraga, dan perjalanan.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-25',
     title: {
       en: 'Tidier lists',
