@@ -1,6 +1,8 @@
 // The colours and emojis a card can be given (`cardStyle` on an item). Only
 // names are stored; each colour is a `--card-<name>` variable in
 // `app/styles/tailwind.css`, with a light and a dark value.
+// In the order shown: around the colour wheel, then the neutral ones, warm
+// before cool and light before dark.
 export const cardColors = [
   'red',
   'coral',
@@ -18,8 +20,8 @@ export const cardColors = [
   'magenta',
   'pink',
   'rose',
-  'brown',
   'sand',
+  'brown',
   'gray',
   'slate',
 ] as const

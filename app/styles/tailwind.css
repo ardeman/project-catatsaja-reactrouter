@@ -294,7 +294,7 @@
     /* Card colours (`cardStyle.color`): soft tints laid over a card's
        surface, so its text keeps the usual contrast. */
     --card-red: hsl(0 90% 86% / 0.75);
-    --card-coral: hsl(12 90% 80% / 0.75);
+    --card-coral: hsl(14 92% 83% / 0.75);
     --card-orange: hsl(28 95% 84% / 0.75);
     --card-amber: hsl(40 95% 74% / 0.75);
     --card-yellow: hsl(50 95% 80% / 0.75);
@@ -304,13 +304,13 @@
     --card-teal: hsl(175 50% 82% / 0.75);
     --card-sky: hsl(195 85% 82% / 0.75);
     --card-blue: hsl(212 85% 87% / 0.75);
-    --card-indigo: hsl(234 80% 84% / 0.75);
+    --card-indigo: hsl(236 82% 87.5% / 0.75);
     --card-purple: hsl(265 75% 89% / 0.75);
     --card-magenta: hsl(298 65% 86% / 0.75);
     --card-pink: hsl(330 85% 89% / 0.75);
-    --card-rose: hsl(346 85% 81% / 0.75);
-    --card-brown: hsl(24 38% 74% / 0.75);
+    --card-rose: hsl(347 88% 84.5% / 0.75);
     --card-sand: hsl(40 42% 82% / 0.75);
+    --card-brown: hsl(24 38% 74% / 0.75);
     --card-gray: hsl(220 12% 86% / 0.75);
     --card-slate: hsl(214 28% 77% / 0.75);
   }
@@ -394,8 +394,8 @@
     --card-magenta: hsl(300 35% 30% / 0.6);
     --card-pink: hsl(330 38% 31% / 0.6);
     --card-rose: hsl(346 50% 33% / 0.6);
-    --card-brown: hsl(22 35% 23% / 0.6);
     --card-sand: hsl(40 22% 30% / 0.6);
+    --card-brown: hsl(22 35% 23% / 0.6);
     --card-gray: hsl(220 8% 30% / 0.6);
     --card-slate: hsl(214 25% 25% / 0.6);
   }
