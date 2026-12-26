@@ -85,6 +85,24 @@ const escapeHtml = (text: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 
+const emailBody = (
+  intro: string,
+  how: string,
+  link: string,
+  button: string,
+  small: string,
+) => ({
+  text: [intro, how, link, small].join('\n\n'),
+  html: [
+    '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#18181b;max-width:480px">',
+    `<p>${escapeHtml(intro)}</p>`,
+    `<p>${escapeHtml(how)}</p>`,
+    `<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#18181b;color:#ffffff;text-decoration:none">${escapeHtml(button)}</a></p>`,
+    `<p style="font-size:13px;color:#71717a">${escapeHtml(small)}</p>`,
+    '</div>',
+  ].join(''),
+})
+
 // The email to someone invited before they have an account. Names only the
 // kind of item: the server never sees an item's title.
 export const inviteEmailText = (
@@ -108,15 +126,49 @@ export const inviteEmailText = (
   const ignore = fill(words.ignore)
   return {
     subject: fill(words.subject),
-    text: [intro, how, link, ignore].join('\n\n'),
-    html: [
-      '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#18181b;max-width:480px">',
-      `<p>${escapeHtml(intro)}</p>`,
-      `<p>${escapeHtml(how)}</p>`,
-      `<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#18181b;color:#ffffff;text-decoration:none">${escapeHtml(words.button)}</a></p>`,
-      `<p style="font-size:13px;color:#71717a">${escapeHtml(ignore)}</p>`,
-      '</div>',
-    ].join(''),
+    ...emailBody(intro, how, link, words.button, ignore),
+  }
+}
+
+const plusEnding = {
+  en: {
+    subject: 'Your Catat Saja Plus ends on {date}',
+    intro:
+      'Your Catat Saja Plus ends on {date}. It doesn’t renew by itself, so nothing will be charged.',
+    how: 'To keep it, open Catat Saja, open the account menu and tap your plan. New time is added after the time you still have.',
+    button: 'Open Catat Saja',
+    ignore:
+      'If you don’t extend it, everything you wrote stays and the core of the app stays free. This is the only reminder for this date.',
+  },
+  id: {
+    subject: 'Catat Saja Plus-mu berakhir {date}',
+    intro:
+      'Catat Saja Plus-mu berakhir pada {date}. Plus tidak diperpanjang otomatis, jadi tidak ada yang ditagih.',
+    how: 'Untuk melanjutkan, buka Catat Saja, buka menu akun, lalu ketuk paketmu. Waktu baru ditambahkan setelah waktu yang masih kamu punya.',
+    button: 'Buka Catat Saja',
+    ignore:
+      'Kalau tidak diperpanjang, semua yang sudah kamu tulis tetap ada dan fitur inti tetap gratis. Ini satu-satunya pengingat untuk tanggal ini.',
+  },
+}
+
+// The email in the last week of a Plus someone bought. The date is Jakarta's:
+// the server doesn't know the person's time zone.
+export const plusEndingText = (lang: TLang, endsAt: Date, link: string) => {
+  const words = plusEnding[lang]
+  const date = new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-GB', {
+    dateStyle: 'long',
+    timeZone: 'Asia/Jakarta',
+  }).format(endsAt)
+  const fill = (template: string) => template.replace('{date}', () => date)
+  return {
+    subject: fill(words.subject),
+    ...emailBody(
+      fill(words.intro),
+      words.how,
+      link,
+      words.button,
+      words.ignore,
+    ),
   }
 }
 

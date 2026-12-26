@@ -1226,18 +1226,18 @@
     }
   },
   "privacyPolicy": {
-    "updated": "Terakhir diperbarui: 25 Desember 2026",
+    "updated": "Terakhir diperbarui: 26 Desember 2026",
     "collect": "Saat kamu membuat akun, kami menyimpan alamat email dan nama tampilanmu. Jika kamu masuk dengan Google, kami juga menyimpan foto profil Google-mu. Kami menyimpan catatan, tugas, buku keuangan, catatan kesehatan, dan pengaturan yang kamu buat. Catatan kesehatan bisa berisi hal yang sensitif, seperti menstruasi, hubungan seks (dan apakah memakai pengaman), serta obat; nyalakan enkripsi end-to-end agar kami tidak bisa membacanya.",
     "use": "Kami memakai data ini hanya untuk menjalankan aplikasi: untuk memasukkanmu ke akun, menyimpan datamu, dan memungkinkanmu berbagi. Kami tidak menjual datamu atau memakainya untuk iklan.",
     "storage": "Semua data disimpan di Google Firebase (Authentication dan Cloud Firestore) dan tunduk pada praktik keamanan dan privasi Google. Agar aplikasi bisa dipakai offline, setiap browser yang kamu pakai juga menyimpan salinan item-mu (item terenkripsi tetap terenkripsi) dan entri yang sedang kamu ketik tapi belum disimpan; untuk buku terenkripsi, draf itu hanya disimpan sampai tab ditutup. Keluar dari akun menghapus semuanya dari browser itu. Catatan, tugas, buku, atau catatan kesehatan yang kamu hapus tetap tersimpan 30 hari di Sampah, lalu dihapus. Kami juga menyimpan cadangan database agar data bisa dikembalikan jika terjadi kerusakan; yang kamu hapus, atau isi akun yang sudah dihapus, bisa tetap ada di sana sampai 8 minggu. Item terenkripsi tetap terenkripsi di sana. Kamu bisa mengunduh salinan datamu di Pengaturan → Akun; berkas itu dibuka di perangkatmu.",
     "encryption": "Dengan enkripsi end-to-end (ditawarkan saat mendaftar, dan tersedia untuk semua di Pengaturan), isi catatan, tugas, buku keuangan, dan catatan kesehatanmu dienkripsi di perangkatmu sebelum disimpan, dengan kunci yang hanya dimiliki olehmu dan orang yang kamu ajak berbagi. Kami dan Google tidak bisa membacanya. Yang dibutuhkan aplikasi untuk berjalan tetap terbaca: pemilik item, dengan siapa item dibagikan, kapan item berubah, dan berapa bulan yang dicakup entri sebuah buku keuangan (tanpa bulan apa saja). Jika kamu kehilangan frasa sandi sekaligus kode pemulihan, tidak ada yang bisa memulihkan data terenkripsimu.",
-    "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke AI milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
+    "ai": "Pindai struk, tambah cepat, dikte, membaca teks dari foto, serta bantuan catatan dan daftar tugas bersifat opsional. Hanya saat kamu memakainya, yang kamu pilih dikirim ke AI milik Google (melalui Firebase AI Logic): foto struk atau foto lain yang kamu pilih, teks yang kamu ketik atau tempel, rekaman suara yang kamu buat, atau judul dan isi catatan atau daftar tugas, termasuk untuk item yang terenkripsi end-to-end. Google dapat menyimpannya dan memakainya untuk meningkatkan layanannya. Kami tidak menyimpan apa yang dikirim; kami hanya menghitung berapa kali sebuah akun memakai fitur ini, untuk menerapkan batas bulanan dan agar orang yang menjalankan Catat Saja bisa melihat jumlah itu. Yang kamu tambahkan atau ubah disimpan seperti data lainnya. Kamu menyetujuinya sekali, sebelum pemakaian pertama, dan bisa membatalkannya di Pengaturan → Akun.",
     "sharing": "Saat kamu membagikan catatan, tugas, buku, atau catatan kesehatan, orang yang kamu undang bisa melihat isinya (undangan mereka menampilkan judulnya), dan item baru masuk ke daftar mereka jika mereka menerimanya. Orang lain bisa menemukanmu dengan alamat email yang persis untuk berbagi denganmu; mereka lalu melihat nama dan fotomu. Jika kamu mengundang alamat email yang belum punya akun, kami menyimpan alamat itu bersama undangannya dan mengirim satu email ke sana lewat Cloudflare Email Sending, berisi namamu, alamat emailmu, dan jenis itemnya (tidak pernah judulnya). Undangan itu dihapus begitu orang tersebut mendaftar dengan alamat itu dan undangannya sampai, atau setelah 30 hari. Orang lain tidak bisa melihat daftar pengguna. Orang yang menjalankan Catat Saja bisa mencari akun lewat email, dan pemilik bisa melihat daftar akun, untuk membantu soal Plus dan menjalankan layanan. Mereka bisa melihat berapa catatan, daftar tugas, buku, dan catatan kesehatan yang dimiliki sebuah akun, kapan akun itu terakhir masuk, berapa kali akun itu memakai fitur AI, dan apakah enkripsinya nyala. Mereka tetap tidak bisa membaca isi item yang terenkripsi, atau apa yang dikirim ke AI. Jika kamu memblokir seseorang, mereka tidak bisa mengundangmu lagi; daftar orang yang kamu blokir bersifat pribadi dan mereka tidak diberi tahu.",
     "push": "Notifikasi push mati sampai kamu menyalakannya untuk sebuah perangkat di Pengaturan. Layanan push browsermu (Google, Apple, atau Mozilla) lalu memberi perangkat itu sebuah alamat, yang kami simpan di akunmu bersama kunci yang dibuat di perangkat tersebut. Saat seseorang mengundangmu, pengingat kesehatan atau dosis obat jatuh tempo, tugas jatuh tempo, atau catatan rutin jatuh tempo, server kami (Google Cloud Functions) mengirim notifikasi ke perangkatmu dan ke orang yang diajak berbagi catatan kesehatan, daftar tugas, atau buku tersebut (pengingat masa subur hanya dikirim ke pemilik catatan, kecuali pemilik memilih untuk mengikutsertakan mereka; catatan rutin hanya dikirim ke orang yang boleh mengubah buku). Teksnya, seperti judul item, nama obat, item tugas, atau catatan rutin, dienkripsi di perangkat pengirim untuk setiap perangkat penerima, sehingga kami dan layanan push tidak bisa membacanya. Yang terlihat oleh server adalah waktu setiap pengingat yang akan datang dan kepada siapa pengingat itu dikirim. Mematikan notifikasi untuk sebuah perangkat menghapus alamat dan kuncinya.",
     "analytics": "Kami memakai Google Analytics for Firebase untuk memahami cara aplikasi dipakai, misalnya halaman mana yang dibuka. Yang dikumpulkan adalah informasi penggunaan dan perangkat, tidak pernah isi item-mu.",
     "errors": "Saat ada yang rusak di aplikasi, laporan teknis singkat mungkin dikirim ke kami: jenis error, letaknya di kode aplikasi, jenis halamannya (tidak pernah item yang mana), versi aplikasi, serta browser dan sistemmu. Teks error, isi tulisanmu, dan akunmu tidak pernah disertakan.",
     "security": "Untuk mencegah penyalahgunaan, aplikasi ini memakai Firebase App Check dengan Google reCAPTCHA, yang memeriksa bahwa permintaan berasal dari aplikasi ini menggunakan sinyal dari browsermu.",
-    "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
+    "plus": "Jika kamu membeli Catat Saja Plus, kami memberikan ID akun dan alamat emailmu kepada Dahlunas, toko milik pemilik yang sama, saat kamu melanjutkan ke pembayaran. Dahlunas menyimpannya bersama pesananmu dan menerima pembayaran lewat Midtrans; kami tidak pernah melihat data kartu atau rekeningmu. Setelah kamu membayar, Dahlunas mengirimi kami ID akunmu, nomor pesanan, jumlah bulan yang dibeli, dan waktu pesanan, yang kami simpan agar pembayaran yang sama tidak terhitung dua kali, beserta tanggal Plus-mu berakhir dan apakah pesanannya dikembalikan. Pada minggu terakhir Plus yang kamu beli, kami mengirim satu pengingat ke alamat emailmu lewat Cloudflare Email Sending. Dahlunas punya kebijakan privasi sendiri di dahlunas.ardeman.com/privacy.",
     "video": "Halaman utama memuat video yang di-hosting di YouTube. Video baru dimuat saat kamu menekan putar atau memilih sebuah cerita, melalui mode privasi YouTube (youtube-nocookie.com); setelah itu kebijakan privasi YouTube berlaku untuknya.",
     "contact": "Kamu bisa menghapus akun beserta semua isinya di Pengaturan → Akun, atau lewat email ke <a>{{email}}</a>. Yang kami simpan hanya catatan pembayaran dan bagian undangan, dengan ID akun yang tidak lagi mengarah kepadamu di aplikasi, serta cadangan selama waktu yang dijelaskan di atas.",
     "referral": "Jika kamu membuka tautan undangan, kami menyimpan kode undangan itu sampai akun dibuat, lalu mencatat akun mana yang mengundangmu. Yang mengundang melihat nama tampilanmu dan apakah hadiahnya sudah diberikan, bukan catatan atau isi lain. Jika kamu membeli Plus, kami mencatat bagian 20% untuk yang mengundang, jumlahnya, dan apakah bagian itu sudah dibayar. Orang yang menjalankan Catat Saja, saat mencari sebuah akun, melihat siapa yang mengundangnya, email akun yang diundangnya, apakah tiap hadiah sudah diberikan, dan bagiannya.",
@@ -1247,6 +1247,7 @@
     "paragraph1": "Dengan mengakses <span>{{appName}}</span>, kamu setuju untuk menggunakan aplikasi ini secara legal dan bertanggung jawab.",
     "paragraph2": "Layanan diberikan apa adanya tanpa jaminan, dan kami dapat menangguhkan akun jika disalahgunakan atau terjadi masalah keamanan.",
     "plus": "Catat Saja Plus adalah akses prabayar opsional selama 1, 3, atau 12 bulan. Akun baru mendapat Plus selama 3 hari. Plus tidak diperpanjang otomatis, dan waktu baru ditambahkan setelah waktu yang sudah kamu punya. Setelah berakhir, yang sudah kamu tulis tetap ada dan fitur inti tetap gratis. Pembayaran dilakukan lewat Dahlunas, toko milik pemilik yang sama, dengan ketentuannya. Kamu bisa meminta pengembalian dana penuh dalam 7 hari setelah membayar; Plus dari pembelian itu kemudian berakhir.",
+    "ai": "Bantuan AI bisa dipakai 30 kali sebulan, atau 300 kali dengan Plus. Hitungannya mulai lagi setiap tanggal 1 (UTC). AI juga bisa berhenti sementara untuk semua orang jika layanan mencapai batas biayanya.",
     "paragraph3": "Kami dapat mengubah syarat ini kapan saja; dengan tetap memakai aplikasi, kamu menerima perubahan tersebut.",
     "referral": "Tautan undangan memberi 7 hari Plus kepada akun baru dan kepada yang mengundang, setelah email akun baru terverifikasi. Satu akun baru hanya dihitung sekali, dan tidak bisa mengundang dirinya sendiri. Jika akun yang diundang membeli Plus, yang mengundang mendapat 20% dari harga katalog pembelian itu. Bagian itu ditahan selama 7 hari, masa pengembalian dana, lalu dibayar oleh pemilik Catat Saja. Pembelian yang dikembalikan tidak mendapat bagian. Kami dapat menolak hadiah jika undangan disalahgunakan.",
     "feedback": "Laporan masalah yang kami nilai valid memberi akun pengirim 7 hari Plus, sekali untuk laporan itu. Saran, atau laporan yang tidak valid atau yang tidak bisa diperiksa, tidak mendapat hadiah. Jangan kirim data orang lain tanpa izin."
@@ -1681,7 +1682,11 @@
       "empty": "Belum ada pesanan Plus untuk akun ini.",
       "months_one": "{{count}} bulan",
       "months_other": "{{count}} bulan",
-      "paid": "Dibayar {{date}}"
+      "paid": "Dibayar {{date}}",
+      "refund": "Catat refund",
+      "refundConfirm": "Waktu yang ditambahkan pesanan ini diambil kembali, dan bagian pengundang dibatalkan jika belum dibayar. Ini tidak bisa diurungkan di sini. Kembalikan uangnya sendiri lewat Midtrans atau transfer bank.",
+      "refundCancel": "Batal",
+      "refunded": "Dikembalikan {{date}}"
     },
     "referral": {
       "title": "Undangan",
@@ -1770,6 +1775,7 @@
       "actions": {
         "plusgrant": "Memberi Plus",
         "plusrevoke": "Mengakhiri Plus",
+        "plusrefund": "Mencatat refund",
         "maintenanceon": "Menyalakan perawatan",
         "maintenanceoff": "Mematikan perawatan",
         "adminadd": "Menambah admin",
@@ -1779,6 +1785,7 @@
     "toast": {
       "plusGranted": "Plus diperbarui.",
       "plusRevoked": "Plus diakhiri.",
+      "plusRefunded": "Refund dicatat. Uangnya masih perlu kamu kembalikan.",
       "maintenanceOn": "Mode perawatan dinyalakan.",
       "maintenanceOff": "Mode perawatan dimatikan.",
       "adminAdded": "Admin ditambahkan.",
@@ -1827,6 +1834,7 @@
     "encryptionNotSetUp": "Enkripsi belum diatur untuk akun ini",
     "aiUnavailable": "Pembaca struk sedang tidak tersedia. Coba lagi nanti.",
     "aiLimit": "AI sudah mencapai batasnya untuk saat ini. Coba lagi nanti.",
+    "aiMonthlyLimit": "Jatah AI-mu bulan ini sudah habis. Jatah baru mulai tanggal 1. Dengan Plus, jatahnya 300 kali sebulan.",
     "receiptUnreadable": "Struk ini tidak terbaca. Coba foto seluruh struk yang lebih tajam dan terang.",
     "receiptEmpty": "Tidak ada struk di foto ini.",
     "imageUnreadable": "Gambar ini tidak bisa dibuka. Coba foto JPEG atau PNG.",
@@ -2986,7 +2994,8 @@
           "Menyalin semua itu dari buku lain",
           "Gaya tampilan untuk aplikasi setelah masuk",
           "Warna kartu seperti titanium, aurora, dan holografik, serta emoji kartu beranimasi",
-          "Nanti: lebih banyak pemakaian AI, laporan kesehatan dalam PDF, ekspor dan laporan keuangan tahunan, serta paket keluarga"
+          "Bantuan AI 300 kali sebulan, bukan 30",
+          "Nanti: laporan kesehatan dalam PDF, ekspor dan laporan keuangan tahunan, serta paket keluarga"
         ]
       },
       "free": {
@@ -2995,7 +3004,7 @@
           "Catatan, tugas, buku keuangan, dan log kesehatan, sebanyak yang kamu mau",
           "Berbagi, dan enkripsi end-to-end",
           "Analisis keuangan: grafik, kategori, perbandingan, dan akun",
-          "Bantuan AI, dalam batas tertentu",
+          "Bantuan AI, 30 kali sebulan",
           "Default, dengan tema terang, gelap, atau sistem, ukuran teks, dan bahasa",
           "Melihat grup, anggaran, target, dan kata kunci buku yang ditambahkan orang dengan Plus"
         ]

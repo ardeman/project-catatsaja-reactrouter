@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { revokeStaffPlus, setStaffPlus } from '~/apis/staff'
+import { refundStaffPlus, revokeStaffPlus, setStaffPlus } from '~/apis/staff'
 import { useToast } from '~/lib/hooks/use-toast'
 import { TStaffAccount } from '~/lib/types/staff'
 import { getErrorMessage } from '~/lib/utils/firebase-error'
@@ -47,5 +47,21 @@ export const useSetStaffPlus = () => {
     }
   }
 
-  return { grant, revoke, isPending }
+  const refund = async (request: { uid: string; orderId: string }) => {
+    setIsPending(true)
+    try {
+      const result = await refundStaffPlus(request)
+      toast({ description: t('staff.toast.plusRefunded') })
+      return result
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        description: getErrorMessage(error),
+      })
+    } finally {
+      setIsPending(false)
+    }
+  }
+
+  return { grant, revoke, refund, isPending }
 }

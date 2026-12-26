@@ -11,7 +11,7 @@ import {
   onCall,
 } from 'firebase-functions/v2/https'
 
-import { planEndsAtTimestamp } from './plus.js'
+import { planEndsAtAfterRefund, planEndsAtTimestamp } from './plus.js'
 import { normalizeReferralCode, referralShareStatus } from './referral-math.js'
 
 // Site staff: admin looks up an account and sets Plus; owner also lists
@@ -466,6 +466,7 @@ const deliveriesOf = async (uid: string) => {
     months: Number(document.get('months') ?? 0),
     paidAt: String(document.get('paidAt') ?? ''),
     planEndsAt: iso(document.get('planEndsAt')) ?? '',
+    refundedAt: iso(document.get('refundedAt')),
   }))
 }
 
@@ -780,7 +781,70 @@ export const staffSetPlus = onCall(async (request) => {
   return { account: await accountOf(uid) }
 })
 
+// Records that an order was refunded: takes back the time it added and cancels
+// the inviter's share. The money itself is returned by hand in Midtrans.
+const refundOrder = async (request: CallableRequest, orderId: unknown) => {
+  const staff = await requireOwner(request)
+  const uid = asUid(asRecord(request.data).uid)
+  if (!uid || typeof orderId !== 'string' || !/^[a-f0-9]{32}$/.test(orderId))
+    throw new HttpsError('invalid-argument', 'Order required')
+  const profile = database().doc(`users/${uid}`)
+  const delivery = database().doc(`plusDeliveries/${orderId}`)
+  const share = database().doc(`referralShares/${orderId}`)
+  const email = await database().runTransaction(async (transaction) => {
+    const [account, order, owed] = await Promise.all([
+      transaction.get(profile),
+      transaction.get(delivery),
+      transaction.get(share),
+    ])
+    if (!account.exists || order.get('uid') !== uid)
+      throw new HttpsError('not-found', 'Unknown order')
+    // Pressed twice: the time is taken back once.
+    if (order.get('refundedAt')) return
+    const asDate = (value: unknown) =>
+      value instanceof Timestamp ? value.toDate() : undefined
+    const now = new Date()
+    const endsAt = planEndsAtAfterRefund(
+      now,
+      asDate(account.get('planEndsAt')),
+      {
+        startsAt: asDate(order.get('startsAt')),
+        endsAt: asDate(order.get('planEndsAt')) ?? now,
+        months: Number(order.get('months')) || 0,
+      },
+    )
+    transaction.update(
+      profile,
+      endsAt
+        ? { planEndsAt: Timestamp.fromDate(endsAt) }
+        : { plan: FieldValue.delete(), planEndsAt: FieldValue.delete() },
+    )
+    transaction.update(delivery, {
+      refundedAt: FieldValue.serverTimestamp(),
+      refundedBy: staff.uid,
+    })
+    // A share already transferred stays paid.
+    if (owed.exists && owed.get('status') !== 'paid')
+      transaction.update(share, { status: 'void' })
+    return String(account.get('email') ?? '')
+  })
+  if (email !== undefined)
+    await writeAudit(staff, 'plus.refund', {
+      target: uid,
+      targetEmail: email,
+      orderId,
+    })
+  const [account, deliveries] = await Promise.all([
+    accountOf(uid),
+    deliveriesOf(uid),
+  ])
+  return { account, deliveries }
+}
+
+// Ends Plus, or with an `orderId`, takes back that order's time only.
 export const staffRevokePlus = onCall(async (request) => {
+  const { orderId } = asRecord(request.data)
+  if (orderId !== undefined) return refundOrder(request, orderId)
   const staff = await requireStaff(request)
   const uid = asUid(asRecord(request.data).uid)
   if (!uid) throw new HttpsError('invalid-argument', 'Account required')

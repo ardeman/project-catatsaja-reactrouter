@@ -111,6 +111,7 @@ const removeAccount = async (uid: string) => {
     `inviteEmailSenders/${uid}`,
     `referralRewards/${uid}`,
     `plusTrials/${uid}`,
+    `plusReminders/${uid}`,
   ])
     await database.doc(path).delete()
   // With its currencies, keys, blocked people and devices.

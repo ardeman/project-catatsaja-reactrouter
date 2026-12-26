@@ -48,6 +48,20 @@ export const releases: TRelease[] = [
           id: 'Pilihan emoji latar kini jauh lebih banyak dan dikelompokkan per kategori, seperti makanan, hewan, olahraga, dan perjalanan.',
         },
       },
+      {
+        kind: 'new',
+        text: {
+          en: 'AI helpers now have a clear limit: 30 uses a month, or 300 with Plus. A use that fails isn’t counted.',
+          id: 'Bantuan AI kini punya batas yang jelas: 30 kali sebulan, atau 300 kali dengan Plus. Pemakaian yang gagal tidak dihitung.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'If you bought Plus, you get one email in its last week, so it doesn’t end without you noticing. It still never renews by itself.',
+          id: 'Jika kamu membeli Plus, kamu mendapat satu email pada minggu terakhirnya, supaya Plus tidak berakhir tanpa kamu sadari. Plus tetap tidak diperpanjang otomatis.',
+        },
+      },
     ],
   },
   {

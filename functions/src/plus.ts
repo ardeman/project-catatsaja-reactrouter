@@ -44,6 +44,26 @@ export const planEndsAtTimestamp = (
     ),
   )
 
+// When Plus ends once an order's time is taken back, or nothing when none is
+// left. Orders from before `startsAt` was kept count their months back from
+// the end they gave.
+export const planEndsAtAfterRefund = (
+  now: Date,
+  current: Date | undefined,
+  order: { startsAt?: Date; endsAt: Date; months: number },
+): Date | undefined => {
+  if (!current) return
+  let startsAt = order.startsAt
+  if (!startsAt) {
+    startsAt = new Date(order.endsAt)
+    startsAt.setUTCMonth(startsAt.getUTCMonth() - order.months)
+  }
+  const end = new Date(
+    current.getTime() - (order.endsAt.getTime() - startsAt.getTime()),
+  )
+  return end > now ? end : undefined
+}
+
 const b64url = (value: Buffer | string) =>
   Buffer.from(value).toString('base64url').replace(/=+$/, '')
 

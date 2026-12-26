@@ -120,6 +120,7 @@ describe('deleteAccount', () => {
       'referralCodes/ANA': { uid: ana.uid },
       [`aiUsage/${ana.uid}`]: { total: 1 },
       [`plusTrials/${ana.uid}`]: { grantedAt: 1 },
+      [`plusReminders/${ana.uid}`]: { endsAt: 1 },
     }
     const kept = {
       [`userLookup/${budi.email}`]: { uid: budi.uid },

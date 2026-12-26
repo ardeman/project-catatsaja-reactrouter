@@ -1,4 +1,4 @@
-import { recordAiUse } from '~/apis/ai/usage'
+import { checkAiUse, recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TReceipt } from '~/lib/types/finance'
@@ -70,6 +70,7 @@ export const readReceipt = async (
       }),
     },
   })
+  await checkAiUse('receipt')
   const result = await model.generateContent([
     instructions(language),
     { type: 'inlineData', inlineData: image },

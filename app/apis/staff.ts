@@ -6,6 +6,7 @@ import {
   TStaffAccountPage,
   TStaffAccountPageSize,
   TStaffAccountSort,
+  TStaffDelivery,
   TStaffLookup,
   TStaffOverview,
   TStaffOverviewHistory,
@@ -42,6 +43,13 @@ export const setStaffPlus = (request: {
 
 export const revokeStaffPlus = (uid: string) =>
   call<{ uid: string }, { account: TStaffAccount }>('staffRevokePlus', { uid })
+
+// Takes back the time one order added and cancels the inviter's share.
+export const refundStaffPlus = (request: { uid: string; orderId: string }) =>
+  call<
+    typeof request,
+    { account: TStaffAccount; deliveries: TStaffDelivery[] }
+  >('staffRevokePlus', request)
 
 export const setStaffMaintenance = (request: {
   maintenance: boolean

@@ -93,6 +93,14 @@ describe('users', () => {
     await assertFails(as(OWNER).doc(path).delete())
   })
 
+  test('Plus reminder records are server-only', async () => {
+    const path = `plusReminders/${OWNER}`
+    await assertFails(as(OWNER).doc(path).set({ endsAt: new Date() }))
+    await seed(path, { endsAt: new Date() })
+    await assertFails(as(OWNER).doc(path).get())
+    await assertFails(as(OWNER).doc(path).delete())
+  })
+
   test('AI usage counts are server-only', async () => {
     const path = `aiUsage/${OWNER}`
     await assertFails(as(OWNER).doc(path).set({ total: 1 }))

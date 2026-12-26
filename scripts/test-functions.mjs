@@ -11,7 +11,7 @@ const secretFile = join(root, 'functions/.secret.local')
 const deliverySecret = 'local-delivery-secret'
 const checkoutSecret = 'local-checkout-secret'
 
-// The invite email function needs its secrets to load; it isn't called here.
+// The functions that send email need their secrets to load; none sends here.
 writeFileSync(
   secretFile,
   `DAHLUNAS_DELIVERY_SECRET=${deliverySecret}\nPLUS_CHECKOUT_SECRET=${checkoutSecret}\nCLOUDFLARE_EMAIL_TOKEN=unused\nCLOUDFLARE_ACCOUNT_ID=unused\n`,
@@ -40,7 +40,7 @@ await run(
     'auth,firestore,functions',
     '--project',
     'demo-catatsaja',
-    'node --test --test-concurrency=1 tests/plus-delivery.emulator.test.mjs tests/delete-account.emulator.test.mjs',
+    'node --test --test-concurrency=1 tests/plus-delivery.emulator.test.mjs tests/plus-account.emulator.test.mjs tests/delete-account.emulator.test.mjs',
   ],
   { DAHLUNAS_DELIVERY_SECRET: deliverySecret, PATH: process.env.PATH },
 )

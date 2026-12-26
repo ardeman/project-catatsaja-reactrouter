@@ -37,6 +37,8 @@ export type TStaffDelivery = {
   months: number
   paidAt: string
   planEndsAt: string
+  // Set once the owner recorded a refund.
+  refundedAt?: string | null
 }
 
 // An account's invites: who invited it, whom it invited, and its shares of

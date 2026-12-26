@@ -13,6 +13,7 @@ import {
 import { DatePicker } from '~/components/base/date-picker'
 import { StaffUsage } from '~/components/base/staff-usage'
 import { TimePicker } from '~/components/base/time-picker'
+import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useSetStaffPlus } from '~/lib/hooks/use-set-staff-plus'
 import { TStaffAccount, TStaffDelivery } from '~/lib/types/staff'
 import { parseDateInput } from '~/lib/utils/date-input'
@@ -50,10 +51,17 @@ export const Account = (properties: {
   account: TStaffAccount
   deliveries: TStaffDelivery[]
   onAccount: (account: TStaffAccount) => void
+  onRefund: (refunded: {
+    account: TStaffAccount
+    deliveries: TStaffDelivery[]
+  }) => void
 }) => {
-  const { account, deliveries, onAccount } = properties
+  const { account, deliveries, onAccount, onRefund } = properties
   const { t, i18n } = useTranslation()
-  const { grant, revoke, isPending } = useSetStaffPlus()
+  const { grant, revoke, refund, isPending } = useSetStaffPlus()
+  const { data: staff } = useGetStaff()
+  // The order whose refund is waiting for a second tap.
+  const [refunding, setRefunding] = useState<string>()
   const [now] = useState(() => Date.now())
   const endsFormElement = useRef<HTMLFormElement>(null)
   const endsForm = useForm<TEndsForm>({
@@ -95,6 +103,13 @@ export const Account = (properties: {
       if (next) endsForm.reset()
     })
   }
+
+  const confirmRefund = (orderId: string) =>
+    void refund({ uid: account.uid, orderId }).then((refunded) => {
+      if (!refunded) return
+      setRefunding(undefined)
+      onRefund(refunded)
+    })
 
   return (
     <Card>
@@ -243,6 +258,49 @@ export const Account = (properties: {
                         delivery.paidAt,
                     })}
                   </p>
+                  {delivery.refundedAt && (
+                    <p className="text-muted-foreground">
+                      {t('staff.deliveries.refunded', {
+                        date: formatWhen(delivery.refundedAt, language),
+                      })}
+                    </p>
+                  )}
+                  {staff?.role === 'owner' &&
+                    !delivery.refundedAt &&
+                    (refunding === delivery.orderId ? (
+                      <div className="mt-2 grid gap-2">
+                        <p>{t('staff.deliveries.refundConfirm')}</p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={isPending}
+                            isLoading={isPending}
+                            onClick={() => confirmRefund(delivery.orderId)}
+                          >
+                            {t('staff.deliveries.refund')}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isPending}
+                            onClick={() => setRefunding(undefined)}
+                          >
+                            {t('staff.deliveries.refundCancel')}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-2"
+                        disabled={isPending}
+                        onClick={() => setRefunding(delivery.orderId)}
+                      >
+                        {t('staff.deliveries.refund')}
+                      </Button>
+                    ))}
                 </li>
               ))}
             </ul>

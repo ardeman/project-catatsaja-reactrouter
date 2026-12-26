@@ -100,6 +100,7 @@ export const Lookup = () => {
             account={data.account}
             deliveries={data.deliveries}
             onAccount={(account) => setData({ ...data, account })}
+            onRefund={(refunded) => setData({ ...data, ...refunded })}
           />
         </div>
       )}

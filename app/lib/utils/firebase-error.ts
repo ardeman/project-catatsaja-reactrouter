@@ -41,6 +41,7 @@ const errorKeys: Record<string, string> = {
   'encryption/not-set-up': 'errors.encryptionNotSetUp',
   // Firebase AI Logic (Gemini), and what the app throws for its answers.
   'ai/limit': 'errors.aiLimit',
+  'ai/monthly-limit': 'errors.aiMonthlyLimit',
   'fetch-error': 'errors.aiUnavailable',
   'api-not-enabled': 'errors.aiUnavailable',
   'response-error': 'errors.receiptUnreadable',
@@ -74,6 +75,7 @@ const errorKeys: Record<string, string> = {
 // Codes the app throws itself, as the error's message.
 const appCodes = [
   'encryption/',
+  'ai/',
   'receipt/',
   'image/',
   'typed/',

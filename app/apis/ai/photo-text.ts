@@ -1,4 +1,4 @@
-import { recordAiUse } from '~/apis/ai/usage'
+import { checkAiUse, recordAiUse } from '~/apis/ai/usage'
 import { firebase } from '~/lib/configs/firebase'
 import { geminiModel } from '~/lib/constants/ai'
 import { TDictationKind } from '~/lib/types/ai'
@@ -32,6 +32,7 @@ export const readPhotoText = async (
       }),
     },
   })
+  await checkAiUse('photoText')
   const result = await model.generateContent([
     instructions[kind],
     { type: 'inlineData', inlineData: image },

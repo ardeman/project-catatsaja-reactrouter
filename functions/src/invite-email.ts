@@ -6,22 +6,15 @@ import {
   getFirestore,
   Timestamp,
 } from 'firebase-admin/firestore'
-import { logger } from 'firebase-functions'
-import { defineSecret } from 'firebase-functions/params'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 
+import { emailSecrets, sendEmail, SITE } from './email.js'
 import { normalizeReferralCode } from './referral-math.js'
 import { inviteEmailText, TKind } from './text.js'
 
 // Emails to people invited before they have an account (`pendingInvites`,
-// see firestore.rules), sent with Cloudflare Email Sending. Set both
-// secrets in Secret Manager before deploying.
-const emailToken = defineSecret('CLOUDFLARE_EMAIL_TOKEN')
-const emailAccount = defineSecret('CLOUDFLARE_ACCOUNT_ID')
-
-const SITE = 'https://catatsaja.ardeman.com'
-const FROM = { address: 'noreply@catatsaja.ardeman.com', name: 'Catat Saja' }
+// see firestore.rules).
 
 // Nobody can use this to flood an address or send in bulk: at most this
 // many emails per inviter and per address each day, and one per inviter
@@ -98,7 +91,7 @@ const takeAllowance = (owner: string, email: string) => {
 export const sendInviteEmail = onDocumentCreated(
   {
     document: 'pendingInvites/{inviteId}',
-    secrets: [emailToken, emailAccount],
+    secrets: emailSecrets,
   },
   async (event) => {
     const snapshot = event.data
@@ -136,41 +129,12 @@ export const sendInviteEmail = onDocumentCreated(
       link,
     )
 
-    try {
-      const response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${emailAccount.value()}/email/sending/send`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${emailToken.value()}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            to: email,
-            from: FROM,
-            ...(senderEmail && { reply_to: senderEmail }),
-            subject: words.subject,
-            text: words.text,
-            html: words.html,
-          }),
-        },
-      )
-      let body: { success?: boolean; errors?: unknown } | undefined
-      try {
-        body = (await response.json()) as typeof body
-      } catch {
-        // Not JSON: refused below by its status.
-      }
-      if (!response.ok || !body?.success) {
-        logger.error('Invite email refused', response.status, body?.errors)
-        await setStatus(snapshot.ref, 'failed')
-        return
-      }
-      await setStatus(snapshot.ref, 'sent')
-    } catch (error) {
-      logger.error('Invite email failed', error)
-      await setStatus(snapshot.ref, 'failed')
-    }
+    const isSent = await sendEmail({
+      to: email,
+      ...(senderEmail && { replyTo: senderEmail }),
+      ...words,
+    })
+    await setStatus(snapshot.ref, isSent ? 'sent' : 'failed')
   },
 )
 

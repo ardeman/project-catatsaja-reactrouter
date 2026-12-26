@@ -26,6 +26,7 @@ export const TermsOfServicePage = () => {
         />
       </p>
       <p>{t('termsOfService.plus')}</p>
+      <p>{t('termsOfService.ai')}</p>
       <p>{t('termsOfService.referral')}</p>
       <p>{t('termsOfService.feedback')}</p>
       <p>

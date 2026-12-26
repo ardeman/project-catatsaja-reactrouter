@@ -13,6 +13,8 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 
+import { emailSecrets, sendEmail } from './email.js'
+import { remindPlusEnding } from './plus-reminder.js'
 import {
   parseDeliverBody,
   planEndsAtTimestamp,
@@ -324,12 +326,14 @@ export const deliverPlus = onRequest(
     const delivery = database.doc(`plusDeliveries/${body.orderId}`)
     const existing = await delivery.get()
     if (existing.exists) {
-      await recordReferralShare(
-        body.uid,
-        body.orderId,
-        body.months,
-        body.paidAt,
-      )
+      // A refunded order owes nobody a share.
+      if (!existing.get('refundedAt'))
+        await recordReferralShare(
+          body.uid,
+          body.orderId,
+          body.months,
+          body.paidAt,
+        )
       response.status(200).json({ ok: true, duplicate: true })
       return
     }
@@ -344,15 +348,15 @@ export const deliverPlus = onRequest(
         if (!snapshot.exists) {
           throw new Error('unknown-account')
         }
-        const endsAt = planEndsAtTimestamp(
-          new Date(),
-          snapshot.get('planEndsAt') as Timestamp | undefined,
-          body.months,
-        )
+        const now = Timestamp.now()
+        const current = snapshot.get('planEndsAt') as Timestamp | undefined
+        const endsAt = planEndsAtTimestamp(now.toDate(), current, body.months)
         transaction.set(delivery, {
           uid: body.uid,
           months: body.months,
           paidAt: body.paidAt,
+          // With `planEndsAt`, the time this order added (taken back on a refund).
+          startsAt: current && current > now ? current : now,
           planEndsAt: endsAt,
           createdAt: FieldValue.serverTimestamp(),
         })
@@ -392,6 +396,17 @@ export const deliverPlus = onRequest(
 )
 
 // Signed-in app: short-lived token naming the person for Dahlunas checkout.
+// One email in the last week of a Plus someone bought (`plus-reminder.ts`).
+export const sendPlusReminders = onSchedule(
+  {
+    schedule: 'every day 09:00',
+    timeZone: 'Asia/Jakarta',
+    timeoutSeconds: 540,
+    secrets: emailSecrets,
+  },
+  () => remindPlusEnding(sendEmail),
+)
+
 export const mintPlusCheckout = onCall(
   { secrets: [checkoutSecret] },
   (request) => {
