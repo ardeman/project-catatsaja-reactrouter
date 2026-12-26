@@ -30,6 +30,13 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
+          en: 'With Plus, a card can also have colours such as gold, titanium, linen, aurora and holographic, and 161 of the emojis can be animated. Everyone you share it with sees it too.',
+          id: 'Dengan Plus, kartu juga bisa berwarna emas, titanium, linen, aurora, holografik, dan lainnya, dan 161 emoji bisa beranimasi. Semua orang yang kamu ajak berbagi juga melihatnya.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
           en: 'Search the background emojis in Card look by name, in English or Indonesian.',
           id: 'Cari emoji latar di Tampilan kartu berdasarkan nama, dalam bahasa Indonesia atau Inggris.',
         },

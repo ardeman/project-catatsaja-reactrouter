@@ -990,7 +990,8 @@
     },
     "made": {
       "title": "Who makes it",
-      "description": "Made by <portfolio>{{author}}</portfolio>. It is free, and its <github>source code</github> is open on GitHub. See what is new in the <changelog>changelog</changelog>."
+      "description": "Made by <portfolio>{{author}}</portfolio>. It is free, and its <github>source code</github> is open on GitHub. See what is new in the <changelog>changelog</changelog>.",
+      "emojis": "Animated emojis: <noto>Noto Animated Emoji</noto> by Google, <licence>CC BY 4.0</licence>, resized and compressed."
     }
   },
   "help": {
@@ -2637,10 +2638,26 @@
       "sand": "Sand",
       "brown": "Brown",
       "gray": "Grey",
-      "slate": "Slate"
+      "slate": "Slate",
+      "gold": "Gold",
+      "silver": "Silver",
+      "titanium": "Titanium",
+      "brushedMetal": "Brushed metal",
+      "linen": "Linen",
+      "frost": "Frost",
+      "holographic": "Holographic",
+      "aurora": "Aurora",
+      "lilac": "Lilac",
+      "peach": "Peach",
+      "lagoon": "Lagoon",
+      "citrus": "Citrus",
+      "nebula": "Nebula",
+      "rainbow": "Rainbow"
     },
     "search": "Search emoji",
     "nothing": "No emoji matches “{{query}}”.",
+    "plus": "These colours and animated emojis need Plus.",
+    "animated": "Animated emoji",
     "groups": {
       "favorites": "Favourites",
       "nature": "Nature and weather",
@@ -2968,6 +2985,7 @@
           "Keywords, to total the entries whose description has them",
           "Copying these from another book",
           "Visual styles for the signed-in app",
+          "Card colours such as titanium, aurora and holographic, and animated card emojis",
           "Later: more AI uses, health reports as PDF, finance exports and yearly reports, and a family plan"
         ]
       },

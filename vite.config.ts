@@ -22,14 +22,25 @@ const versionFile = (): Plugin => ({
 })
 
 // Writes the build's /assets/ files into the service worker, which stores
-// them all on install so every page opens offline.
+// them all on install so every page opens offline. The animated emojis are
+// left out: they are many megabytes, and a card shows its still emoji without
+// them.
 const precacheList = (): Plugin => ({
   name: 'precache-list',
   apply: 'build',
   applyToEnvironment: (environment) => environment.name === 'client',
   writeBundle({ dir: directory = 'build/client' }, bundle) {
+    const isAnimatedEmoji = (file: string) => {
+      const output = bundle[file]
+      return (
+        output.type === 'asset' &&
+        output.originalFileNames.some((name) =>
+          name.includes('assets/animated-emojis/'),
+        )
+      )
+    }
     const files = Object.keys(bundle)
-      .filter((file) => file.startsWith('assets/'))
+      .filter((file) => file.startsWith('assets/') && !isAnimatedEmoji(file))
       .map((file) => `/${file}`)
       .toSorted((a, b) => a.localeCompare(b))
     const workerPath = path.join(directory, 'sw.js')

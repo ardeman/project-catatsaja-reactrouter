@@ -26,6 +26,25 @@ export const cardColors = [
   'slate',
 ] as const
 
+// Chosen only with Catat Saja Plus, and shown to everyone who sees the card:
+// metals, materials, then blends of colours.
+export const cardPlusColors = [
+  'gold',
+  'silver',
+  'titanium',
+  'brushedMetal',
+  'linen',
+  'frost',
+  'holographic',
+  'aurora',
+  'lilac',
+  'peach',
+  'lagoon',
+  'citrus',
+  'nebula',
+  'rainbow',
+] as const
+
 // The emojis by category, in the order shown; a category's name is
 // `cardStyle.groups.<key>`. Each emoji needs its name and search words in both
 // languages (`cardStyle.emojis` in `common.json`, the name first). Never

@@ -47,7 +47,6 @@
   --color-viz-balance: var(--viz-balance);
 
   --animate-rotate: rotate 3s infinite;
-
   @keyframes rotate {
     0% {
       transform: rotate(90deg); /* Start from the right, rotating up */
@@ -313,6 +312,96 @@
     --card-brown: hsl(24 38% 74% / 0.75);
     --card-gray: hsl(220 12% 86% / 0.75);
     --card-slate: hsl(214 28% 77% / 0.75);
+    /* Plus only: satin metals, fine materials and soft blends of colours. The
+       brushed lines are noise drawn by the browser (an SVG filter). */
+    --texture-brushed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0 0 0 -0.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --card-gold: linear-gradient(
+      120deg,
+      hsl(45 75% 88% / 0.85),
+      hsl(42 68% 77% / 0.85),
+      hsl(47 85% 91% / 0.85)
+    );
+    --card-silver: linear-gradient(
+      120deg,
+      hsl(220 16% 93% / 0.85),
+      hsl(220 13% 83% / 0.85),
+      hsl(220 20% 96% / 0.85)
+    );
+    --card-titanium: linear-gradient(
+      120deg,
+      hsl(30 9% 87% / 0.85),
+      hsl(28 8% 76% / 0.85),
+      hsl(32 12% 90% / 0.85)
+    );
+    --card-brushedMetal:
+      var(--texture-brushed),
+      linear-gradient(
+        100deg,
+        hsl(215 12% 89% / 0.9),
+        hsl(215 16% 96% / 0.9),
+        hsl(215 11% 87% / 0.9)
+      );
+    --card-linen:
+      repeating-linear-gradient(
+        0deg,
+        hsl(35 25% 45% / 0.09) 0 1px,
+        transparent 1px 2px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        hsl(35 25% 45% / 0.07) 0 1px,
+        transparent 1px 3px
+      ),
+      linear-gradient(180deg, hsl(38 32% 93% / 0.9), hsl(38 32% 93% / 0.9));
+    --card-frost:
+      radial-gradient(at 0% 0%, hsl(195 85% 88% / 0.95) 0, transparent 60%),
+      radial-gradient(at 100% 100%, hsl(225 75% 91% / 0.95) 0, transparent 60%),
+      linear-gradient(hsl(205 60% 96% / 0.9), hsl(205 60% 96% / 0.9));
+    --card-holographic: linear-gradient(
+      115deg,
+      hsl(300 80% 90% / 0.85),
+      hsl(255 90% 90% / 0.85),
+      hsl(200 95% 87% / 0.85),
+      hsl(165 75% 86% / 0.85),
+      hsl(60 85% 88% / 0.85),
+      hsl(330 90% 90% / 0.85)
+    );
+    --card-aurora:
+      radial-gradient(at 0% 100%, hsl(158 75% 79% / 0.95) 0, transparent 60%),
+      radial-gradient(at 55% 0%, hsl(190 85% 82% / 0.95) 0, transparent 55%),
+      radial-gradient(at 100% 60%, hsl(268 85% 87% / 0.95) 0, transparent 60%),
+      linear-gradient(hsl(190 60% 92% / 0.9), hsl(190 60% 92% / 0.9));
+    --card-lilac:
+      radial-gradient(at 0% 0%, hsl(285 88% 88% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(215 95% 84% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(250 80% 93% / 0.9), hsl(250 80% 93% / 0.9));
+    --card-peach:
+      radial-gradient(at 0% 0%, hsl(28 100% 84% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(338 92% 87% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(15 95% 92% / 0.9), hsl(15 95% 92% / 0.9));
+    --card-lagoon:
+      radial-gradient(at 0% 0%, hsl(205 95% 83% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(150 78% 81% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(180 65% 90% / 0.9), hsl(180 65% 90% / 0.9));
+    --card-citrus:
+      radial-gradient(at 0% 0%, hsl(78 85% 78% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(38 100% 80% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(60 90% 90% / 0.9), hsl(60 90% 90% / 0.9));
+    --card-nebula:
+      radial-gradient(at 0% 100%, hsl(225 95% 84% / 0.95) 0, transparent 58%),
+      radial-gradient(at 50% 0%, hsl(285 85% 86% / 0.95) 0, transparent 55%),
+      radial-gradient(at 100% 80%, hsl(330 95% 85% / 0.95) 0, transparent 55%),
+      linear-gradient(hsl(265 70% 92% / 0.9), hsl(265 70% 92% / 0.9));
+    --card-rainbow: linear-gradient(
+      110deg,
+      hsl(350 95% 88% / 0.85),
+      hsl(28 100% 86% / 0.85),
+      hsl(52 95% 84% / 0.85),
+      hsl(145 70% 84% / 0.85),
+      hsl(200 92% 85% / 0.85),
+      hsl(245 92% 89% / 0.85),
+      hsl(295 80% 89% / 0.85)
+    );
   }
   /* Toasts sit above the phone bottom bar on the pages that have it, and
      above the floating create button too where there is one (list pages:
@@ -398,6 +487,93 @@
     --card-brown: hsl(22 35% 23% / 0.6);
     --card-gray: hsl(220 8% 30% / 0.6);
     --card-slate: hsl(214 25% 25% / 0.6);
+    --card-gold: linear-gradient(
+      120deg,
+      hsl(42 40% 26% / 0.85),
+      hsl(43 46% 36% / 0.85),
+      hsl(42 38% 23% / 0.85)
+    );
+    --card-silver: linear-gradient(
+      120deg,
+      hsl(220 8% 28% / 0.85),
+      hsl(220 9% 40% / 0.85),
+      hsl(220 8% 25% / 0.85)
+    );
+    --card-titanium: linear-gradient(
+      120deg,
+      hsl(28 6% 27% / 0.85),
+      hsl(28 7% 36% / 0.85),
+      hsl(28 6% 22% / 0.85)
+    );
+    --card-brushedMetal:
+      var(--texture-brushed),
+      linear-gradient(
+        100deg,
+        hsl(215 8% 27% / 0.9),
+        hsl(215 9% 37% / 0.9),
+        hsl(215 8% 25% / 0.9)
+      );
+    --card-linen:
+      repeating-linear-gradient(
+        0deg,
+        hsl(38 25% 85% / 0.05) 0 1px,
+        transparent 1px 2px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        hsl(38 25% 85% / 0.04) 0 1px,
+        transparent 1px 3px
+      ),
+      linear-gradient(180deg, hsl(34 9% 24% / 0.9), hsl(34 9% 24% / 0.9));
+    --card-frost:
+      radial-gradient(at 0% 0%, hsl(195 45% 36% / 0.95) 0, transparent 60%),
+      radial-gradient(at 100% 100%, hsl(228 38% 36% / 0.95) 0, transparent 60%),
+      linear-gradient(hsl(210 22% 23% / 0.9), hsl(210 22% 23% / 0.9));
+    --card-holographic: linear-gradient(
+      115deg,
+      hsl(300 36% 34% / 0.85),
+      hsl(255 42% 38% / 0.85),
+      hsl(200 50% 32% / 0.85),
+      hsl(165 42% 28% / 0.85),
+      hsl(60 32% 28% / 0.85),
+      hsl(330 40% 34% / 0.85)
+    );
+    --card-aurora:
+      radial-gradient(at 0% 100%, hsl(158 60% 30% / 0.95) 0, transparent 60%),
+      radial-gradient(at 55% 0%, hsl(190 60% 30% / 0.95) 0, transparent 55%),
+      radial-gradient(at 100% 60%, hsl(268 48% 40% / 0.95) 0, transparent 60%),
+      linear-gradient(hsl(215 45% 17% / 0.9), hsl(215 45% 17% / 0.9));
+    --card-lilac:
+      radial-gradient(at 0% 0%, hsl(285 48% 40% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(215 62% 38% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(248 38% 25% / 0.9), hsl(248 38% 25% / 0.9));
+    --card-peach:
+      radial-gradient(at 0% 0%, hsl(24 58% 36% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(336 52% 38% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(350 32% 25% / 0.9), hsl(350 32% 25% / 0.9));
+    --card-lagoon:
+      radial-gradient(at 0% 0%, hsl(208 65% 34% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(160 55% 28% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(190 45% 19% / 0.9), hsl(190 45% 19% / 0.9));
+    --card-citrus:
+      radial-gradient(at 0% 0%, hsl(82 48% 28% / 0.95) 0, transparent 65%),
+      radial-gradient(at 100% 100%, hsl(36 60% 32% / 0.95) 0, transparent 65%),
+      linear-gradient(hsl(65 32% 20% / 0.9), hsl(65 32% 20% / 0.9));
+    --card-nebula:
+      radial-gradient(at 0% 100%, hsl(228 62% 38% / 0.95) 0, transparent 58%),
+      radial-gradient(at 50% 0%, hsl(285 52% 36% / 0.95) 0, transparent 55%),
+      radial-gradient(at 100% 80%, hsl(328 58% 38% / 0.95) 0, transparent 55%),
+      linear-gradient(hsl(255 45% 17% / 0.9), hsl(255 45% 17% / 0.9));
+    --card-rainbow: linear-gradient(
+      110deg,
+      hsl(350 45% 33% / 0.85),
+      hsl(28 48% 31% / 0.85),
+      hsl(50 42% 27% / 0.85),
+      hsl(148 38% 25% / 0.85),
+      hsl(200 50% 30% / 0.85),
+      hsl(245 42% 38% / 0.85),
+      hsl(295 38% 34% / 0.85)
+    );
   }
 }
 

@@ -9,6 +9,7 @@ import { after, before, test } from 'node:test'
 
 import {
   APP,
+  createNote,
   dbGetWhen,
   dbList,
   dbListWhen,
@@ -966,6 +967,81 @@ test('an entry still being typed goes along when its new book is saved', async (
   } finally {
     await context.close()
   }
+})
+
+test('card colours and animated emojis need Plus', async () => {
+  const { page, context } = await newDevice(browser)
+  const email = `card-colours-${Date.now()}@example.com`
+  await signUp(page, 'Colour tester', email)
+  await skipEncryptionSetup(page)
+  const id = await createNote(page, 'Shiny note')
+  const uid = await uidOf(email)
+  const setPlus = (endsAt) =>
+    dbPatch(`users/${uid}`, {
+      plan: { stringValue: 'plus' },
+      planEndsAt: { timestampValue: endsAt },
+    })
+  const swatch = (name) => page.getByRole('button', { name, exact: true })
+  const openPicker = async () => {
+    await page.goto(`${APP}/notes`)
+    await swatch('Colour and emoji').click()
+    await swatch('Gold').waitFor()
+  }
+
+  // Without Plus they are shown but can't be chosen.
+  await setPlus('2020-01-01T00:00:00Z')
+  await openPicker()
+  await page.getByText('These colours and animated emojis need Plus.').waitFor()
+  for (const name of ['Gold', 'Brushed metal', 'Linen', 'Rainbow'])
+    assert.ok(await swatch(name).isDisabled(), `${name} is locked`)
+  assert.ok(await swatch('Red').isEnabled())
+  assert.ok(
+    await page.getByRole('checkbox').isDisabled(),
+    'animation is locked',
+  )
+  await page.getByRole('button', { name: 'What is Plus?' }).click()
+  await page
+    .getByText(
+      'Card colours such as titanium, aurora and holographic, and animated card emojis',
+    )
+    .waitFor()
+
+  await setPlus('2099-01-01T00:00:00Z')
+  await openPicker()
+  await swatch('Brushed metal').click()
+  // Turned on, only the emojis that have an animated picture are listed.
+  await swatch('briefcase').waitFor()
+  await page.getByRole('checkbox').click()
+  await swatch('briefcase').waitFor({ state: 'detached' })
+  await swatch('fire').click()
+  const picture = page.locator('img[src*="1f525"]')
+  await picture.waitFor()
+  assert.ok(await picture.evaluate((image) => image.naturalWidth > 0))
+  const stored = await dbGetWhen(
+    `notes/${id}`,
+    (fields) => fields?.cardStyle?.mapValue.fields.emoji,
+  )
+  assert.equal(
+    stored.cardStyle.mapValue.fields.color.stringValue,
+    'brushedMetal',
+  )
+  assert.equal(stored.cardStyle.mapValue.fields.animated.booleanValue, true)
+
+  // Once Plus ends the card keeps its colour, and it can be taken away.
+  await setPlus('2020-01-01T00:00:00Z')
+  await openPicker()
+  assert.equal(
+    await swatch('Brushed metal').getAttribute('aria-pressed'),
+    'true',
+  )
+  await swatch('None').first().click()
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[aria-label="Brushed metal"]')
+        ?.getAttribute('aria-pressed') === 'false',
+  )
+  await context.close()
 })
 
 test('a new device is asked about notifications once, after encryption', async () => {

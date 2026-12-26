@@ -990,7 +990,8 @@
     },
     "made": {
       "title": "Siapa pembuatnya",
-      "description": "Dibuat oleh <portfolio>{{author}}</portfolio>. Gratis, dan <github>kode sumbernya</github> terbuka di GitHub. Lihat yang baru di <changelog>catatan perubahan</changelog>."
+      "description": "Dibuat oleh <portfolio>{{author}}</portfolio>. Gratis, dan <github>kode sumbernya</github> terbuka di GitHub. Lihat yang baru di <changelog>catatan perubahan</changelog>.",
+      "emojis": "Emoji beranimasi: <noto>Noto Animated Emoji</noto> dari Google, <licence>CC BY 4.0</licence>, diperkecil dan dikompresi."
     }
   },
   "help": {
@@ -2637,10 +2638,26 @@
       "sand": "Krem",
       "brown": "Cokelat",
       "gray": "Abu-abu",
-      "slate": "Abu-abu kebiruan"
+      "slate": "Abu-abu kebiruan",
+      "gold": "Emas",
+      "silver": "Perak",
+      "titanium": "Titanium",
+      "brushedMetal": "Logam sikat",
+      "linen": "Linen",
+      "frost": "Es",
+      "holographic": "Holografik",
+      "aurora": "Aurora",
+      "lilac": "Lila",
+      "peach": "Persik",
+      "lagoon": "Laguna",
+      "citrus": "Sitrus",
+      "nebula": "Nebula",
+      "rainbow": "Pelangi"
     },
     "search": "Cari emoji",
     "nothing": "Tidak ada emoji yang cocok dengan “{{query}}”.",
+    "plus": "Warna ini dan emoji beranimasi khusus Plus.",
+    "animated": "Emoji beranimasi",
     "groups": {
       "favorites": "Favorit",
       "nature": "Alam dan cuaca",
@@ -2968,6 +2985,7 @@
           "Kata kunci, untuk menjumlahkan catatan yang keterangannya memuatnya",
           "Menyalin semua itu dari buku lain",
           "Gaya tampilan untuk aplikasi setelah masuk",
+          "Warna kartu seperti titanium, aurora, dan holografik, serta emoji kartu beranimasi",
           "Nanti: lebih banyak pemakaian AI, laporan kesehatan dalam PDF, ekspor dan laporan keuangan tahunan, serta paket keluarga"
         ]
       },

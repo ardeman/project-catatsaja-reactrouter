@@ -2,7 +2,11 @@ import { LucideIcon } from 'lucide-react'
 import { HTMLAttributes, ReactNode } from 'react'
 import { z } from 'zod'
 
-import { cardColors, cardEmojis } from '~/lib/constants/card-style'
+import {
+  cardColors,
+  cardEmojis,
+  cardPlusColors,
+} from '~/lib/constants/card-style'
 import { TPendingInviteResponse } from '~/lib/types/pending-invite'
 import { TUserResponse } from '~/lib/types/user'
 import { shareSchema } from '~/lib/validations/common'
@@ -138,6 +142,8 @@ export type TLiveSubscription<T> = (
 // seen by everyone the item is shared with (stored with the content, so
 // encrypted on an encrypted item).
 export type TCardStyle = {
-  color?: (typeof cardColors)[number]
+  color?: (typeof cardColors | typeof cardPlusColors)[number]
   emoji?: (typeof cardEmojis)[number]
+  // Shows the emoji's animated picture, where there is one (Plus).
+  animated?: boolean
 }

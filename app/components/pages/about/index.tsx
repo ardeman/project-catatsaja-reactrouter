@@ -89,6 +89,19 @@ export const AboutPage = () => {
             }}
           />
         </p>
+        <p className="text-sm text-muted-foreground">
+          <Trans
+            i18nKey="about.made.emojis"
+            components={{
+              noto: (
+                <ExternalLink href="https://googlefonts.github.io/noto-emoji-animation/" />
+              ),
+              licence: (
+                <ExternalLink href="https://creativecommons.org/licenses/by/4.0/" />
+              ),
+            }}
+          />
+        </p>
       </section>
     </div>
   )
