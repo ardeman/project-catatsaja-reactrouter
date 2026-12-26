@@ -1,53 +1,26 @@
-import { Check, Palette, Search } from 'lucide-react'
-import { useId, useState } from 'react'
+import { Check, Palette } from 'lucide-react'
+import { lazy, Suspense, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PlusNote } from '~/components/base/plus-note'
 import { Button } from '~/components/ui/button'
 import { Checkbox } from '~/components/ui/checkbox'
-import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover'
-import {
-  cardColors,
-  cardEmojiGroups,
-  cardPlusColors,
-} from '~/lib/constants/card-style'
+import { cardColors, cardPlusColors } from '~/lib/constants/card-style'
 import { usePlan } from '~/lib/hooks/use-plan'
 import { TCardStyle } from '~/lib/types/common'
-import { animatedEmojiUrl } from '~/lib/utils/animated-emoji'
-import { matchesWords } from '~/lib/utils/search'
 import { cn } from '~/lib/utils/shadcn'
-import { supportedLanguages } from '~/localization/resource'
 
-// A card's emoji as its animated picture. The still emoji shows until the
-// picture has loaded, so also offline, and for people who prefer reduced
-// motion.
-const AnimatedEmoji = (properties: { emoji: string; url: string }) => {
-  const { emoji, url } = properties
-  const [isLoaded, setIsLoaded] = useState(false)
-  return (
-    <>
-      <span className={cn(isLoaded && 'hidden motion-reduce:inline')}>
-        {emoji}
-      </span>
-      <img
-        src={url}
-        alt=""
-        loading="lazy"
-        onLoad={() => setIsLoaded(true)}
-        className={cn(
-          'size-[1em] max-w-none motion-reduce:hidden',
-          !isLoaded && 'invisible absolute inset-0',
-        )}
-      />
-    </>
-  )
-}
+// Loaded when first needed, to keep them out of every page: the animated
+// pictures' addresses, and the picker with its search words. Both are stored
+// for offline use with the rest of the app.
+const AnimatedEmoji = lazy(() => import('./animated-emoji'))
+const EmojiPicker = lazy(() => import('./emoji-picker'))
 
 // A card's colour and background emoji, behind its content: the emoji in the
 // top corner, clear of the action bar at the bottom. The card needs
@@ -62,9 +35,9 @@ export const CardStyleLayer = (properties: {
 }) => {
   const { cardStyle, isPage = false } = properties
   const { color, emoji, animated } = cardStyle ?? {}
-  // Still on a detail page, behind text being read.
-  const url = emoji && animated && !isPage ? animatedEmojiUrl(emoji) : undefined
   if (!color && !emoji) return
+  // Still on a detail page, behind text being read.
+  const isMoving = animated && !isPage
   return (
     <div
       aria-hidden="true"
@@ -88,145 +61,19 @@ export const CardStyleLayer = (properties: {
               : '-top-3 -right-3 text-[6rem]',
           )}
         >
-          {url ? (
-            <AnimatedEmoji
-              key={url}
-              emoji={emoji}
-              url={url}
-            />
+          {isMoving ? (
+            <Suspense fallback={emoji}>
+              <AnimatedEmoji
+                key={emoji}
+                emoji={emoji}
+              />
+            </Suspense>
           ) : (
             emoji
           )}
         </span>
       )}
     </div>
-  )
-}
-
-// The background emojis by category, with a search field: by name or related
-// words in either language, whichever one the app is shown in. Kept inside the
-// popover, so the search starts empty each time it opens. While the card's
-// emoji is animated, only those with an animated picture are listed.
-const EmojiPicker = (properties: {
-  emoji: TCardStyle['emoji']
-  isAnimated: boolean
-  onChange: (emoji: TCardStyle['emoji']) => void
-}) => {
-  const { emoji: chosen, isAnimated, onChange } = properties
-  const { t } = useTranslation()
-  const id = useId()
-  const [query, setQuery] = useState('')
-  const search = query.trim()
-  // Only the categories with something to show.
-  const groups = (
-    Object.keys(cardEmojiGroups) as (keyof typeof cardEmojiGroups)[]
-  )
-    .map((key) => ({
-      key,
-      emojis: (
-        [...cardEmojiGroups[key]] as NonNullable<TCardStyle['emoji']>[]
-      ).filter(
-        (emoji) =>
-          (!isAnimated || !!animatedEmojiUrl(emoji)) &&
-          matchesWords(
-            [
-              emoji,
-              ...supportedLanguages.map((lng) =>
-                t(`cardStyle.emojis.${emoji}`, { lng }),
-              ),
-              ...supportedLanguages.map((lng) =>
-                t(`cardStyle.groups.${key}`, { lng }),
-              ),
-            ].join(' '),
-            search,
-          ),
-      ),
-    }))
-    .filter(({ emojis }) => emojis.length > 0)
-
-  return (
-    <fieldset className="grid min-w-0 gap-2">
-      <legend className="mb-2 text-xs text-muted-foreground">
-        {t('cardStyle.emoji')}
-      </legend>
-      <div className="relative">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('cardStyle.search')}
-          aria-label={t('cardStyle.search')}
-          autoComplete="off"
-          className="pl-8"
-        />
-      </div>
-      {/* A fixed height, so the popover doesn't move while searching. */}
-      <div className="-m-1 h-40 overflow-y-auto overscroll-contain p-1">
-        {!search && (
-          <div className="grid grid-cols-8 gap-1">
-            <button
-              type="button"
-              aria-label={t('cardStyle.none')}
-              title={t('cardStyle.none')}
-              aria-pressed={!chosen}
-              onClick={() => onChange(undefined)}
-              className={cn(
-                'grid aspect-square place-items-center rounded-md text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-                !chosen && 'bg-accent ring-1 ring-primary',
-              )}
-            >
-              <span className="text-xs">∅</span>
-            </button>
-          </div>
-        )}
-        {groups.map(({ key, emojis }) => (
-          <div
-            key={key}
-            role="group"
-            aria-labelledby={`${id}-${key}`}
-            className="mt-3 first:mt-0"
-          >
-            <h3
-              id={`${id}-${key}`}
-              className="mb-1 text-xs text-muted-foreground"
-            >
-              {t(`cardStyle.groups.${key}`)}
-            </h3>
-            <div className="grid grid-cols-8 gap-1">
-              {emojis.map((emoji) => {
-                const name = t(`cardStyle.emojis.${emoji}`).split(',', 1)[0]
-                return (
-                  <button
-                    key={emoji}
-                    type="button"
-                    aria-label={name}
-                    title={name}
-                    aria-pressed={chosen === emoji}
-                    onClick={() => onChange(emoji)}
-                    className={cn(
-                      'grid aspect-square place-items-center rounded-md text-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-                      chosen === emoji && 'bg-accent ring-1 ring-primary',
-                    )}
-                  >
-                    {emoji}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        ))}
-        <p
-          role="status"
-          className="text-center text-sm wrap-anywhere text-muted-foreground"
-        >
-          {groups.length === 0 && t('cardStyle.nothing', { query: search })}
-        </p>
-      </div>
-    </fieldset>
   )
 }
 
@@ -309,11 +156,14 @@ export const CardStylePicker = (properties: {
               {cardPlusColors.map((color) => swatch(color, !hasPlus))}
             </div>
           </fieldset>
-          <EmojiPicker
-            emoji={cardStyle.emoji}
-            isAnimated={!!cardStyle.animated}
-            onChange={(emoji) => onChange({ ...cardStyle, emoji })}
-          />
+          {/* As tall as the picker, so the popover doesn't move. */}
+          <Suspense fallback={<div className="h-58" />}>
+            <EmojiPicker
+              emoji={cardStyle.emoji}
+              isAnimated={!!cardStyle.animated}
+              onChange={(emoji) => onChange({ ...cardStyle, emoji })}
+            />
+          </Suspense>
           <div className="flex items-center justify-between gap-2">
             <Label
               htmlFor={animatedId}

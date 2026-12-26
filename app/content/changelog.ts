@@ -23,6 +23,13 @@ export const releases: TRelease[] = [
       {
         kind: 'improved',
         text: {
+          en: 'The home page and the other public pages show sooner on slow connections.',
+          id: 'Halaman depan dan halaman publik lainnya tampil lebih cepat di koneksi lambat.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
           en: 'Cards have 11 more colours, such as coral, lime, sky blue and brown.',
           id: 'Kartu punya 11 warna baru, seperti koral, hijau limau, biru langit, dan cokelat.',
         },

@@ -47,7 +47,7 @@ export const cardPlusColors = [
 
 // The emojis by category, in the order shown; a category's name is
 // `cardStyle.groups.<key>`. Each emoji needs its name and search words in both
-// languages (`cardStyle.emojis` in `common.json`, the name first). Never
+// languages (`emojis.json` beside `common.json`, the name first). Never
 // remove one: cards that use it would lose it.
 export const cardEmojiGroups = {
   favorites: [

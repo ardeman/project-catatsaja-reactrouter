@@ -4,6 +4,8 @@ Architectural choices, one line each: date, decision, reason. Read the ones that
 
 ## Decisions
 
+- 2026-12-26: On the public pages the scripts load at low priority and the web font's stylesheet doesn't block, both written into the built HTML (`react-router.config.ts`). On a simulated slow phone the landing page's first paint went from about 4 s to 1.5 s. The rest of the app keeps the normal order: it shows nothing without its scripts.
+- 2026-12-26: The emojis' search words are in `emojis.json`, not `common.json`, and load with the emoji picker: every page loads `common.json` in both languages.
 - 2026-12-26: AI has a monthly limit per account (30 free, 300 with Plus; `functions/src/ai-limits.ts`). The app asks `recordAiUse` with `check` before each Gemini call and counts after an answer, so a failed call costs nothing. The app still calls Gemini directly, so a modified app could skip the check: a proxy would close that, but our server would then see what people send to AI. The project's spend cap stays the hard stop. When the check can't be reached, the call goes ahead.
 - 2026-12-26: The owner records a refund on the order in Find account (`staffRevokePlus` with an `orderId`, not a new function, which CI couldn't open to the public). It takes back the time that order added, so other orders and rewards stay, and voids an unpaid inviter share. Returning the money stays manual: a bank transfer (VA) payment can't be refunded through Midtrans.
 - 2026-12-26: Whoever bought Plus gets one email in its last week (`sendPlusReminders`, 09:00 Jakarta), not people on a trial, an invite reward or Plus from staff: it is about a purchase, not advertising.
