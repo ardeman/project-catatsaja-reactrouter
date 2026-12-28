@@ -16,8 +16,8 @@ export const releases: TRelease[] = [
   {
     date: '2026-12-28',
     title: {
-      en: 'Notes and task lists from a link',
-      id: 'Catatan dan daftar tugas dari link',
+      en: 'AI reads links and analyses notes',
+      id: 'AI membaca link dan menganalisis catatan',
     },
     changes: [
       {
@@ -25,6 +25,13 @@ export const releases: TRelease[] = [
         text: {
           en: 'Paste a link and AI reads the page: into a tidy note, or into the items of a task list. Find it in the AI menu; you check the result before it is added.',
           id: 'Tempel link dan AI membaca halamannya: jadi catatan yang rapi, atau jadi item di daftar tugas. Ada di menu AI; kamu memeriksa hasilnya sebelum ditambahkan.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'Analyse, in a note’s AI menu, solves unfinished calculations and equations step by step, works out totals, sums up the main points and points out what is missing.',
+          id: 'Analisis, di menu AI catatan, menyelesaikan hitungan dan persamaan yang belum selesai langkah demi langkah, menghitung total, merangkum poin utama, dan menunjukkan yang masih kurang.',
         },
       },
     ],

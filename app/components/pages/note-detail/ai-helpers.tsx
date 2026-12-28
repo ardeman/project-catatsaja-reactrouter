@@ -1,5 +1,6 @@
 import {
   Camera,
+  ChartNoAxesCombined,
   Languages,
   Link,
   ListChecks,
@@ -37,13 +38,15 @@ import { toSourceLink } from '~/lib/utils/link-content'
 import { TAiHelpersProperties } from './type'
 
 const helpers: { key: TNoteHelper; icon: typeof Sparkles }[] = [
+  { key: 'analyse', icon: ChartNoAxesCombined },
   { key: 'summarise', icon: ListCollapse },
   { key: 'tidy', icon: SpellCheck },
   { key: 'translate', icon: Languages },
   { key: 'checklist', icon: ListChecks },
 ]
 
-// Gemini helpers for a note: dictate, read a photo or a link, summarise, tidy up,
+// Gemini helpers for a note: dictate, read a photo or a link, analyse (solve
+// calculations, point out what matters), summarise, tidy up,
 // translate and turn
 // into a checklist. The note goes to Google only when a helper is picked, after
 // agreeing once to `AiNotice`, and the result is previewed before it is
@@ -91,6 +94,14 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
       return
     }
     const { title, content } = getNote()
+    if (helper === 'analyse') {
+      onApply({
+        title,
+        content: `${content.trimEnd()}\n\n${answer.markdown.trim()}`,
+      })
+      setResult(undefined)
+      return
+    }
     onApply(
       helper === 'summarise'
         ? { title, content: `${answer.markdown.trim()}\n\n${content}` }

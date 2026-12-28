@@ -95,6 +95,10 @@ const answers = [
     },
   ],
   [
+    'Analyse this note',
+    'Let me calculate.\nANALYSIS:\n**Analysis**\n\n- 2x + 6 = 14, so **x = 4**',
+  ],
+  [
     'Tidy up this note',
     { title: 'Shopping', markdown: 'Buy milk and bread.', items: [] },
   ],
@@ -403,6 +407,30 @@ describe('AI features and reminders', () => {
     const tasks = await dbList('tasks')
     assert.equal(tasks.length, 1)
     assert.ok(tasks[0].fields.encrypted, 'the new task list is encrypted')
+  })
+
+  test('analysing a note adds the answer after it, and can be undone', async () => {
+    const { page } = device
+    await createNote(page, 'Homework')
+    await page.waitForTimeout(2000)
+    const editor = page.locator('.ProseMirror[contenteditable=true]').first()
+    await editor.click()
+    await page.keyboard.type('2x + 6 = 14, x = ?')
+    await page.waitForTimeout(3000)
+    await page.getByRole('button', { name: 'AI', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Analyse' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByText('x = 4').waitFor({ timeout: 30_000 })
+    assert.equal(calls.at(-1), 'Analyse this note')
+    assert.equal(await dialog.getByText('Let me calculate.').count(), 0)
+    await page.getByRole('button', { name: 'Add to note' }).click()
+    await editor.getByText('x = 4').waitFor()
+    // What was written stays, before the analysis.
+    assert.match(await editor.innerText(), /^2x \+ 6 = 14, x = \?[\s\S]*x = 4/)
+    await page.getByRole('button', { name: 'Undo', exact: true }).click()
+    await editor.getByText('x = 4').waitFor({ state: 'hidden' })
+    assert.ok(await editor.getByText('2x + 6 = 14, x = ?').isVisible())
+    await page.waitForTimeout(3000)
   })
 
   test('dictation and a photo are read, checked and edited, then added to the note', async () => {

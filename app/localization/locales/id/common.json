@@ -261,6 +261,13 @@
       "menu": "AI",
       "working": "Memproses…",
       "applied": "Catatan diubah. Urungkan dari bilah di atas jika perlu.",
+      "analyse": {
+        "action": "Analisis",
+        "title": "Analisis",
+        "hint": "AI bisa keliru, jadi periksa jawaban yang penting. Ditambahkan di akhir catatan. Bisa diurungkan dari bilah di atas.",
+        "apply": "Tambahkan ke catatan",
+        "working": "AI sedang menganalisis catatanmu…"
+      },
       "summarise": {
         "action": "Ringkas",
         "title": "Ringkasan",
@@ -1022,7 +1029,7 @@
         "Catatan tetap tersimpan saat kamu meninggalkannya, meskipun tidak menekan Simpan.",
         "Sematkan catatan di atas daftar dengan pin di kartunya. Beri warna dan emoji latar dengan Warna dan emoji.",
         "Di catatan yang terbuka, bilah ikon mengarsipkannya agar daftarmu rapi (pindah ke Arsip di bawah, hanya untukmu), membagikannya, mengurungkan atau mengulangi perubahan, atau menghapusnya. Saat menghapus, kamu juga bisa memilih Arsipkan saja.",
-        "Menu AI bisa mendikte, menambahkan teks dari foto atau link, meringkas catatan, merapikannya, menerjemahkannya antara bahasa Inggris dan Indonesia, atau mengubahnya menjadi daftar tugas baru."
+        "Menu AI bisa mendikte, menambahkan teks dari foto atau link, menganalisis catatan (menyelesaikan hitungannya dan menunjukkan hal penting), meringkasnya, merapikannya, menerjemahkannya antara bahasa Inggris dan Indonesia, atau mengubahnya menjadi daftar tugas baru."
       ]
     },
     "tasks": {
@@ -1163,7 +1170,7 @@
     "note": {
       "title": "Catatanmu",
       "format": "Format membuka bilah untuk teks tebal, judul, dan daftar. Klik kanan pada teks juga bisa.",
-      "ai": "AI bisa mendikte, meringkas, merapikan, atau menerjemahkan catatan, atau mengubahnya menjadi daftar tugas. Kamu melihat hasilnya sebelum ada yang berubah.",
+      "ai": "AI bisa mendikte, menganalisis (termasuk menyelesaikan hitungan), meringkas, merapikan, atau menerjemahkan catatan, atau mengubahnya menjadi daftar tugas. Kamu melihat hasilnya sebelum ada yang berubah.",
       "undo": "Urungkan dan ulangi perubahanmu.",
       "share": "Bagikan catatan ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah.",
       "delete": "Hapus catatan. Catatan itu tetap di Sampah selama 30 hari. Atau arsipkan saja agar daftarmu rapi."

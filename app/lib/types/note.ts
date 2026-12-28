@@ -40,6 +40,7 @@ export type TNotePermissionRequest = THandleSetPermission & {
   note: TNoteResponse
 }
 
-export type TNoteHelper = 'summarise' | 'tidy' | 'translate' | 'checklist'
+export type TNoteHelper =
+  'analyse' | 'summarise' | 'tidy' | 'translate' | 'checklist'
 
 export type TNoteHelperResult = z.infer<typeof noteHelperSchema>
