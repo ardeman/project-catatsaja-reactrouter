@@ -1,6 +1,7 @@
 import {
   Camera,
   Languages,
+  Link,
   ListChecks,
   ListCollapse,
   LoaderCircle,
@@ -15,6 +16,7 @@ import { useNavigate } from 'react-router'
 import { AiNotice } from '~/components/base/ai-notice'
 import { Button } from '~/components/base/button'
 import { Dictation } from '~/components/base/dictation'
+import { LinkContent } from '~/components/base/link-content'
 import { Markdown } from '~/components/base/markdown'
 import { Modal } from '~/components/base/modal'
 import { PhotoText } from '~/components/base/photo-text'
@@ -28,7 +30,9 @@ import {
 import { useAiConsent } from '~/lib/hooks/use-ai-consent'
 import { useCreateTask } from '~/lib/hooks/use-create-task'
 import { useNoteHelper } from '~/lib/hooks/use-note-helper'
+import { TLinkContent } from '~/lib/types/ai'
 import { TNoteHelper, TNoteHelperResult } from '~/lib/types/note'
+import { toSourceLink } from '~/lib/utils/link-content'
 
 import { TAiHelpersProperties } from './type'
 
@@ -39,13 +43,14 @@ const helpers: { key: TNoteHelper; icon: typeof Sparkles }[] = [
   { key: 'checklist', icon: ListChecks },
 ]
 
-// Gemini helpers for a note: dictate, read a photo, summarise, tidy up,
+// Gemini helpers for a note: dictate, read a photo or a link, summarise, tidy up,
 // translate and turn
 // into a checklist. The note goes to Google only when a helper is picked, after
 // agreeing once to `AiNotice`, and the result is previewed before it is
 // applied. Changing the note needs write access; a checklist is a new task
 // list, so readers can make one too. Dictating needs no content (it adds
-// some), and sends only the recording; reading a photo sends only the photo.
+// some), and sends only the recording; reading a photo sends only the photo, and a link
+// only the link.
 export const AiHelpers = (properties: TAiHelpersProperties) => {
   const { getNote, isEditable, hasContent, onApply, triggerClassName } =
     properties
@@ -56,6 +61,7 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
   const { mutate: createTask, isPending: isCreating } = useCreateTask()
   const [isDictating, setIsDictating] = useState(false)
   const [isReadingPhoto, setIsReadingPhoto] = useState(false)
+  const [isReadingLink, setIsReadingLink] = useState(false)
   const [result, setResult] = useState<{
     helper: TNoteHelper
     answer: TNoteHelperResult
@@ -100,11 +106,30 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
 
   const handlePhoto = () => run(() => setIsReadingPhoto(true))
 
+  const handleLink = () => run(() => setIsReadingLink(true))
+
   const handleInsert = (text: string) => {
     const { title, content } = getNote()
     onApply({
       title,
       content: content.trim() ? `${content.trimEnd()}\n\n${text}` : text,
+    })
+  }
+
+  // The page's title names an untitled note, and heads the text in others.
+  const handleInsertPage = (page: TLinkContent & { link: string }) => {
+    const { title, content } = getNote()
+    const source = t('linkContent.source', {
+      link: toSourceLink(page.link),
+      interpolation: { escapeValue: false },
+    })
+    const isUntitled = !title.trim()
+    const heading = !isUntitled && page.title ? `## ${page.title}` : ''
+    onApply({
+      title: isUntitled ? page.title : title,
+      content: [content.trimEnd(), heading, page.text, source]
+        .filter((part) => part.trim())
+        .join('\n\n'),
     })
   }
 
@@ -144,6 +169,10 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
               <DropdownMenuItem onSelect={handlePhoto}>
                 <Camera className="size-4" />
                 {t('notes.ai.photo')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleLink}>
+                <Link className="size-4" />
+                {t('notes.ai.link')}
               </DropdownMenuItem>
             </>
           )}
@@ -239,6 +268,12 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
         setOpen={setIsReadingPhoto}
         onInsert={handleInsert}
         hint={t('notes.ai.photoHint')}
+      />
+      <LinkContent
+        open={isReadingLink}
+        setOpen={setIsReadingLink}
+        onInsert={handleInsertPage}
+        hint={t('notes.ai.linkHint')}
       />
       <AiNotice {...notice} />
     </>

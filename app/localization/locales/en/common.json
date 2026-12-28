@@ -293,7 +293,9 @@
       "dictate": "Dictate",
       "dictateHint": "Added to the end of the note. You can undo it from the bar.",
       "photo": "From a photo",
-      "photoHint": "Added to the end of the note. You can undo it from the bar."
+      "photoHint": "Added to the end of the note. You can undo it from the bar.",
+      "link": "From a link",
+      "linkHint": "Added to the end of the note, with a link to the page. You can undo it from the bar."
     }
   },
   "tasks": {
@@ -383,7 +385,9 @@
         "working": "AI is making items from your text…"
       },
       "photo": "Items from a photo",
-      "photoHint": "Each line becomes an item at the end of the list. You can undo it from the bar."
+      "photoHint": "Each line becomes an item at the end of the list. You can undo it from the bar.",
+      "link": "Items from a link",
+      "linkHint": "Added to the end of the list, with the title if the list has none. You can undo it from the bar."
     }
   },
   "finances": {
@@ -1018,7 +1022,7 @@
         "Leaving a note keeps it, even if you never pressed Save.",
         "Pin a note to the top of the list with the pin on its card. Give it a colour and a background emoji with Colour and emoji.",
         "In an open note, the icon bar archives it to tidy your list (it moves to Archived at the bottom, only for you), shares it, undoes or redoes changes, or deletes it. Deleting also offers Archive instead.",
-        "The AI menu can dictate, add text from a photo, summarise a note, tidy it up, translate it between English and Indonesian, or turn it into a new task list."
+        "The AI menu can dictate, add text from a photo or a link, summarise a note, tidy it up, translate it between English and Indonesian, or turn it into a new task list."
       ]
     },
     "tasks": {
@@ -1031,7 +1035,7 @@
         "While editing, set a due date and time. Due items show in the bell, and a notification is sent at that time if this device has notifications on.",
         "Use Check all or Uncheck all for the whole list. Checked items move to Completed at the bottom. Uncheck a completed item to edit or move it again.",
         "Removing an item, or the completed ones, asks you to confirm first. If you remove one by mistake, undo it from the message that appears, or from the undo button in the bar.",
-        "The AI menu can dictate items, read items from a photo, make items from pasted text, break the list into steps, suggest more items, or translate it.",
+        "The AI menu can dictate items, read items from a photo or a link, make items from pasted text, break the list into steps, suggest more items, or translate it.",
         "Pin a list, give it a colour and emoji, or archive it the same way as a note."
       ]
     },
@@ -1096,7 +1100,7 @@
     },
     "gemini": {
       "title": "AI helpers",
-      "description": "Optional helpers that use Google's AI: receipt scanning, quick add, dictation, reading text from a photo, and the note and task list helpers.",
+      "description": "Optional helpers that use Google's AI: receipt scanning, quick add, dictation, reading text from a photo or a link, and the note and task list helpers.",
       "steps": [
         "The first time you use one, a notice explains what is sent. Nothing is sent until you choose a photo, press a button or stop a recording.",
         "You always see the result first, and nothing is added or changed until you accept it. AI's changes can be undone.",
@@ -1231,7 +1235,7 @@
     "use": "We use this only to run the app: to sign you in, keep your data and let you share it. We don't sell your data or use it for advertising.",
     "storage": "Everything is stored with Google Firebase (Authentication and Cloud Firestore) and is covered by Google's security and privacy practices. So the app works offline, each browser you use also keeps a copy of your items (encrypted items stay encrypted) and of an entry you were typing and hadn't saved; for an encrypted book, that draft is kept only until the tab closes. Signing out deletes them from that browser. A note, task list, book or health log you delete stays for 30 days in Trash, then it is removed. We also keep backups of the database, so we can bring data back after a fault; what you delete, or a deleted account’s items, can remain in them for up to 8 weeks. Encrypted items are encrypted there too. You can download a copy of your data in Settings → Account; the file is opened on your device.",
     "encryption": "With end-to-end encryption (offered when you sign up, and available to everyone in Settings), the content of your notes, tasks, finance books and health logs is encrypted on your device before it is saved, with keys only you and the people you share with hold. We and Google can't read it. What the app needs to work stays readable: who an item belongs to, who it is shared with, when it changed, and how many months a finance book's entries span (never which months). If you lose both your passphrase and your recovery code, nobody can recover your encrypted data.",
-    "ai": "Receipt scanning, quick add, dictation, reading text from a photo, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s AI (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, to apply the monthly limit and so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
+    "ai": "Receipt scanning, quick add, dictation, reading text from a photo or a link, note helpers and task list helpers are optional. Only when you use one is what you chose sent to Google’s AI (through Firebase AI Logic): a receipt photo or another photo you chose, the text you typed or pasted, the link you entered (Google then opens that page), a voice recording you made, or the note’s or task list’s title and text, even for end-to-end encrypted items. Google may keep it and use it to improve its services. We don’t store what is sent; we only count how many times an account uses these features, to apply the monthly limit and so the people who run Catat Saja can see that count. What you add or change is stored like anything else. You agree to this once, before the first use, and can take it back in Settings → Account.",
     "sharing": "When you share a note, task, book or health log, the people you invite can see its content (their invitation shows its title), and it is added to their lists only if they accept. Others can find you by your exact email address to share with you; they then see your name and photo. If you invite an email address that has no account yet, we store that address with the invitation and send it one email through Cloudflare Email Sending, with your name, your email address and the kind of item (never its title). The invitation is removed once that person signs up with the address and it reaches them, or after 30 days. Nobody else can browse a list of users. People who run Catat Saja can look up an account by email, and the owner can see the account list, to help with Plus and to run the service. They can see how many notes, task lists, books and health logs an account owns, when it last signed in, how many times it has used the AI features, and whether encryption is on. They still cannot read the content of encrypted items, or what was sent to AI. If you block someone, they can't invite you any more; your list of blocked people is private and they aren't told.",
     "push": "Push notifications are off until you turn them on for a device in Settings. Your browser's push service (Google, Apple or Mozilla) then gives that device an address, which we store on your account with a key made on the device. When someone invites you, a health reminder or medicine dose is due, a task is due, or a recurring entry is due, our server (Google Cloud Functions) sends a notification to your devices and to the people the health log, task list or book is shared with (a fertile window reminder goes only to the log's owner, unless they choose to include them; a recurring entry goes only to people who can write the book). The text, such as an item's title, a medicine's name, a task item or a recurring entry, is encrypted on the sender's device for each receiving device, so we and the push service can't read it. What the server does see is the time of each upcoming reminder and who it goes to. Turning notifications off for a device deletes its address and key.",
     "analytics": "We use Google Analytics for Firebase to understand how the app is used, for example which pages are opened. It collects usage and device information, never the content of your items.",
@@ -1530,7 +1534,7 @@
     },
     "ai": {
       "title": "AI features",
-      "description": "Scanning receipts, quick add, dictation, reading text from a photo, note helpers and task list helpers use Google’s AI. Only what you use them on is sent, and only when you do.",
+      "description": "Scanning receipts, quick add, dictation, reading text from a photo or a link, note helpers and task list helpers use Google’s AI. Only what you use them on is sent, and only when you do.",
       "agreed": "You’ve agreed to send content to AI when you use an AI feature.",
       "notAgreed": "You’ll be asked before an AI feature first sends anything.",
       "withdraw": "Take back my agreement"
@@ -1848,7 +1852,9 @@
     "staffAccountMissing": "No account uses that email.",
     "staffInvalid": "Check the details and try again.",
     "staffOwnerStays": "The owner role can't be changed here.",
-    "feedbackTooMany": "You still have several reports waiting for review. Wait until one is finished."
+    "feedbackTooMany": "You still have several reports waiting for review. Wait until one is finished.",
+    "linkUnreadable": "AI couldn’t open this link. It may need signing in or block automated reading. Try another page.",
+    "linkEmpty": "AI found nothing to use on this page. Try another link."
   },
   "dictation": {
     "title": "Dictate",
@@ -1870,6 +1876,22 @@
     "working": "AI is reading the photo…",
     "result": "Text in the photo",
     "again": "Another photo",
+    "insert": "Insert"
+  },
+  "linkContent": {
+    "title": "From a link",
+    "description": {
+      "text": "AI opens the page and writes it up as a tidy note for you to check.",
+      "list": "AI opens the page and turns it into list items for you to check."
+    },
+    "label": "Page link",
+    "ready": "Works with public pages and PDFs, not ones that need signing in, videos or Google Docs. The link is sent to Google.",
+    "working": "AI is reading the page…",
+    "invalid": "Enter a full web address, such as https://example.com/page.",
+    "read": "Read page",
+    "check": "AI can misread, and may see an older copy of the page.",
+    "source": "Source: {{link}}",
+    "again": "Another link",
     "insert": "Insert"
   },
   "actions": {
@@ -2539,7 +2561,7 @@
   "ai": {
     "notice": {
       "title": "Use AI?",
-      "send": "What you use it on (a receipt or other photo, text you type or paste, a voice recording, a note or a task list) is sent to Google’s AI to read, write down or rewrite it. Google may keep it and use it to improve its services, so leave out anything you don’t want to share.",
+      "send": "What you use it on (a receipt or other photo, text you type or paste, a link, a voice recording, a note or a task list) is sent to Google’s AI to read, write down or rewrite it. Google may keep it and use it to improve its services, so leave out anything you don’t want to share.",
       "encryption": "This happens even for end-to-end encrypted items: that content leaves your device, while what you save is encrypted as usual. Catat Saja doesn’t keep what is sent.",
       "check": "Nothing is sent until you use one of these features, and you check the result before anything is added or changed. You can take this back in Settings → Account.",
       "confirm": "Continue"

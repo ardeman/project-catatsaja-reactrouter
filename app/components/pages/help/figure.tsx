@@ -14,6 +14,7 @@ import {
   GripVertical,
   Keyboard,
   Languages,
+  Link,
   ListChecks,
   ListCollapse,
   ListPlus,
@@ -469,6 +470,7 @@ const GeminiFigure = () => {
         items={[
           { icon: Mic, label: t('notes.ai.dictate') },
           { icon: Camera, label: t('notes.ai.photo') },
+          { icon: Link, label: t('notes.ai.link') },
           { icon: ListCollapse, label: t('notes.ai.summarise.action') },
           { icon: SpellCheck, label: t('notes.ai.tidy.action') },
           { icon: Languages, label: t('notes.ai.translate.action') },
@@ -487,6 +489,7 @@ const GeminiFigure = () => {
         items={[
           { icon: Mic, label: t('tasks.ai.dictate') },
           { icon: Camera, label: t('tasks.ai.photo') },
+          { icon: Link, label: t('tasks.ai.link') },
           { icon: ClipboardPaste, label: t('tasks.ai.fromText.action') },
           { icon: ListTree, label: t('tasks.ai.breakDown.action') },
           { icon: ListPlus, label: t('tasks.ai.suggest.action') },

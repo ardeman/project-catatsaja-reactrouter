@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-28',
+    title: {
+      en: 'Notes and task lists from a link',
+      id: 'Catatan dan daftar tugas dari link',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'Paste a link and AI reads the page: into a tidy note, or into the items of a task list. Find it in the AI menu; you check the result before it is added.',
+          id: 'Tempel link dan AI membaca halamannya: jadi catatan yang rapi, atau jadi item di daftar tugas. Ada di menu AI; kamu memeriksa hasilnya sebelum ditambahkan.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-26',
     title: {
       en: 'More colours and emojis for your cards',

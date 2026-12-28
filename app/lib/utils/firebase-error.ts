@@ -60,6 +60,8 @@ const errorKeys: Record<string, string> = {
   'dictation/unsupported': 'errors.dictationUnsupported',
   'photo/unreadable': 'errors.noteUnreadable',
   'photo/empty': 'errors.photoEmpty',
+  'link/unreadable': 'errors.linkUnreadable',
+  'link/empty': 'errors.linkEmpty',
   // A passkey prompt dismissed or timed out.
   NotAllowedError: 'errors.passkeyCancelled',
   // Change password (thrown by the app itself).
@@ -83,6 +85,7 @@ const appCodes = [
   'task/',
   'dictation/',
   'photo/',
+  'link/',
   'password/',
   'staff/',
   'referral/',

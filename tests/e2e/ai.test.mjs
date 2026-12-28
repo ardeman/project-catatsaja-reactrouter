@@ -105,6 +105,15 @@ const answers = [
   ],
   ['Transcribe this voice recording', { text: 'Call the dentist on Monday.' }],
   ['Read all the text in this photo', { text: '## Recipe\n\n2 cups of flour' }],
+  // Plain text, unlike the others, with whether the page was opened.
+  [
+    'Open this link and turn the page into a tidy note',
+    'TITLE: Fried rice\n\n### Steps\n\nFry the rice for 5 minutes.',
+  ],
+  [
+    'Open this link and turn the page into a task list',
+    'TITLE: Fried rice\nBuy 2 eggs\nCook the rice',
+  ],
   [
     'Read this photo as a to-do or shopping list',
     { text: 'Buy eggs\nBuy sugar' },
@@ -152,8 +161,26 @@ const fakeGemini = async (context) => {
               finishReason: 'STOP',
               content: {
                 role: 'model',
-                parts: [{ text: JSON.stringify(answer ?? {}) }],
+                parts: [
+                  {
+                    text:
+                      typeof answer === 'string'
+                        ? answer
+                        : JSON.stringify(answer ?? {}),
+                  },
+                ],
               },
+              ...(typeof answer === 'string' && {
+                urlContextMetadata: {
+                  urlMetadata: [
+                    {
+                      urlRetrievalStatus: body.includes('private.example.com')
+                        ? 'URL_RETRIEVAL_STATUS_ERROR'
+                        : 'URL_RETRIEVAL_STATUS_SUCCESS',
+                    },
+                  ],
+                },
+              }),
             },
           ],
         }),
@@ -422,6 +449,64 @@ describe('AI features and reminders', () => {
     await page.getByRole('button', { name: 'Insert' }).click()
     await shows(page, '2 cups of flour')
     assert.ok(await page.getByText('Call the dentist on Tuesday.').isVisible())
+  })
+
+  test('a link is read into a note and into a task list, and an unopened page is not', async () => {
+    const { page } = device
+    const readLink = async (item, link) => {
+      await page.getByRole('button', { name: 'AI', exact: true }).click()
+      await page.getByRole('menuitem', { name: item, exact: true }).click()
+      await page.getByLabel('Page link').fill(link)
+      await page.getByRole('button', { name: 'Read page' }).click()
+    }
+    await createNote(page, 'Dinner')
+    await page.waitForTimeout(2000)
+
+    // Not a link: said so, and nothing is sent.
+    const before = calls.length
+    await readLink('From a link', 'not a link')
+    await shows(page, /Enter a full web address/)
+    assert.equal(calls.length, before)
+
+    // A page Google couldn't open is refused, whatever the answer says.
+    await page.getByLabel('Page link').fill('https://private.example.com/a')
+    await page.getByRole('button', { name: 'Read page' }).click()
+    await shows(page, /AI couldn’t open this link/)
+    assert.equal(await page.getByText('Fry the rice for 5 minutes.').count(), 0)
+
+    await page.getByLabel('Page link').fill('example.com/fried-rice')
+    await page.getByRole('button', { name: 'Read page' }).click()
+    await shows(page, 'Fry the rice for 5 minutes.')
+    await page.getByRole('button', { name: 'Insert', exact: true }).click()
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    const editor = page.locator('.ProseMirror[contenteditable=true]').first()
+    await editor.getByText('Fry the rice for 5 minutes.').waitFor()
+    await editor.getByRole('heading', { name: 'Fried rice' }).waitFor()
+    assert.equal(
+      await editor.getByText('example.com').last().getAttribute('href'),
+      'https://example.com/fried-rice',
+    )
+    // The note keeps its own title.
+    assert.equal(
+      await page.locator('textarea[name=title]').inputValue(),
+      'Dinner',
+    )
+    await page.waitForTimeout(3000)
+
+    await page.goto(`${APP}/tasks/create`)
+    await readLink('Items from a link', 'https://example.com/fried-rice')
+    await page.getByRole('button', { name: 'Insert', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Buy 2 eggs', exact: true })
+      .waitFor({ timeout: 30_000 })
+    assert.equal(
+      calls.at(-1),
+      'Open this link and turn the page into a task list',
+    )
+    assert.equal(
+      await page.locator('textarea[name=title]').inputValue(),
+      'Fried rice',
+    )
   })
 
   test('task list helpers make items from pasted text, break items into steps, translate, and add items by voice and from a photo', async () => {

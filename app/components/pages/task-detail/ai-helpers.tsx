@@ -2,6 +2,7 @@ import {
   Camera,
   ClipboardPaste,
   Languages,
+  Link,
   ListPlus,
   ListTree,
   LoaderCircle,
@@ -14,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { AiNotice } from '~/components/base/ai-notice'
 import { Button } from '~/components/base/button'
 import { Dictation } from '~/components/base/dictation'
+import { LinkContent } from '~/components/base/link-content'
 import { Modal } from '~/components/base/modal'
 import { PhotoText } from '~/components/base/photo-text'
 import { Button as UIButton } from '~/components/ui/button'
@@ -41,13 +43,13 @@ const helpers: { key: TTaskHelper; icon: typeof Sparkles }[] = [
 const toItems = (items: string[]) =>
   items.map((item) => ({ checked: false, item }))
 
-// Gemini helpers for a task list: dictate items, read items from a photo, turn
+// Gemini helpers for a task list: dictate items, read items from a photo or a link, turn
 // pasted text into items
 // (and a title), break the open items into steps, suggest what is missing and
 // translate. The list goes to Google only
 // when a helper is picked, after agreeing once to `AiNotice`, and the new
 // list is previewed before it replaces the one on screen. Dictating sends
-// only the recording, a photo only the photo, and pasting only the pasted
+// only the recording, a photo only the photo, a link only the link, and pasting only the pasted
 // text. Only people who can edit the list get the menu.
 export const AiHelpers = (properties: TAiHelpersProperties) => {
   const { getList, hasOpenItems, hasItems, onApply, triggerClassName } =
@@ -57,6 +59,7 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
   const { mutate: runHelper, pending } = useTaskHelper()
   const [isDictating, setIsDictating] = useState(false)
   const [isReadingPhoto, setIsReadingPhoto] = useState(false)
+  const [isReadingLink, setIsReadingLink] = useState(false)
   const [pasted, setPasted] = useState<string>()
   const pastedId = useId()
   const [result, setResult] = useState<{
@@ -108,6 +111,8 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
 
   const handlePhoto = () => run(() => setIsReadingPhoto(true))
 
+  const handleLink = () => run(() => setIsReadingLink(true))
+
   const handlePaste = () => run(() => setPasted(''))
 
   const handleConvert = () => {
@@ -117,13 +122,17 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
     handlePick('fromText', text)
   }
 
-  const handleInsert = (text: string) => {
+  // A title the person wrote stays.
+  const handleInsert = (text: string, newTitle = '') => {
     const { title, content } = getList()
     const items = text
       .split(/\r?\n/)
       .map((item) => item.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
       .filter(Boolean)
-    onApply({ title, content: [...content, ...toItems(items)] })
+    onApply({
+      title: title.trim() ? title : newTitle,
+      content: [...content, ...toItems(items)],
+    })
   }
 
   const isAvailable = (helper: TTaskHelper) =>
@@ -157,6 +166,10 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
           <DropdownMenuItem onSelect={handlePhoto}>
             <Camera className="size-4" />
             {t('tasks.ai.photo')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={handleLink}>
+            <Link className="size-4" />
+            {t('tasks.ai.link')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={handlePaste}>
             <ClipboardPaste className="size-4" />
@@ -274,6 +287,13 @@ export const AiHelpers = (properties: TAiHelpersProperties) => {
         setOpen={setIsReadingPhoto}
         onInsert={handleInsert}
         hint={t('tasks.ai.photoHint')}
+        kind="list"
+      />
+      <LinkContent
+        open={isReadingLink}
+        setOpen={setIsReadingLink}
+        onInsert={(page) => handleInsert(page.text, page.title)}
+        hint={t('tasks.ai.linkHint')}
         kind="list"
       />
       <AiNotice {...notice} />
