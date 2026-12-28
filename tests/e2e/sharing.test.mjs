@@ -466,6 +466,82 @@ describe('sharing and finance storage', () => {
     await kiki.context.close()
   })
 
+  test('selected entries are copied to another book', async () => {
+    const { page, context } = await newDevice(browser)
+    await signUp(page, 'Nadia', 'nadia@example.com')
+    await page.getByText('Protect your data').waitFor({ timeout: 30_000 })
+    await setUpEncryption(page, 'nadia passphrase 1')
+    const createBook = async (title) => {
+      await page.goto(`${APP}/finances/create`)
+      await page.locator('textarea[name=title]').fill(title)
+      await page.getByRole('button', { name: 'Save' }).click()
+      await page.waitForURL(/\/finances\/(?!create)/, { timeout: 30_000 })
+      return new URL(page.url()).pathname.split('/').pop()
+    }
+    const addEntry = async (description) => {
+      await page.getByRole('button', { name: 'Add entry' }).click()
+      await page.locator('input[name=description]').fill(description)
+      await page.locator('#finance-entry-amount').fill('50000')
+      await page.getByRole('combobox', { name: 'Category' }).click()
+      await page.getByRole('option', { name: 'Food & drinks' }).click()
+      await page
+        .locator('form')
+        .getByRole('button', { name: 'Save' })
+        .last()
+        .click()
+      await page
+        .getByRole('button', { name: `Add ${description} to the sum` })
+        .waitFor()
+      // Autosaved.
+      await page.waitForTimeout(4000)
+    }
+    const copyLunch = async (dateMode) => {
+      await page
+        .getByRole('button', { name: 'Add Nadia lunch to the sum' })
+        .click()
+      await page
+        .getByRole('button', { name: 'Copy to another book' })
+        .first()
+        .click()
+      const dialog = page.getByRole('dialog')
+      await dialog.getByRole('button', { name: dateMode }).click()
+      if (dateMode === 'Pick a date') {
+        await dialog.locator('input[name=date]').fill('15-01-2025')
+        await page.keyboard.press('Tab')
+      }
+      await dialog.getByRole('button', { name: 'Copy', exact: true }).click()
+      await dialog.waitFor({ state: 'hidden', timeout: 15_000 })
+    }
+
+    const target = await createBook('Nadia target')
+    await addEntry('Nadia dinner')
+    const source = await createBook('Nadia source')
+    await addEntry('Nadia lunch')
+
+    // Into a month the other book already has, which keeps its own entry,
+    // and into a new one.
+    await copyLunch('Original date')
+    await copyLunch('Pick a date')
+    assert.equal((await dbList(`finances/${source}/months`)).length, 1)
+    const months = await dbList(`finances/${target}/months`)
+    assert.equal(months.length, 2)
+    assert.ok(!JSON.stringify(months).includes('Nadia lunch'), 'encrypted')
+
+    await page.goto(`${APP}/finances/${target}`)
+    await page.getByText('Nadia dinner').first().waitFor({ timeout: 30_000 })
+    assert.equal(
+      await page
+        .getByRole('button', { name: 'Add Nadia lunch to the sum' })
+        .count(),
+      2,
+    )
+    assert.equal(
+      await page.locator('[data-entry-date="2025-01-15"]').count(),
+      1,
+    )
+    await context.close()
+  })
+
   test("a book's entries are kept in month documents", async () => {
     const monthsOf = (id) => dbList(`finances/${id}/months`)
     const addEntry = async (page, description) => {

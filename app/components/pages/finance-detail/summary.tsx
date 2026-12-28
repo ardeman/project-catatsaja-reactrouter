@@ -1,4 +1,4 @@
-import { Calculator, X } from 'lucide-react'
+import { Calculator, Copy, X } from 'lucide-react'
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,6 +26,8 @@ type TProperties = {
   onClearSelected?: () => void
   // Adds the selected sum to the floating calculator.
   onCalculate?: (total: number) => void
+  // Opens the dialog that copies the selected entries to another book.
+  onCopySelected?: () => void
 }
 
 type TSelectedSum = { count: number; total: number }
@@ -45,6 +47,7 @@ export const Summary = (properties: TProperties) => {
     selected,
     onClearSelected,
     onCalculate,
+    onCopySelected,
   } = properties
   const { t } = useTranslation()
   const money = useMoney()
@@ -87,6 +90,19 @@ export const Summary = (properties: TProperties) => {
             onClick={() => onCalculate(selected.total)}
           >
             <Calculator className="size-4" />
+          </Button>
+        )}
+        {onCopySelected && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-7 shrink-0"
+            aria-label={t('finances.copyEntries.title')}
+            title={t('finances.copyEntries.title')}
+            onClick={onCopySelected}
+          >
+            <Copy className="size-4" />
           </Button>
         )}
       </dd>

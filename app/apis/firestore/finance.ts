@@ -121,6 +121,35 @@ export const updateFinance = async (data: TUpdateFinanceRequest) => {
   )
 }
 
+// Entries added to a book that isn't open (copied from another one). Its
+// months are read from the server first: what was last read here may be
+// old, and writing a month replaces all of it.
+export const addFinanceEntries = async (
+  id: string,
+  entries: TFinanceEntry[],
+) => {
+  const { database } = requireFirestore()
+  const months = await readMonths(
+    doc(database, 'finances', id),
+    contentKeyOf('finances', id),
+    { fromServer: true },
+  )
+  const content = [...entriesOfMonths(months), ...entries]
+  const changed = groupByMonth(entries)
+  return updateShared(
+    'finances',
+    id,
+    { summary: bookSummary(content) },
+    async (batch, reference, contentKey) => {
+      for (const [month, monthEntries] of groupByMonth(content)) {
+        if (!changed.has(month)) continue
+        const encoded = await encodeMonth(month, monthEntries, contentKey)
+        batch.set(doc(reference, 'months', encoded.id), encoded.data)
+      }
+    },
+  )
+}
+
 // The summary of an open book saved before it had every description, so
 // search finds it by any entry. Its entries don't change.
 export const refreshFinanceSummary = (id: string, content: TFinanceEntry[]) =>

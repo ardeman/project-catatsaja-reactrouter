@@ -610,6 +610,22 @@
       "remove": "Remove {{name}} from the sum",
       "calculate": "Add to calculator"
     },
+    "copyEntries": {
+      "title": "Copy to another book",
+      "description_one": "{{count}} entry is copied. The original stays in this book.",
+      "description_other": "{{count}} entries are copied. The originals stay in this book.",
+      "book": "Book",
+      "choose": "Choose a book",
+      "empty": "There is no other book you can edit. Create one first, then copy the entries there.",
+      "date": "Date of the copies",
+      "original": "Original date",
+      "today": "Today",
+      "custom": "Pick a date",
+      "submit": "Copy",
+      "copied_one": "{{count}} entry copied to {{book}}",
+      "copied_other": "{{count}} entries copied to {{book}}",
+      "open": "Open"
+    },
     "calculator": {
       "label": "Calculator",
       "open": "Calculator",

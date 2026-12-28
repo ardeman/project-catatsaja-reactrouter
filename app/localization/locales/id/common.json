@@ -610,6 +610,22 @@
       "remove": "Keluarkan {{name}} dari jumlah",
       "calculate": "Tambahkan ke kalkulator"
     },
+    "copyEntries": {
+      "title": "Salin ke buku lain",
+      "description_one": "{{count}} entri disalin. Aslinya tetap di buku ini.",
+      "description_other": "{{count}} entri disalin. Aslinya tetap di buku ini.",
+      "book": "Buku",
+      "choose": "Pilih buku",
+      "empty": "Belum ada buku lain yang bisa kamu ubah. Buat dulu, lalu salin entrinya ke sana.",
+      "date": "Tanggal salinan",
+      "original": "Tanggal asli",
+      "today": "Hari ini",
+      "custom": "Pilih tanggal",
+      "submit": "Salin",
+      "copied_one": "{{count}} entri disalin ke {{book}}",
+      "copied_other": "{{count}} entri disalin ke {{book}}",
+      "open": "Buka"
+    },
     "calculator": {
       "label": "Kalkulator",
       "open": "Kalkulator",

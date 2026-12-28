@@ -55,6 +55,25 @@ export const transferSchema = (t: TFunction) =>
       path: ['to'],
     })
 
+// Copying entries to another book: which one, the date the copies get, and
+// the rate between the two books' currencies when they differ.
+export const copyEntriesSchema = (t: TFunction) =>
+  z
+    .object({
+      book: z
+        .string()
+        .min(1, { error: t('zod:errors.invalid_type_received_null') }),
+      dateMode: z.enum(['original', 'today', 'custom']),
+      date: z.string(),
+      rate: z.coerce.number().positive({
+        error: t('zod:errors.too_small.number.not_inclusive', { minimum: 0 }),
+      }),
+    })
+    .refine((copy) => copy.dateMode !== 'custom' || copy.date !== '', {
+      error: t('zod:errors.invalid_type_received_null'),
+      path: ['date'],
+    })
+
 export const bookSchema = z.object({
   title: z.string(),
   currency: currencySchema,

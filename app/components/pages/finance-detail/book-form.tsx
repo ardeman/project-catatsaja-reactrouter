@@ -102,6 +102,7 @@ import { Accounts } from './accounts'
 import { AddCurrency } from './add-currency'
 import { Analysis } from './analysis'
 import { Calculator } from './calculator'
+import { CopyEntries } from './copy-entries'
 import { EntryFilter } from './entry-filter'
 import { EntryForm } from './entry-form.client'
 import { QuickAdd } from './quick-add.client'
@@ -391,7 +392,11 @@ export const Form = (properties: TFormProperties) => {
   const selected = useMemo(() => {
     const ids = new Set(selectedIds)
     const chosen = entries.filter((entry) => ids.has(entry.id))
-    return { count: chosen.length, total: summarize(chosen).balance }
+    return {
+      count: chosen.length,
+      total: summarize(chosen).balance,
+      entries: chosen,
+    }
   }, [entries, selectedIds])
   const toggleSelected = (id: string) =>
     setSelectedIds((current) =>
@@ -399,6 +404,14 @@ export const Form = (properties: TFormProperties) => {
         ? current.filter((item) => item !== id)
         : [...current, id],
     )
+  // The entries being copied to another book, kept while the dialog closes
+  // and the selection is cleared.
+  const [isCopying, setIsCopying] = useState(false)
+  const [copying, setCopying] = useState<TFinanceEntry[]>([])
+  const openCopy = () => {
+    setCopying(selected.entries)
+    setIsCopying(true)
+  }
   // The floating calculator's calculation; undefined while it's closed.
   const [calculation, setCalculation] = useState<string>()
   const addToCalculation = (total: number) => {
@@ -936,6 +949,7 @@ export const Form = (properties: TFormProperties) => {
                 selected={selected}
                 onClearSelected={() => setSelectedIds([])}
                 onCalculate={addToCalculation}
+                onCopySelected={openCopy}
               />
             </div>
             {hasAccounts && (
@@ -1016,6 +1030,7 @@ export const Form = (properties: TFormProperties) => {
                   selected={selected}
                   onClearSelected={() => setSelectedIds([])}
                   onCalculate={addToCalculation}
+                  onCopySelected={openCopy}
                 />
               </div>
             )}
@@ -1260,6 +1275,16 @@ export const Form = (properties: TFormProperties) => {
           className="fixed right-3 bottom-[calc(4.5rem+var(--nav-bottom))] z-40 md:right-6 md:bottom-6"
         />
       )}
+      <CopyEntries
+        open={isCopying}
+        setOpen={setIsCopying}
+        entries={copying}
+        book={book}
+        bookId={finance?.id}
+        books={books}
+        currencies={currencies}
+        onCopied={() => setSelectedIds([])}
+      />
       <AddCurrency
         open={isAddingCurrency}
         setOpen={setIsAddingCurrency}

@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import {
   bookSchema,
+  copyEntriesSchema,
   entrySchema,
   receiptSchema,
   transferSchema,
@@ -34,6 +35,10 @@ export type TFinanceAccount = {
 export type TTransferForm = z.input<ReturnType<typeof transferSchema>>
 
 export type TTransfer = z.output<ReturnType<typeof transferSchema>>
+
+export type TCopyEntriesForm = z.input<ReturnType<typeof copyEntriesSchema>>
+
+export type TCopyEntries = z.output<ReturnType<typeof copyEntriesSchema>>
 
 // The person's own group of categories (such as Needs = food + bills), to
 // see their total and share. A category is in one group at most.

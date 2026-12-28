@@ -10,6 +10,7 @@ import {
   Firestore,
   getDoc,
   getDocs,
+  getDocsFromServer,
   onSnapshot,
   query,
   QueryDocumentSnapshot,
@@ -101,12 +102,15 @@ type TChildren = (
 ) => Promise<void>
 
 // A moved book's months, as stored (`finance-months.ts`), decoded with the
-// book's key: none for a plain book.
+// book's key: none for a plain book. `fromServer` fails while offline
+// instead of taking a book never opened here for an empty one.
 export const readMonths = async (
   reference: DocumentReference,
   contentKey?: CryptoKey,
+  { fromServer = false } = {},
 ) => {
-  const snap = await getDocs(collection(reference, 'months'))
+  const months = collection(reference, 'months')
+  const snap = await (fromServer ? getDocsFromServer(months) : getDocs(months))
   return Promise.all(
     snap.docs.map(async (document) => {
       const month = await decodeMonth(

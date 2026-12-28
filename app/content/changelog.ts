@@ -35,6 +35,13 @@ export const releases: TRelease[] = [
         },
       },
       {
+        kind: 'new',
+        text: {
+          en: 'Copy entries to another book: tap the icons of the entries, then Copy next to their sum. The copies keep their dates, or take today’s or one you pick.',
+          id: 'Salin entri ke buku lain: ketuk ikon entrinya, lalu Salin di sebelah jumlahnya. Salinan memakai tanggal asli, hari ini, atau tanggal yang kamu pilih.',
+        },
+      },
+      {
         kind: 'fixed',
         text: {
           en: 'An animated emoji no longer sits too high on its card.',
