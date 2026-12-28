@@ -503,7 +503,10 @@ describe('sharing and finance storage', () => {
         .getByRole('button', { name: 'Copy to another book' })
         .first()
         .click()
-      const dialog = page.getByRole('dialog')
+      // The date picker's calendar is a dialog too.
+      const dialog = page
+        .getByRole('dialog')
+        .filter({ hasText: 'Copy to another book' })
       await dialog.getByRole('button', { name: dateMode }).click()
       if (dateMode === 'Pick a date') {
         await dialog.locator('input[name=date]').fill('15-01-2025')
