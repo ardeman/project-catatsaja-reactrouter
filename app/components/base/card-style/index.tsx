@@ -52,10 +52,13 @@ export const CardStyleLayer = (properties: {
       {emoji && (
         <span
           className={cn(
-            'absolute rotate-12 leading-none opacity-25 select-none dark:opacity-30',
+            'absolute rotate-12 opacity-25 select-none dark:opacity-30',
             isPage
-              ? 'top-36 right-2 text-[10rem] opacity-15 md:top-28 md:right-8 md:text-[16rem] dark:opacity-20'
-              : '-top-3 -right-3 text-[6rem]',
+              ? 'top-46 right-2 text-[10rem] opacity-15 md:top-44 md:right-8 md:text-[16rem] dark:opacity-20'
+              : 'top-3 -right-3 text-[6rem]',
+            // After the text sizes, or `cn` drops it: a still emoji would
+            // then sit lower than its animated picture.
+            'leading-none',
           )}
         >
           {animated ? (

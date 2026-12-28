@@ -1017,6 +1017,23 @@ test('card colours and animated emojis need Plus', async () => {
   const picture = page.locator('img[src*="1f525"]')
   await picture.waitFor()
   assert.ok(await picture.evaluate((image) => image.naturalWidth > 0))
+  // The still emoji (shown when less motion is preferred) sits in the same
+  // place as its animated picture.
+  const assertSamePlace = async () => {
+    const place = () =>
+      picture.evaluate(({ parentElement: { offsetTop, offsetHeight } }) => ({
+        offsetTop,
+        offsetHeight,
+      }))
+    await page.waitForFunction(
+      () => document.querySelector('img[src*="1f525"]')?.offsetHeight > 0,
+    )
+    const animated = await place()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    assert.deepEqual(await place(), animated)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  }
+  await assertSamePlace()
   const stored = await dbGetWhen(
     `notes/${id}`,
     (fields) => fields?.cardStyle?.mapValue.fields.emoji,
@@ -1030,6 +1047,7 @@ test('card colours and animated emojis need Plus', async () => {
   // The note's own page shows the same moving emoji.
   await page.goto(`${APP}/notes/${id}`)
   await picture.waitFor()
+  await assertSamePlace()
 
   // Once Plus ends the card keeps its colour, and it can be taken away.
   await setPlus('2020-01-01T00:00:00Z')

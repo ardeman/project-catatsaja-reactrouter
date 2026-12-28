@@ -34,6 +34,13 @@ export const releases: TRelease[] = [
           id: 'Analisis, di menu AI catatan, menyelesaikan hitungan dan persamaan yang belum selesai langkah demi langkah, menghitung total, merangkum poin utama, dan menunjukkan yang masih kurang.',
         },
       },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'An animated emoji no longer sits too high on its card.',
+          id: 'Emoji beranimasi tidak lagi terlalu tinggi di kartunya.',
+        },
+      },
     ],
   },
   {
