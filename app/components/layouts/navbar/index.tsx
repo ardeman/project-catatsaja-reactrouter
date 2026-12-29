@@ -1,7 +1,7 @@
 import { Search as SearchIcon, X } from 'lucide-react'
 import { CSSProperties, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useMediaQuery } from 'usehooks-ts'
 
 import { PlusInfo } from '~/components/base/plus-info'
@@ -9,6 +9,7 @@ import { useNotifications } from '~/components/layouts/notifications'
 import { useKeyboardInset } from '~/lib/hooks/use-keyboard-inset'
 import { useLogout } from '~/lib/hooks/use-logout'
 import { cn } from '~/lib/utils/shadcn'
+import { splitPath } from '~/lib/utils/split-view'
 
 import { AccountSheet } from './account-sheet'
 import { Navigation } from './navigation'
@@ -20,6 +21,7 @@ export { aboutMenus } from './constant'
 export const Navbar = (properties: TProperties) => {
   const { className } = properties
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { t } = useTranslation()
   const handleLogout = () => {
     mutateLogout()
@@ -37,6 +39,10 @@ export const Navbar = (properties: TProperties) => {
   // Outside the account menu, which closes as it opens.
   const [isPlusOpen, setIsPlusOpen] = useState(false)
   const keyboard = useKeyboardInset(!isDesktop && isSearching)
+  // On a phone the panes of split view need the height, and have the pages
+  // above them; closing one brings the bar back.
+  if (!isDesktop && pathname === splitPath) return null
+
   // The bottom row's place, shared by the tabs, the Search button and the box.
   const rowStyle = {
     '--row-bottom': keyboard?.bottom
@@ -44,6 +50,7 @@ export const Navbar = (properties: TProperties) => {
       : 'var(--nav-bottom)',
     '--keyboard-height': keyboard ? `${keyboard.height}px` : '100svh',
   } as CSSProperties
+
   const searchLabel = t(
     isSearching ? 'navigation.search.close' : 'navigation.search.placeholder',
   )

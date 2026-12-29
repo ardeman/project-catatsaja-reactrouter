@@ -1,6 +1,6 @@
 import i18next from 'i18next'
 import { useEffect } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 
 import { fetchUserData } from '~/apis/firestore/user'
 import { ScreenGuideProvider } from '~/components/base/screen-guide'
@@ -22,7 +22,8 @@ import { usePlan } from '~/lib/hooks/use-plan'
 import { useRefreshUserData } from '~/lib/hooks/use-refresh-user-data'
 import { useSendClaimedInvites } from '~/lib/hooks/use-send-claimed-invites'
 import { forgetLook, rememberLook } from '~/lib/utils/look'
-import { isSplitPane } from '~/lib/utils/split-view'
+import { cn } from '~/lib/utils/shadcn'
+import { isSplitPane, splitPath } from '~/lib/utils/split-view'
 
 export const clientLoader = async () => {
   try {
@@ -43,6 +44,7 @@ const Claims = () => {
 const Main = () => {
   const { data: userData } = useUserData()
   const { hasPlus } = usePlan()
+  const { pathname } = useLocation()
   const { setTheme, setSize, setStyle, setHasPlusLooks, setIsStylesActive } =
     useTheme()
   const savedTheme = userData?.theme
@@ -109,7 +111,13 @@ const Main = () => {
   return (
     <ScreenGuideProvider>
       <Claims />
-      <main className="app-background isolate flex min-h-dvh w-full flex-col pt-(--top-inset) pb-[calc(5rem+var(--nav-bottom))] md:flex-row md:pt-0 md:pb-0">
+      <main
+        className={cn(
+          'app-background isolate flex min-h-dvh w-full flex-col pt-(--top-inset) pb-[calc(5rem+var(--nav-bottom))] md:flex-row md:pt-0 md:pb-0',
+          // Split view has no bottom bar to keep clear of.
+          pathname === splitPath && 'pb-[env(safe-area-inset-bottom)]',
+        )}
+      >
         <Navbar />
         <div className="flex min-w-0 flex-1 flex-col">
           <LookPreview />

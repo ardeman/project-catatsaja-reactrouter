@@ -77,7 +77,7 @@ export const SplitPage = () => {
     <div
       ref={container}
       className={cn(
-        'flex h-[calc(100dvh-var(--top-inset)-5rem-var(--nav-bottom))] w-full md:h-dvh',
+        'flex h-[calc(100dvh-var(--top-inset)-env(safe-area-inset-bottom))] w-full md:h-dvh',
         isTall ? 'flex-col' : 'flex-row',
       )}
     >

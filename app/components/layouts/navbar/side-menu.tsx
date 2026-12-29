@@ -128,7 +128,7 @@ export const SideMenu = (properties: TSideMenuProperties) => {
           isCollapsed={isCollapsed}
           className="grid gap-1"
           trailing={
-            <div className="mt-3 grid gap-1 border-t pt-3">
+            <div className={cn('grid gap-1', !isSplit && 'mt-3 border-t pt-3')}>
               <Link
                 to={isSplit ? pathname + search : split.href}
                 title={isCollapsed ? split.name : undefined}

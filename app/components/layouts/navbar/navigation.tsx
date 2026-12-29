@@ -15,6 +15,7 @@ import { useGetDueReminders } from '~/lib/hooks/use-get-due-reminders'
 import { useGetDueTasks } from '~/lib/hooks/use-get-due-tasks'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { cn } from '~/lib/utils/shadcn'
+import { splitPath } from '~/lib/utils/split-view'
 
 import { sideItemClassName } from './constant'
 import { TProperties } from './type'
@@ -36,7 +37,8 @@ export const Navigation = (properties: TProperties) => {
   const { t } = useTranslation()
   const { data: userData } = useUserData()
   const isBottom = variant === 'bottom'
-  const items = navs(t, userData?.navOrder)
+  // Each pane of split view has these pages above it.
+  const items = pathname === splitPath ? [] : navs(t, userData?.navOrder)
   const { count: dueCount } = useGetDueReminders()
   const { count: dueTaskCount } = useGetDueTasks()
   const { count: dueBillCount } = useGetDueBills()

@@ -1656,6 +1656,13 @@ for (const encrypted of [false, true]) {
         0,
       )
 
+      // Each pane has the pages above it, so the menu doesn't repeat them.
+      assert.equal(
+        await page.getByRole('link', { name: 'Finances' }).count(),
+        0,
+      )
+      await page.getByRole('link', { name: 'Settings' }).waitFor()
+
       const boxes = () =>
         Promise.all(
           ['First pane', 'Second pane'].map((title) =>
@@ -1693,6 +1700,14 @@ for (const encrypted of [false, true]) {
       await page.mouse.up()
       const [smaller] = await boxes()
       assert.ok(smaller.height < top.height - 100, 'the divider resizes')
+
+      // A phone gives the panes the bottom bar's place.
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.locator('aside').waitFor({ state: 'detached' })
+      assert.equal(await page.locator('nav[data-variant=bottom]').count(), 0)
+      const [, phone] = await boxes()
+      assert.equal(Math.round(phone.y + phone.height), 844)
+      assert.equal(await noteTitle.inputValue(), 'Trip plan, unsaved')
 
       // Another kind of item in the second pane, still being typed.
       const pane = page.getByRole('region', { name: 'Second pane' })
