@@ -29,6 +29,7 @@ import {
   TFinanceEntryForm,
 } from '~/lib/types/finance'
 import { TCurrency } from '~/lib/types/settings'
+import { linkAccount } from '~/lib/utils/account-entries'
 import { recordAmount } from '~/lib/utils/amount-history'
 import { suggestCategory } from '~/lib/utils/category-classifier'
 import { clearDraft, readDraft, writeDraft } from '~/lib/utils/drafts'
@@ -46,6 +47,7 @@ import { linkGoal } from '~/lib/utils/savings-goals'
 import { cn } from '~/lib/utils/shadcn'
 import { entrySchema } from '~/lib/validations/finance'
 
+import { AccountPicker } from './account-picker'
 import { AddCurrency } from './add-currency'
 import { AmountHistory } from './amount-history'
 import { ConvertedTotal } from './converted-total'
@@ -77,6 +79,7 @@ export const EntryForm = (properties: TEntryFormProperties) => {
     draftKey,
     isPrivate = false,
     goals = [],
+    accounts = [],
     onRepeat,
   } = properties
   const { t } = useTranslation(['common', 'zod'])
@@ -194,10 +197,20 @@ export const EntryForm = (properties: TEntryFormProperties) => {
     onClose()
   }
 
-  const [type, currency, category, rate, description, goal] = useWatch({
-    control,
-    name: ['type', 'currency', 'category', 'rate', 'description', 'goal'],
-  })
+  const [type, currency, category, rate, description, goal, account] = useWatch(
+    {
+      control,
+      name: [
+        'type',
+        'currency',
+        'category',
+        'rate',
+        'description',
+        'goal',
+        'account',
+      ],
+    },
+  )
   const isForeign = currency.code !== book.code
 
   // Every currency the person can pick: their own, the book's, and the
@@ -334,15 +347,20 @@ export const EntryForm = (properties: TEntryFormProperties) => {
           },
           book,
         )
-        onSave(linkGoal({ ...data, ...(amounts && { amounts }) }, data.goal))
-        if (isRepeating && !isEditing) onRepeat?.(data)
+        // An account since removed is no longer linked.
+        const saved = linkAccount(
+          linkGoal({ ...data, ...(amounts && { amounts }) }, data.goal),
+          accounts.find(({ id }) => id === data.account)?.id,
+        )
+        onSave(saved)
+        if (isRepeating && !isEditing) onRepeat?.(saved)
         setIsRepeating(false)
         if (draftKey && !isEditing) clearDraft(draftKey)
         if (isEditing) {
           onClose()
           return
         }
-        // Keep the date, currency, rate, type and category for quick batch entry.
+        // Keep the date, currency, rate, type, category and account for quick batch entry.
         reset({
           ...data,
           goal: undefined,
@@ -646,6 +664,14 @@ export const EntryForm = (properties: TEntryFormProperties) => {
               book={book}
             />
           )}
+
+          <AccountPicker
+            accounts={accounts}
+            value={account}
+            onChange={(next) =>
+              setValue('account', next, { shouldDirty: true })
+            }
+          />
 
           {type === 'expense' && (
             <GoalPicker

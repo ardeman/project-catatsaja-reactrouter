@@ -56,6 +56,7 @@ import {
   TFinanceEntry,
   TFinanceForm,
 } from '~/lib/types/finance'
+import { applyToAccounts } from '~/lib/utils/account-entries'
 import { normalizeBudgets } from '~/lib/utils/budgets'
 import { toCardStyle } from '~/lib/utils/card-style'
 import { normalizeGroups } from '~/lib/utils/category-groups'
@@ -271,6 +272,12 @@ export const Form = (properties: TFormProperties) => {
     [goals, entries],
   )
   const goalNames = new Map(goalChoices.map((goal) => [goal.id, goal.name]))
+  // The accounts an entry can be linked to, and their names for the list.
+  const accountChoices = (accounts ?? []).map(({ id, name }, index) => ({
+    id,
+    name: name || t('finances.accounts.move.unnamed', { number: index + 1 }),
+  }))
+  const accountNames = new Map(accountChoices.map(({ id, name }) => [id, name]))
   // Read-only people see accounts only when there are some.
   const hasAccounts = !isReadOnly || (accounts ?? []).length > 0
   const {
@@ -663,21 +670,36 @@ export const Form = (properties: TFormProperties) => {
     setIsEntryOpen(false)
   }
 
+  // Balances of the accounts that entries added or taken out are linked to.
+  const updateAccounts = (changes: {
+    removed?: TFinanceEntry[]
+    added?: TFinanceEntry[]
+  }) => {
+    const before = getValues('accounts') ?? []
+    const next = applyToAccounts(before, changes, book.maximumFractionDigits)
+    if (next.some((account, index) => account !== before[index]))
+      setValue('accounts', next, { shouldDirty: true })
+    return next
+  }
+
   const handleSaveEntry = (entry: TFinanceEntry) => {
     const current = getValues('content')
-    const exists = current.some((item) => item.id === entry.id)
+    const replaced = current.filter((item) => item.id === entry.id)
+    const isReplacing = replaced.length > 0
+    updateAccounts({ removed: replaced, added: [entry] })
     setValue(
       'content',
-      exists
+      isReplacing
         ? current.map((item) => (item.id === entry.id ? entry : item))
         : [...current, entry],
       { shouldDirty: true },
     )
-    if (!exists) setAddedIds([entry.id])
+    if (!isReplacing) setAddedIds([entry.id])
   }
 
   // Entries read from a receipt, after the person checked them.
   const handleAddEntries = (added: TFinanceEntry[]) => {
+    updateAccounts({ added })
     setValue('content', [...getValues('content'), ...added], {
       shouldDirty: true,
     })
@@ -703,6 +725,7 @@ export const Form = (properties: TFormProperties) => {
     if (!item) return
     if (isAdded) {
       const entry = entryFromRecurring(item, date, newEntryId())
+      updateAccounts({ added: [entry] })
       setValue('content', [...getValues('content'), entry], {
         shouldDirty: true,
       })
@@ -720,9 +743,13 @@ export const Form = (properties: TFormProperties) => {
   }
 
   const handleDeleteEntry = (id: string) => {
-    const content = getValues('content').filter((item) => item.id !== id)
+    const before = getValues('content')
+    const content = before.filter((item) => item.id !== id)
+    const nextAccounts = updateAccounts({
+      removed: before.filter((item) => item.id === id),
+    })
     setValue('content', content, { shouldDirty: true })
-    undoHistory.checkpoint({ ...current, content })
+    undoHistory.checkpoint({ ...current, content, accounts: nextAccounts })
   }
 
   const dayFormatter = useMemo(
@@ -1063,6 +1090,7 @@ export const Form = (properties: TFormProperties) => {
                     draftKey={entryDraftKey}
                     isPrivate={isPrivate}
                     goals={goalChoices}
+                    accounts={accountChoices}
                     onRepeat={handleRepeatEntry}
                   />
                 ) : (
@@ -1089,6 +1117,7 @@ export const Form = (properties: TFormProperties) => {
                       draftKey={quickAddDraftKey}
                       isPrivate={isPrivate}
                       goals={goalChoices}
+                      accounts={accountChoices}
                     />
                   </div>
                 ))}
@@ -1145,6 +1174,7 @@ export const Form = (properties: TFormProperties) => {
                                 onSave={handleSaveEntry}
                                 onDelete={handleDeleteEntry}
                                 goals={goalChoices}
+                                accounts={accountChoices}
                               />
                             </li>
                           )
@@ -1160,6 +1190,9 @@ export const Form = (properties: TFormProperties) => {
                             : `${entry.quantity} × ${money(entry.amount, entry.currency)}`,
                           isForeign
                             ? money(entryTotal(entry), entry.currency)
+                            : '',
+                          entry.account
+                            ? (accountNames.get(entry.account) ?? '')
                             : '',
                           entry.goal ? (goalNames.get(entry.goal) ?? '') : '',
                         ].filter(Boolean)

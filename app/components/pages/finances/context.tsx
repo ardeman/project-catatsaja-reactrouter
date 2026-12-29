@@ -16,6 +16,7 @@ import { useLoadFinanceEntries } from '~/lib/hooks/use-load-finance-entries'
 import { usePinFinance } from '~/lib/hooks/use-pin-finance'
 import { useUnlinkFinance } from '~/lib/hooks/use-unlink-finance'
 import { TFinanceResponse } from '~/lib/types/finance'
+import { linkAccount } from '~/lib/utils/account-entries'
 import { newEntryId, normalizeAccounts } from '~/lib/utils/finance'
 
 import {
@@ -129,17 +130,23 @@ const FinanceProvider = (properties: PropsWithChildren) => {
           : properties_.finance
       if (!source) return
       const { title, currency, content, accounts } = source
+      // The copy's accounts are its own, so its entries link to those.
+      const accountIds = new Map(
+        (accounts ?? []).map(({ id }) => [id, crypto.randomUUID()]),
+      )
       return await mutateCreateFinance(
         {
           title: title ? t('finances.duplicateTitle', { title }) : '',
           currency,
-          content: (content || []).map((entry) => ({
-            ...entry,
-            id: newEntryId(),
-          })),
+          content: (content || []).map((entry) =>
+            linkAccount(
+              { ...entry, id: newEntryId() },
+              accountIds.get(entry.account ?? ''),
+            ),
+          ),
           accounts: normalizeAccounts(accounts).map((account) => ({
             ...account,
-            id: crypto.randomUUID(),
+            id: accountIds.get(account.id) ?? crypto.randomUUID(),
           })),
         },
         t('finances.toast.duplicated'),

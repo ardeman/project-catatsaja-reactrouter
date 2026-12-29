@@ -11,6 +11,7 @@ import { categoryKeywords } from '~/lib/constants/category-keywords'
 import { financeCategories } from '~/lib/constants/finance'
 import { useMoney } from '~/lib/hooks/use-money'
 import { TReceiptMode, TReceiptNaming } from '~/lib/types/finance'
+import { linkAccount } from '~/lib/utils/account-entries'
 import { suggestCategory } from '~/lib/utils/category-classifier'
 import {
   lastCategory,
@@ -33,6 +34,7 @@ import {
 import { linkGoal } from '~/lib/utils/savings-goals'
 import { cn } from '~/lib/utils/shadcn'
 
+import { AccountPicker } from './account-picker'
 import { GoalPicker } from './goal-picker'
 import { TReceiptReviewProperties } from './type'
 
@@ -52,11 +54,14 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
     onAdd,
     onCancel,
     goals = [],
+    accounts = [],
   } = properties
   const { t, i18n } = useTranslation()
   const money = useMoney()
   // The savings goal the expenses are linked to.
   const [goal, setGoal] = useState<string>()
+  // The account all of them are linked to.
+  const [account, setAccount] = useState<string>()
   const [mode, setMode] = useState<TReceiptMode>(
     receipt.items.length > 1 ? 'items' : 'total',
   )
@@ -181,7 +186,8 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
   const dateIssue =
     readDate.issue && date === readDate.date ? readDate.issue : undefined
 
-  const handleAdd = () => onAdd(chosen.map((entry) => linkGoal(entry, goal)))
+  const handleAdd = () =>
+    onAdd(chosen.map((entry) => linkAccount(linkGoal(entry, goal), account)))
 
   return (
     <>
@@ -383,6 +389,11 @@ export const ReceiptReview = (properties: TReceiptReviewProperties) => {
         goals={goals}
         value={goal}
         onChange={setGoal}
+      />
+      <AccountPicker
+        accounts={accounts}
+        value={account}
+        onChange={setAccount}
       />
       <p className="text-xs text-muted-foreground">
         {t('finances.receipt.check')}

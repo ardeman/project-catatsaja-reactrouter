@@ -1008,6 +1008,94 @@ test('an entry keeps the history of its amounts and calculations', async () => {
   }
 })
 
+test('an account’s balance follows the entries linked to it', async () => {
+  const { page, context } = await newDevice(browser)
+  try {
+    await signUp(page, 'Account user', `account-${Date.now()}@example.com`)
+    await setUpEncryption(page, 'account balance passphrase')
+    await page.goto(`${APP}/finances/create`)
+    await page.locator('textarea[name=title]').fill('Household')
+    await page.getByRole('button', { name: 'Save' }).first().click()
+    await page.waitForURL(/\/finances\/(?!create)/, { timeout: 30_000 })
+
+    const form = page.locator('form')
+    const picker = form.getByRole('combobox', { name: 'Account' })
+    const amount = page.locator('#finance-entry-amount')
+    const row = page.locator('[data-entry-id]').filter({ hasText: 'Parking' })
+    const openRow = () => row.locator('button').last().click()
+    const choose = async (name) => {
+      await picker.click()
+      await page.getByRole('option', { name, exact: true }).click()
+    }
+    const saveEntry = () =>
+      form.getByRole('button', { name: 'Save' }).last().click()
+    const expectBalances = (cash, bank) =>
+      page.waitForFunction(
+        (expected) =>
+          expected.every(
+            (value, index) =>
+              document.querySelector(`input[name="accounts.${index}.balance"]`)
+                ?.value === value,
+          ),
+        [cash, bank],
+        { timeout: 5000 },
+      )
+
+    // Without accounts there is nothing to choose.
+    await page.getByRole('button', { name: 'Add entry' }).click()
+    await amount.waitFor()
+    assert.equal(await picker.count(), 0)
+    await form.getByRole('button', { name: 'Cancel' }).click()
+
+    for (const [index, name] of ['Cash', 'Bank'].entries()) {
+      await page.getByRole('button', { name: 'Add account' }).click()
+      await page.locator(`input[name="accounts.${index}.name"]`).fill(name)
+      await page
+        .locator(`input[name="accounts.${index}.balance"]`)
+        .fill('100000')
+    }
+
+    await page.getByRole('button', { name: 'Add entry' }).click()
+    await page.locator('input[name=description]').fill('Parking')
+    await amount.fill('5000')
+    await choose('Cash')
+    await saveEntry()
+    await expectBalances('95,000', '100,000')
+    await form.getByRole('button', { name: 'Cancel' }).click()
+    assert.match(await row.innerText(), /Cash/)
+
+    // Only the change counts, and another account takes it over.
+    await openRow()
+    await amount.fill('8000')
+    await saveEntry()
+    await expectBalances('92,000', '100,000')
+    await openRow()
+    await choose('Bank')
+    await saveEntry()
+    await expectBalances('100,000', '92,000')
+
+    // Stored with the book.
+    await page.waitForTimeout(3000)
+    await page.reload()
+    await row.waitFor({ timeout: 30_000 })
+    await expectBalances('100,000', '92,000')
+
+    // Deleting gives it back; undo takes it again.
+    await openRow()
+    await form.getByRole('button', { name: 'Delete entry' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete entry' })
+      .click()
+    await expectBalances('100,000', '100,000')
+    await page.getByRole('button', { name: 'Undo' }).first().click()
+    await row.waitFor({ timeout: 5000 })
+    await expectBalances('100,000', '92,000')
+  } finally {
+    await context.close()
+  }
+})
+
 test('an entry still being typed goes along when its new book is saved', async () => {
   const { page, context } = await newDevice(browser)
   try {

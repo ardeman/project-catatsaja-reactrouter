@@ -41,6 +41,9 @@ export const Recurring = ({ book, onDue }: TProperties) => {
   )
   const formatDate = (date: string) =>
     dateFormatter.format(new Date(`${date}T00:00:00Z`))
+  const accounts = useWatch({ control, name: 'accounts' }) ?? []
+  const accountOf = (item: (typeof recurring)[number]) =>
+    accounts.find(({ id }) => id === item.account)?.name
   const nameOf = (item: (typeof recurring)[number]) =>
     item.description || t(`finances.form.category.${item.category}.label`)
 
@@ -91,7 +94,12 @@ export const Recurring = ({ book, onDue }: TProperties) => {
                 <span className="grid min-w-0">
                   <span className="truncate text-sm font-medium">{name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {t('finances.recurring.dueOn', { date: formatDate(date) })}
+                    {[
+                      t('finances.recurring.dueOn', { date: formatDate(date) }),
+                      accountOf(item),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 <div className="col-span-2 flex items-center gap-1.5 [&_input]:h-8 [&_input]:text-sm">

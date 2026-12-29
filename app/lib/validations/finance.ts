@@ -42,6 +42,9 @@ export const entrySchema = (t: TFunction) =>
     }),
     // The book's savings goal an expense was paid toward; never on income.
     goal: z.string().optional(),
+    // The book's account the money went out of or into; its balance changed
+    // with the entry (`account-entries.ts`).
+    account: z.string().optional(),
     // The amounts it has had, oldest first (`amount-history.ts`). Missing
     // until the entry form saves it.
     amounts: z.array(amountRecordSchema).optional(),

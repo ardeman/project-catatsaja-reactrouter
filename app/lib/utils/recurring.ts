@@ -20,6 +20,7 @@ type TEntryLike = {
   amount: number
   currency: TCurrencyLike
   rate: number
+  account?: string
 }
 
 type TRecurring = {
@@ -30,6 +31,7 @@ type TRecurring = {
   amount: number | null
   currency: TCurrencyLike
   rate: number
+  account?: string
   day: number
   last: string
 }
@@ -110,6 +112,7 @@ export const recurringFromEntry = (entry: TEntryLike, id: string) => ({
   amount: entry.quantity * entry.amount,
   currency: entry.currency,
   rate: entry.rate,
+  ...(entry.account && { account: entry.account }),
   day: Number(entry.date.slice(8, 10)),
   last: entry.date.slice(0, 7),
 })
@@ -129,6 +132,7 @@ export const entryFromRecurring = (
   amount: Number(recurring.amount),
   currency: recurring.currency,
   rate: recurring.rate,
+  ...(recurring.account && { account: recurring.account }),
 })
 
 // Amounts arrive as typed text ("1500000") until saved as numbers; one left

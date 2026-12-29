@@ -37,6 +37,8 @@ export type TEntryFormProperties = {
   isPrivate?: boolean
   // The book's savings goals, to link an expense to.
   goals?: TGoalChoice[]
+  // The book's accounts, to take money from or put it into.
+  accounts?: TAccountChoice[]
   // Makes a new entry repeat each month; none, no "Repeat every month".
   onRepeat?: (entry: TFinanceEntry) => void
 }
@@ -52,15 +54,20 @@ export type TQuickAddProperties = {
   isPrivate?: boolean
   // The book's savings goals, to link the expenses to.
   goals?: TGoalChoice[]
+  // The book's accounts, to take money from or put it into.
+  accounts?: TAccountChoice[]
 }
 
 export type TReceiptReviewProperties = Pick<
   TQuickAddProperties,
-  'book' | 'currencies' | 'history' | 'onAdd' | 'goals'
+  'book' | 'currencies' | 'history' | 'onAdd' | 'goals' | 'accounts'
 > & {
   receipt: TReceipt
   onCancel: () => void
 }
+
+// One of the book's accounts an entry can be linked to, named for a list.
+export type TAccountChoice = { id: string; name: string }
 
 // A savings goal an expense can be linked to.
 export type TGoalChoice = {

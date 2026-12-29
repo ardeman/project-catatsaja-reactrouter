@@ -22,6 +22,7 @@ import { useMoney } from '~/lib/hooks/use-money'
 import { useReadTypedEntries } from '~/lib/hooks/use-read-typed-entries'
 import { useScanReceipt } from '~/lib/hooks/use-scan-receipt'
 import { TReceipt, TTypedEntries } from '~/lib/types/finance'
+import { linkAccount } from '~/lib/utils/account-entries'
 import { suggestCategory } from '~/lib/utils/category-classifier'
 import { clearDraft, readDraft, writeDraft } from '~/lib/utils/drafts'
 import {
@@ -37,6 +38,7 @@ import { typedToEntries } from '~/lib/utils/receipt'
 import { linkGoal } from '~/lib/utils/savings-goals'
 import { cn } from '~/lib/utils/shadcn'
 
+import { AccountPicker } from './account-picker'
 import { GoalPicker } from './goal-picker'
 import { ReceiptReview } from './receipt-review.client'
 import { TQuickAddProperties } from './type'
@@ -61,6 +63,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
     draftKey,
     isPrivate = false,
     goals = [],
+    accounts = [],
   } = properties
   const { t, i18n } = useTranslation()
   const money = useMoney()
@@ -79,6 +82,8 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
   const [skipped, setSkipped] = useState<Set<number>>(new Set())
   // The savings goal the expenses are linked to.
   const [goal, setGoal] = useState<string>()
+  // The account all of them are linked to.
+  const [account, setAccount] = useState<string>()
   const textForm = useForm<{ text: string }>({
     defaultValues: { text: draft ?? '' },
   })
@@ -117,7 +122,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
   }, [typed, currency, book, currencies, history])
   const chosen = rows
     .filter((_, index) => !skipped.has(index))
-    .map(({ entry }) => linkGoal(entry, goal))
+    .map(({ entry }) => linkAccount(linkGoal(entry, goal), account))
   const { income, expense } = summarize(chosen)
 
   const formatDay = (day: string) =>
@@ -134,6 +139,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
     setReceipt(undefined)
     setTyped(undefined)
     setGoal(undefined)
+    setAccount(undefined)
     textForm.reset({ text: '' })
   }
 
@@ -304,6 +310,11 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
                   onChange={setGoal}
                 />
               )}
+              <AccountPicker
+                accounts={accounts}
+                value={account}
+                onChange={setAccount}
+              />
               <p className="text-xs text-muted-foreground">
                 {t('finances.quickAdd.check')}
               </p>

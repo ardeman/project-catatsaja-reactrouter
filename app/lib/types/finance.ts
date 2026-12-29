@@ -88,6 +88,8 @@ type TFinanceRecurring = {
   amount: number | null
   currency: TFinanceCurrency
   rate: number
+  // The account each entry it adds is linked to.
+  account?: string
   day: number
   last: string
 }

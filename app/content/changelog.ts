@@ -23,6 +23,13 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
+          en: 'Choose the account an entry is paid from or received in, and that account’s balance updates by itself, also when you change or delete the entry.',
+          id: 'Pilih akun yang dipakai untuk membayar atau menerima uang di sebuah entri, dan saldo akun itu berubah sendiri, juga saat entrinya diubah atau dihapus.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
           en: 'Entries now remember their amounts: open one to see each earlier amount, when it changed, and the calculation you typed, such as 10,000+11,900. An amount in another currency keeps its rate too.',
           id: 'Entri kini mengingat nominalnya: buka entrinya untuk melihat setiap nominal sebelumnya, kapan berubah, dan hitungan yang kamu ketik, seperti 10.000+11.900. Nominal dalam mata uang lain juga menyimpan kursnya.',
         },
