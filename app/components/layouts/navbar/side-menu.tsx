@@ -20,9 +20,15 @@ import { readStartPage } from '~/lib/constants/navigation'
 import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { cn } from '~/lib/utils/shadcn'
+import { splitPath } from '~/lib/utils/split-view'
 
 import { AccountMenu } from './account-menu'
-import { sideItemClassName, sideMenuStorageKey, staffMenus } from './constant'
+import {
+  sideItemClassName,
+  sideMenuStorageKey,
+  splitMenu,
+  staffMenus,
+} from './constant'
 import { Navigation } from './navigation'
 import { Search } from './search'
 
@@ -39,12 +45,15 @@ type TSideMenuProperties = {
 export const SideMenu = (properties: TSideMenuProperties) => {
   const { notifications, onOpenPlus, onSignOut } = properties
   const { t } = useTranslation()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { data: userData } = useUserData()
   const { data: staff } = useGetStaff()
   const isWide = useMediaQuery('(min-width: 1024px)')
   const [isFolded, setIsFolded] = useLocalStorage(sideMenuStorageKey, false)
   const isCollapsed = !isWide || isFolded
+  const split = splitMenu(t, pathname)
+  const isSplit = pathname === splitPath
+  const SplitIcon = split.icon
   const isSettings = pathname.split('/', 2)[1] === 'settings'
   const toggleLabel = t(
     isFolded ? 'navigation.sideMenu.expand' : 'navigation.sideMenu.collapse',
@@ -120,6 +129,22 @@ export const SideMenu = (properties: TSideMenuProperties) => {
           className="grid gap-1"
           trailing={
             <div className="mt-3 grid gap-1 border-t pt-3">
+              <Link
+                to={isSplit ? pathname + search : split.href}
+                title={isCollapsed ? split.name : undefined}
+                aria-current={isSplit ? 'page' : undefined}
+                className={sideItemClassName(isSplit, isCollapsed)}
+              >
+                {SplitIcon && (
+                  <SplitIcon
+                    aria-hidden="true"
+                    className="size-4"
+                  />
+                )}
+                <span className={cn(isCollapsed && 'sr-only')}>
+                  {split.name}
+                </span>
+              </Link>
               <Link
                 to="/settings"
                 title={isCollapsed ? t('navigation.settings') : undefined}

@@ -1,9 +1,18 @@
 import { TFunction } from 'i18next'
-import { Bug, Crown, Settings, Shield, Trash2, UserPlus } from 'lucide-react'
+import {
+  Bug,
+  Columns2,
+  Crown,
+  Settings,
+  Shield,
+  Trash2,
+  UserPlus,
+} from 'lucide-react'
 
 import { TMenu } from '~/lib/types/common'
 import { TStaffResponse } from '~/lib/types/staff'
 import { cn } from '~/lib/utils/shadcn'
+import { splitLink } from '~/lib/utils/split-view'
 
 export const isExternal = (href: string) => href.startsWith('http')
 
@@ -19,6 +28,13 @@ export const sideItemClassName = (isActive: boolean, isCollapsed: boolean) =>
     isActive &&
       'bg-background text-foreground shadow-xs hover:bg-background dark:border-input dark:bg-card/30 [&_svg]:text-primary',
   )
+
+// Split view, opening with the current page in it.
+export const splitMenu = (t: TFunction, pathname: string): TMenu => ({
+  name: t('navigation.split'),
+  href: splitLink(pathname),
+  icon: Columns2,
+})
 
 export const userMenus = (t: TFunction): TMenu[] => [
   {

@@ -23,3 +23,17 @@ export const whilePreparingWrite = async <T>(
       removeEventListener('beforeunload', handleBeforeUnload)
   }
 }
+
+const pause = (duration: number) =>
+  new Promise((resolve) => setTimeout(resolve, duration))
+
+// Waits until no write is being prepared, for closing a frame of split view:
+// the browser asks nothing before that. A save may start a moment after the
+// page closes, so it must stay quiet for a while.
+export const writesPrepared = async () => {
+  let quiet = 0
+  while (quiet < 3) {
+    await pause(30)
+    quiet = preparing.size === 0 ? quiet + 1 : 0
+  }
+}

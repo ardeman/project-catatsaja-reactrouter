@@ -14,6 +14,7 @@ import {
   screenGuides,
   TScreenGuide,
 } from '~/lib/constants/screen-guide'
+import { isSplitPane } from '~/lib/utils/split-view'
 
 import { findTarget } from './find-target'
 import { Tour } from './tour'
@@ -105,7 +106,8 @@ export const useScreenGuide = (guide: TScreenGuide, isReady = true) => {
   const setGuide = useContext(ScreenGuideContext)?.setGuide
   useEffect(() => {
     if (!setGuide) return
-    setGuide(guide, isReady)
+    // Two panes of split view would start two guides at once.
+    setGuide(guide, isReady && !isSplitPane())
     return () => setGuide(undefined)
   }, [guide, isReady, setGuide])
 }

@@ -11,7 +11,14 @@
     "created": "Created {{time}}",
     "edited": "Edited {{time}}"
   },
+  "split": {
+    "first": "First pane",
+    "second": "Second pane",
+    "close": "Close this pane",
+    "resize": "Resize the panes"
+  },
   "navigation": {
+    "split": "Split view",
     "notes": "Notes",
     "tasks": "Tasks",
     "finances": "Finances",

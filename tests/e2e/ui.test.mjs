@@ -1630,3 +1630,98 @@ test('deleting the account asks for the password and signs out', async () => {
     await context.close()
   }
 })
+
+for (const encrypted of [false, true]) {
+  test(`split view follows the screen’s shape and saves both panes on closing (${encrypted ? 'encrypted' : 'plain'})`, async () => {
+    const { page, context } = await newDevice(browser)
+    try {
+      await signUp(
+        page,
+        'Split tester',
+        `split-${encrypted}-${Date.now()}@example.com`,
+      )
+      if (encrypted) await setUpEncryption(page, 'split passphrase 1')
+      else await skipEncryptionSetup(page)
+      const id = await createNote(page, 'Trip plan')
+      await page.getByRole('link', { name: 'Split view' }).click()
+      await page.waitForURL(/\/split\?/)
+      const first = page.frameLocator('iframe[title="First pane"]')
+      const second = page.frameLocator('iframe[title="Second pane"]')
+      const noteTitle = first.locator('textarea[name=title]')
+      await noteTitle.waitFor({ timeout: 30_000 })
+      await second.locator('main').waitFor({ timeout: 30_000 })
+      // The menu belongs to the page around the panes.
+      assert.equal(
+        await first.getByRole('link', { name: 'Settings' }).count(),
+        0,
+      )
+
+      const boxes = () =>
+        Promise.all(
+          ['First pane', 'Second pane'].map((title) =>
+            page.locator(`iframe[title="${title}"]`).boundingBox(),
+          ),
+        )
+      const [left, right] = await boxes()
+      assert.ok(right.x >= left.x + left.width, 'side by side when wide')
+      await noteTitle.fill('Trip plan, unsaved')
+      if (process.env.SPLIT_SHOTS)
+        await page.screenshot({
+          path: `${process.env.SPLIT_SHOTS}/wide-${encrypted}.png`,
+        })
+      await page.setViewportSize({ width: 800, height: 1200 })
+      const separator = page.getByRole('separator', {
+        name: 'Resize the panes',
+      })
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('[role=separator][aria-valuenow]')
+            ?.getAttribute('aria-orientation') === 'horizontal',
+      )
+      const [top, bottom] = await boxes()
+      assert.ok(bottom.y >= top.y + top.height, 'stacked when tall')
+      // Turning the screen keeps the panes as they were.
+      assert.equal(await noteTitle.inputValue(), 'Trip plan, unsaved')
+
+      const grip = await separator.boundingBox()
+      const x = grip.x + grip.width / 2
+      const y = grip.y + grip.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x, y - 150, { steps: 5 })
+      await page.mouse.up()
+      const [smaller] = await boxes()
+      assert.ok(smaller.height < top.height - 100, 'the divider resizes')
+
+      // Another kind of item in the second pane, still being typed.
+      const pane = page.getByRole('region', { name: 'Second pane' })
+      await pane.getByRole('button', { name: 'Finances' }).click()
+      await page.waitForURL((url) =>
+        url.searchParams.get('second')?.startsWith('/finances'),
+      )
+      await pane.getByRole('button', { name: 'Notes' }).click()
+      await second.getByRole('link', { name: 'Trip plan' }).first().waitFor()
+      await second.locator('[data-floating-create]').click()
+      await page.waitForURL(
+        (url) => url.searchParams.get('second') === '/notes/create',
+      )
+      await second.locator('textarea[name=title]').fill('Packing list')
+      await noteTitle.fill('Trip plan, final')
+      await pane.getByRole('button', { name: 'Close this pane' }).click()
+      await page.waitForURL(`${APP}/notes/${id}`, { timeout: 15_000 })
+      await page.waitForFunction(
+        () =>
+          document.querySelector('textarea[name=title]')?.value ===
+          'Trip plan, final',
+      )
+      await page.goto(`${APP}/notes`)
+      await page
+        .getByRole('link', { name: 'Packing list' })
+        .first()
+        .waitFor({ state: 'attached', timeout: 15_000 })
+    } finally {
+      await context.close()
+    }
+  })
+}

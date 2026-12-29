@@ -20,6 +20,7 @@ import { useIsStandalone } from '~/lib/hooks/use-install-app'
 import { useRememberLastVisit } from '~/lib/hooks/use-remember-last-visit'
 import { useRememberReferral } from '~/lib/hooks/use-remember-referral'
 import { middleware } from '~/lib/utils/middleware'
+import { isSplitPane } from '~/lib/utils/split-view'
 
 export const Rootlayout = (properties: PropsWithChildren) => {
   const { children } = properties
@@ -33,7 +34,8 @@ export const Rootlayout = (properties: PropsWithChildren) => {
   // The installed app and signed-in people never see the landing page; they
   // are redirected from it.
   const isLeavingLanding = path === '/' && (isStandalone || !!user)
-  useRememberLastVisit(isStandalone && !!user)
+  // A pane of split view is not the page to come back to.
+  useRememberLastVisit(isStandalone && !!user && !isSplitPane())
   useRememberReferral()
 
   useEffect(() => {

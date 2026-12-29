@@ -11,7 +11,14 @@
     "created": "Dibuat {{time}}",
     "edited": "Diedit {{time}}"
   },
+  "split": {
+    "first": "Panel pertama",
+    "second": "Panel kedua",
+    "close": "Tutup panel ini",
+    "resize": "Ubah ukuran panel"
+  },
   "navigation": {
+    "split": "Layar terbagi",
     "notes": "Catatan",
     "tasks": "Tugas",
     "finances": "Keuangan",

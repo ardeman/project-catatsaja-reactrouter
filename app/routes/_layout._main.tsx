@@ -11,6 +11,7 @@ import { MaintenanceGate } from '~/components/layouts/maintenance-gate'
 import { Navbar } from '~/components/layouts/navbar'
 import { PullToRefresh } from '~/components/layouts/pull-to-refresh'
 import { PushPrompt } from '~/components/layouts/push-prompt'
+import { SplitPane } from '~/components/layouts/split-pane'
 import { isLook } from '~/lib/constants/looks'
 import { rememberStartPage } from '~/lib/constants/navigation'
 import { useTheme } from '~/lib/contexts/theme'
@@ -21,6 +22,7 @@ import { usePlan } from '~/lib/hooks/use-plan'
 import { useRefreshUserData } from '~/lib/hooks/use-refresh-user-data'
 import { useSendClaimedInvites } from '~/lib/hooks/use-send-claimed-invites'
 import { forgetLook, rememberLook } from '~/lib/utils/look'
+import { isSplitPane } from '~/lib/utils/split-view'
 
 export const clientLoader = async () => {
   try {
@@ -28,6 +30,14 @@ export const clientLoader = async () => {
   } catch {
     return null
   }
+}
+
+// What the signed-in app does once per visit, in the background.
+const Claims = () => {
+  useClaimReferral()
+  useClaimPendingInvites()
+  useSendClaimedInvites()
+  return null
 }
 
 const Main = () => {
@@ -41,9 +51,6 @@ const Main = () => {
   const savedLanguage = userData?.language
   const savedStartPage = userData?.startPage
   useRefreshUserData()
-  useClaimReferral()
-  useClaimPendingInvites()
-  useSendClaimedInvites()
 
   useEffect(() => {
     setIsStylesActive(true)
@@ -82,8 +89,26 @@ const Main = () => {
     if (savedStartPage) rememberStartPage(savedStartPage)
   }, [savedStartPage])
 
+  // In split view the page around the panes has the menu and asks the
+  // one-time questions.
+  if (isSplitPane())
+    return (
+      <ScreenGuideProvider>
+        <main className="app-background isolate flex min-h-dvh w-full flex-col pb-4 md:pb-0">
+          <SplitPane>
+            <MaintenanceGate>
+              <EncryptionGate>
+                <Outlet />
+              </EncryptionGate>
+            </MaintenanceGate>
+          </SplitPane>
+        </main>
+      </ScreenGuideProvider>
+    )
+
   return (
     <ScreenGuideProvider>
+      <Claims />
       <main className="app-background isolate flex min-h-dvh w-full flex-col pt-(--top-inset) pb-[calc(5rem+var(--nav-bottom))] md:flex-row md:pt-0 md:pb-0">
         <Navbar />
         <div className="flex min-w-0 flex-1 flex-col">

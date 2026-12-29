@@ -21,6 +21,13 @@ export const releases: TRelease[] = [
     },
     changes: [
       {
+        kind: 'new',
+        text: {
+          en: 'Work on two things at once with Split view, in the menu (on a phone, in the account menu): a note beside a finance book, for example. Side by side on a wide screen, one above the other on a tall one. Drag the line between them to resize.',
+          id: 'Kerjakan dua hal sekaligus dengan Layar terbagi di menu (di ponsel, di menu akun): misalnya catatan di samping buku keuangan. Berdampingan di layar lebar, atas-bawah di layar tinggi. Geser garis di antaranya untuk mengubah ukuran.',
+        },
+      },
+      {
         kind: 'fixed',
         text: {
           en: 'An entry’s amount history now also keeps the calculations typed for the rate and the total of an entry in another currency.',

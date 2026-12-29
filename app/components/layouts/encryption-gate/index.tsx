@@ -5,6 +5,7 @@ import { useEncryptOwnItems } from '~/lib/hooks/use-encrypt-own-items'
 import { useEncryptionSession } from '~/lib/hooks/use-encryption-session'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { restoreSession } from '~/lib/utils/encryption-session'
+import { isSplitPane } from '~/lib/utils/split-view'
 
 import { SetupEncryption } from './setup'
 import { Unlock } from './unlock'
@@ -31,6 +32,8 @@ export const EncryptionGate = ({ children }: { children: ReactNode }) => {
   // Once per unlocked visit: the person's own plain items, encrypted where
   // everyone with access can read them encrypted.
   useEffect(() => {
+    // In split view the page around the panes does this.
+    if (isSplitPane()) return
     if (!uid || !hasKeys || !isUnlocked || encryptedFor.current === uid) return
     encryptedFor.current = uid
     void encryptOwnItems()

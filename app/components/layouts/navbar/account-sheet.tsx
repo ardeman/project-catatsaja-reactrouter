@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { DrawerScroll } from '~/components/base/drawer-scroll'
 import { InstallApp } from '~/components/base/install-app'
@@ -34,8 +34,15 @@ import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { TMenu } from '~/lib/types/common'
 import { lockSession } from '~/lib/utils/encryption-session'
+import { splitPath } from '~/lib/utils/split-view'
 
-import { aboutMenus, isExternal, staffMenus, userMenus } from './constant'
+import {
+  aboutMenus,
+  isExternal,
+  splitMenu,
+  staffMenus,
+  userMenus,
+} from './constant'
 
 const rowClassName = 'h-11 w-full justify-start gap-3 px-3 text-base'
 
@@ -48,6 +55,7 @@ export const AccountSheet = (properties: {
 }) => {
   const { notifications, onSignOut } = properties
   const { t } = useTranslation()
+  const { pathname } = useLocation()
   const { data: userData } = useUserData()
   const encryption = useEncryptionSession()
   const { data: staff } = useGetStaff()
@@ -145,6 +153,7 @@ export const AccountSheet = (properties: {
               aria-label={t('navigation.userMenu')}
               className="grid gap-1"
             >
+              {pathname !== splitPath && menuLink(splitMenu(t, pathname))}
               {userMenus(t).map((menu) => menuLink(menu))}
               {staffMenus(t, staff).map((menu) => menuLink(menu))}
               <InstallApp>

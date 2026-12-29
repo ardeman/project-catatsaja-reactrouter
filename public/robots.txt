@@ -5,6 +5,7 @@ Disallow: /tasks
 Disallow: /finances
 Disallow: /health
 Disallow: /settings
+Disallow: /split
 Disallow: /admin
 Disallow: /owner
 
