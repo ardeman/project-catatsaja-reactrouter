@@ -238,7 +238,7 @@ pnpm maintenance on --min-app-version 2 --message "Back in a few minutes" --unti
 pnpm maintenance off
 ```
 
-For a change to how data is stored, raise `appVersion` in the release and set `minAppVersion` to it when you turn maintenance off: maintenance alone lets a tab left open on the old app resume and write the old format.
+For a change to how data is stored, raise `appVersion` in the release. Once Hosting serves it, the workflow raises `minAppVersion` to it (`scripts/require-app-version.mjs`; it never lowers it, so to go back to an older `appVersion`, lower `minAppVersion` by hand first). The workflow's service account needs the role **Cloud Datastore User** (`roles/datastore.user`) for this. Maintenance alone is not enough: it lets a tab left open on the old app resume and write the old format.
 
 Open apps switch at once, without a reload; the public pages (landing, About, How to use and the rest) stay up. Deploy, check the app, then set `maintenance` to `false`. The owner can also do this from Manage site, which calls a Cloud Function; the app still cannot write `config` (`firestore.rules`). Mark that account as owner once with `pnpm staff:owner --email you@example.com` after the rules and Functions that know `staff` are deployed.
 

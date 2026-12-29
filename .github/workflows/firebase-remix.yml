@@ -413,3 +413,10 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CATAT_SAJA }}
           channelId: live
           projectId: catat-saja
+      # Only now that the release is up: apps older than its appVersion are
+      # asked to reload, which must find the new one.
+      - name: Ask older apps to reload
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CATAT_SAJA }}
+        run: node ./scripts/require-app-version.mjs
