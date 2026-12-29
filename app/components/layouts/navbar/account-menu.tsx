@@ -22,12 +22,13 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { appName } from '~/lib/constants/metadata'
 import { useEncryptionSession } from '~/lib/hooks/use-encryption-session'
+import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { TMenu } from '~/lib/types/common'
 import { lockSession } from '~/lib/utils/encryption-session'
 import { cn } from '~/lib/utils/shadcn'
 
-import { aboutMenus, isExternal, userMenus } from './constant'
+import { aboutMenus, isExternal, staffMenus, userMenus } from './constant'
 
 const MenuLink = (properties: { menu: TMenu }) => {
   const { menu } = properties
@@ -55,7 +56,10 @@ const MenuLink = (properties: { menu: TMenu }) => {
 type TAccountMenuProperties = {
   isCollapsed: boolean
   // Toward the page, away from the screen's edge.
-  side: 'left' | 'right'
+  side: 'left' | 'right' | 'bottom'
+  className?: string
+  // Without the side menu around it: also Settings and the staff pages.
+  hasAllPages?: boolean
   onOpenPlus: () => void
   onSignOut: () => void
 }
@@ -63,9 +67,17 @@ type TAccountMenuProperties = {
 // The account at the foot of the desktop side menu: photo and name (the
 // photo alone when folded), opening the account menu beside it.
 export const AccountMenu = (properties: TAccountMenuProperties) => {
-  const { isCollapsed, side, onOpenPlus, onSignOut } = properties
+  const {
+    isCollapsed,
+    side,
+    className,
+    hasAllPages = false,
+    onOpenPlus,
+    onSignOut,
+  } = properties
   const { t } = useTranslation()
   const { data: userData } = useUserData()
+  const { data: staff } = useGetStaff()
   const encryption = useEncryptionSession()
   const guide = useStartScreenGuide()
   const label = t('navigation.userMenu')
@@ -79,6 +91,7 @@ export const AccountMenu = (properties: TAccountMenuProperties) => {
         className={cn(
           'flex w-full min-w-0 items-center gap-3 rounded-md p-1 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden data-[state=open]:bg-accent',
           isCollapsed && 'size-10 justify-center p-0',
+          className,
         )}
       >
         <Avatar className="size-8 shrink-0">
@@ -123,15 +136,18 @@ export const AccountMenu = (properties: TAccountMenuProperties) => {
           </DropdownMenuItem>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {userMenus(t)
+        {[
           // Settings has its own place in the side menu.
-          .filter((menu) => menu.href !== '/settings')
-          .map((menu) => (
-            <MenuLink
-              key={menu.href}
-              menu={menu}
-            />
-          ))}
+          ...userMenus(t).filter(
+            (menu) => hasAllPages || menu.href !== '/settings',
+          ),
+          ...(hasAllPages ? staffMenus(t, staff) : []),
+        ].map((menu) => (
+          <MenuLink
+            key={menu.href}
+            menu={menu}
+          />
+        ))}
         <InstallApp>
           {({ onClick, label, icon }) => (
             <DropdownMenuItem

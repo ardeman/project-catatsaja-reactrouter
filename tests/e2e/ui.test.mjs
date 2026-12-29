@@ -1661,7 +1661,10 @@ for (const encrypted of [false, true]) {
         await page.getByRole('link', { name: 'Finances' }).count(),
         0,
       )
-      await page.getByRole('link', { name: 'Settings' }).waitFor()
+      assert.equal(await page.locator('aside').count(), 0)
+      await page.getByRole('button', { name: 'Account menu' }).click()
+      await page.getByRole('menuitem', { name: 'Settings' }).waitFor()
+      await page.keyboard.press('Escape')
 
       const boxes = () =>
         Promise.all(
@@ -1703,7 +1706,6 @@ for (const encrypted of [false, true]) {
 
       // A phone gives the panes the bottom bar's place.
       await page.setViewportSize({ width: 390, height: 844 })
-      await page.locator('aside').waitFor({ state: 'detached' })
       assert.equal(await page.locator('nav[data-variant=bottom]').count(), 0)
       const [, phone] = await boxes()
       assert.equal(Math.round(phone.y + phone.height), 844)
@@ -1715,6 +1717,14 @@ for (const encrypted of [false, true]) {
       await page.waitForURL((url) =>
         url.searchParams.get('second')?.startsWith('/finances'),
       )
+      // A pane's search opens the result in that pane.
+      await pane.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByRole('combobox', { name: 'Search' }).fill('Trip')
+      await page.getByRole('option', { name: /Trip plan/ }).click()
+      await page.waitForURL(
+        (url) => url.searchParams.get('second') === `/notes/${id}`,
+      )
+      assert.equal(new URL(page.url()).pathname, '/split')
       await pane.getByRole('button', { name: 'Notes' }).click()
       await second.getByRole('link', { name: 'Trip plan' }).first().waitFor()
       await second.locator('[data-floating-create]').click()

@@ -34,7 +34,6 @@ import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { TMenu } from '~/lib/types/common'
 import { lockSession } from '~/lib/utils/encryption-session'
-import { splitPath } from '~/lib/utils/split-view'
 
 import {
   aboutMenus,
@@ -153,7 +152,7 @@ export const AccountSheet = (properties: {
               aria-label={t('navigation.userMenu')}
               className="grid gap-1"
             >
-              {pathname !== splitPath && menuLink(splitMenu(t, pathname))}
+              {menuLink(splitMenu(t, pathname))}
               {userMenus(t).map((menu) => menuLink(menu))}
               {staffMenus(t, staff).map((menu) => menuLink(menu))}
               <InstallApp>

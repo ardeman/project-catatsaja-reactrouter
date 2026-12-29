@@ -45,7 +45,7 @@ const rowClassName = 'flex flex-wrap items-center gap-3 rounded-lg border p-3'
 // new in it. Everything is worked out on the device from what the app
 // already has, and leaves the list once it's dealt with; only the newest
 // release seen is saved, on the profile. Use it once: the bell (wide
-// screens) and the account sheet (phones) take it.
+// screens, split view) and the account sheet (phones) take it.
 export const useNotifications = () => {
   const { t } = useTranslation()
   useSyncPushToken()
@@ -380,12 +380,13 @@ export const NotificationList = (properties: {
   )
 }
 
-// The bell, in the desktop side menu.
+// The bell, in the desktop side menu and split view.
 export const Notifications = (properties: {
   notifications: TNotifications
   side?: 'left' | 'right' | 'bottom'
+  className?: string
 }) => {
-  const { notifications, side = 'bottom' } = properties
+  const { notifications, side = 'bottom', className } = properties
   const [open, setOpen] = useState(false)
 
   return (
@@ -399,7 +400,7 @@ export const Notifications = (properties: {
           size="icon"
           aria-label={notifications.label}
           title={notifications.label}
-          className="relative shrink-0 rounded-full"
+          className={cn('relative shrink-0 rounded-full', className)}
         >
           <Bell aria-hidden="true" />
           <NotificationCount count={notifications.count} />

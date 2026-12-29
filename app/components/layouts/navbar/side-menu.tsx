@@ -20,7 +20,6 @@ import { readStartPage } from '~/lib/constants/navigation'
 import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { cn } from '~/lib/utils/shadcn'
-import { splitPath } from '~/lib/utils/split-view'
 
 import { AccountMenu } from './account-menu'
 import {
@@ -45,14 +44,13 @@ type TSideMenuProperties = {
 export const SideMenu = (properties: TSideMenuProperties) => {
   const { notifications, onOpenPlus, onSignOut } = properties
   const { t } = useTranslation()
-  const { pathname, search } = useLocation()
+  const { pathname } = useLocation()
   const { data: userData } = useUserData()
   const { data: staff } = useGetStaff()
   const isWide = useMediaQuery('(min-width: 1024px)')
   const [isFolded, setIsFolded] = useLocalStorage(sideMenuStorageKey, false)
   const isCollapsed = !isWide || isFolded
   const split = splitMenu(t, pathname)
-  const isSplit = pathname === splitPath
   const SplitIcon = split.icon
   const isSettings = pathname.split('/', 2)[1] === 'settings'
   const toggleLabel = t(
@@ -128,12 +126,11 @@ export const SideMenu = (properties: TSideMenuProperties) => {
           isCollapsed={isCollapsed}
           className="grid gap-1"
           trailing={
-            <div className={cn('grid gap-1', !isSplit && 'mt-3 border-t pt-3')}>
+            <div className="mt-3 grid gap-1 border-t pt-3">
               <Link
-                to={isSplit ? pathname + search : split.href}
+                to={split.href}
                 title={isCollapsed ? split.name : undefined}
-                aria-current={isSplit ? 'page' : undefined}
-                className={sideItemClassName(isSplit, isCollapsed)}
+                className={sideItemClassName(false, isCollapsed)}
               >
                 {SplitIcon && (
                   <SplitIcon

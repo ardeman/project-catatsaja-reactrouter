@@ -17,11 +17,18 @@ import { Search } from './search'
 import { SideMenu } from './side-menu'
 import { TProperties } from './type'
 export { aboutMenus } from './constant'
+export { Search } from './search'
+export { SplitMenu } from './split-menu'
 
+// Split view has the menu in the bars above its panes (`SplitMenu`).
 export const Navbar = (properties: TProperties) => {
+  const { pathname } = useLocation()
+  return pathname === splitPath ? null : <Menu {...properties} />
+}
+
+const Menu = (properties: TProperties) => {
   const { className } = properties
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const { t } = useTranslation()
   const handleLogout = () => {
     mutateLogout()
@@ -39,10 +46,6 @@ export const Navbar = (properties: TProperties) => {
   // Outside the account menu, which closes as it opens.
   const [isPlusOpen, setIsPlusOpen] = useState(false)
   const keyboard = useKeyboardInset(!isDesktop && isSearching)
-  // On a phone the panes of split view need the height, and have the pages
-  // above them; closing one brings the bar back.
-  if (!isDesktop && pathname === splitPath) return null
-
   // The bottom row's place, shared by the tabs, the Search button and the box.
   const rowStyle = {
     '--row-bottom': keyboard?.bottom
@@ -50,7 +53,6 @@ export const Navbar = (properties: TProperties) => {
       : 'var(--nav-bottom)',
     '--keyboard-height': keyboard ? `${keyboard.height}px` : '100svh',
   } as CSSProperties
-
   const searchLabel = t(
     isSearching ? 'navigation.search.close' : 'navigation.search.placeholder',
   )

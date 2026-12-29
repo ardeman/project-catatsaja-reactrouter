@@ -99,6 +99,8 @@ export const SplitPage = () => {
           >
             <PaneBar
               path={paths[side]}
+              isCorner={side === (isTall ? 'first' : 'second')}
+              hasSearchShortcut={side === 'first'}
               onOpen={(path) => open(side, path)}
               onClose={() => close(side)}
             />

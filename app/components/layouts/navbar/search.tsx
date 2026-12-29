@@ -54,12 +54,24 @@ type TSearchProperties = {
   isPalette?: boolean
   // The folded side menu: the button shows only its icon.
   isCompact?: boolean
+  buttonClassName?: string
+  // Split view has a search per pane; the shortcut opens only one.
+  hasShortcut?: boolean
+  // Opens a result somewhere else than this page (a pane of split view).
+  onOpenPath?: (path: string) => void
 }
 
 // Searches notes, tasks, finances and health logs at once. Typing shows the best matches
 // of each; Enter opens the highlighted one, "See all" filters that list.
 export const Search = (properties: TSearchProperties) => {
-  const { onFocusChange, isPalette = false, isCompact = false } = properties
+  const {
+    onFocusChange,
+    isPalette = false,
+    isCompact = false,
+    buttonClassName,
+    hasShortcut = true,
+    onOpenPath,
+  } = properties
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -89,6 +101,7 @@ export const Search = (properties: TSearchProperties) => {
 
   // "/" or Ctrl/⌘ K jumps to the search from anywhere.
   useEffect(() => {
+    if (!hasShortcut) return
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
       const isTyping =
@@ -105,7 +118,7 @@ export const Search = (properties: TSearchProperties) => {
     }
     addEventListener('keydown', handleKeyDown)
     return () => removeEventListener('keydown', handleKeyDown)
-  }, [inputReference, isPalette])
+  }, [inputReference, isPalette, hasShortcut])
 
   // The palette's box exists only while open: focus it once it is there.
   useEffect(() => {
@@ -119,7 +132,8 @@ export const Search = (properties: TSearchProperties) => {
     if (option.kind === 'item') setQuery('')
     setIsOpen(false)
     inputReference.current?.blur()
-    navigate(option.href)
+    if (onOpenPath) onOpenPath(option.href)
+    else navigate(option.href)
   }
 
   const isShowingResults = isOpen && query.trim() !== ''
@@ -205,6 +219,7 @@ export const Search = (properties: TSearchProperties) => {
           className={cn(
             'flex h-9 w-full items-center gap-3 rounded-md border bg-background/60 px-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden dark:bg-input/30',
             isCompact && 'size-10 justify-center px-0',
+            buttonClassName,
           )}
         >
           <SearchIcon
