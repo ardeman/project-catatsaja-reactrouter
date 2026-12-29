@@ -127,6 +127,10 @@ export const EntryForm = (properties: TEntryFormProperties) => {
   // The calculation typed for the amount, for the entry's history. It counts
   // only while the amount is still its result.
   const calculation = useRef<TCalculation>(undefined)
+  // The same for a foreign entry's total in the book's currency.
+  const totalCalculation = useRef<TCalculation>(undefined)
+  // And for its rate.
+  const rateCalculation = useRef<TCalculation>(undefined)
   const [isSuggested, setIsSuggested] = useState(false)
   const [isAddingCurrency, setIsAddingCurrency] = useState(false)
   const [savedCount, setSavedCount] = useState(0)
@@ -154,11 +158,22 @@ export const EntryForm = (properties: TEntryFormProperties) => {
     const draft =
       !entry && draftKey
         ? readDraft<
-            Partial<TFinanceEntryForm> & { calculation?: TCalculation }
+            Partial<TFinanceEntryForm> & {
+              calculation?: TCalculation
+              totalCalculation?: TCalculation
+              rateCalculation?: TCalculation
+            }
           >(draftKey)
         : undefined
-    const { calculation: draftCalculation, ...draftValues } = draft ?? {}
+    const {
+      calculation: draftCalculation,
+      totalCalculation: draftTotalCalculation,
+      rateCalculation: draftRateCalculation,
+      ...draftValues
+    } = draft ?? {}
     calculation.current = draftCalculation
+    totalCalculation.current = draftTotalCalculation
+    rateCalculation.current = draftRateCalculation
     reset(
       entry ?? {
         ...empty,
@@ -184,7 +199,12 @@ export const EntryForm = (properties: TEntryFormProperties) => {
         if (hasContent)
           writeDraft(
             draftKey,
-            { ...values, calculation: calculation.current },
+            {
+              ...values,
+              calculation: calculation.current,
+              totalCalculation: totalCalculation.current,
+              rateCalculation: rateCalculation.current,
+            },
             isPrivate,
           )
         else clearDraft(draftKey)
@@ -334,7 +354,16 @@ export const EntryForm = (properties: TEntryFormProperties) => {
     handleSubmit(
       (data) => {
         const typed = calculation.current
+        const typedTotal = totalCalculation.current
+        const typedRate = rateCalculation.current
+        const total = Number(
+          (data.amount * data.quantity * data.rate).toFixed(
+            book.maximumFractionDigits,
+          ),
+        )
         calculation.current = undefined
+        totalCalculation.current = undefined
+        rateCalculation.current = undefined
         const amounts = recordAmount(
           entry,
           {
@@ -344,6 +373,14 @@ export const EntryForm = (properties: TEntryFormProperties) => {
             at: Date.now(),
             expression:
               typed?.value === data.amount ? typed.expression : undefined,
+            rateExpression:
+              data.currency.code !== book.code && typedRate?.value === data.rate
+                ? typedRate.expression
+                : undefined,
+            totalExpression:
+              data.currency.code !== book.code && typedTotal?.value === total
+                ? typedTotal.expression
+                : undefined,
           },
           book,
         )
@@ -643,6 +680,9 @@ export const EntryForm = (properties: TEntryFormProperties) => {
               <NumberInput
                 name="rate"
                 allowMath
+                onCalculation={(next) => {
+                  rateCalculation.current = next
+                }}
                 label={t('finances.form.rate.label', {
                   from: currency.code,
                   to: book.code,
@@ -656,6 +696,9 @@ export const EntryForm = (properties: TEntryFormProperties) => {
           <ConvertedTotal
             book={book}
             currencies={currencies}
+            onCalculation={(next) => {
+              totalCalculation.current = next
+            }}
           />
 
           {entry && (

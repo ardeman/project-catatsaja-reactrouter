@@ -998,13 +998,27 @@ test('an entry keeps the history of its amounts and calculations', async () => {
       /10\+5 = \$15.* 1 USD = 16,000 IDR/,
     )
     await form.getByRole('button', { name: '1 USD → IDR' }).click()
-    await page.locator('input[name=rate]').fill('16500')
+    await page.locator('input[name=rate]').fill('16000+500')
     await saveEntry()
     await amount.waitFor({ state: 'detached' })
     await openRow()
     await items.nth(3).waitFor({ timeout: 5000 })
-    assert.match(await items.nth(0).innerText(), /\$15.* 1 USD = 16,500 IDR/)
+    assert.match(
+      await items.nth(0).innerText(),
+      /\$15.* 1 USD = 16,000\+500 = 16,500 IDR/,
+    )
     assert.match(await page.locator('main').innerText(), /247,500/)
+
+    // A calculation typed for the total, which the amount comes from.
+    await page.locator('input[name=total]').fill('200000-35000')
+    await saveEntry()
+    await amount.waitFor({ state: 'detached' })
+    await openRow()
+    await items.nth(4).waitFor({ timeout: 5000 })
+    assert.match(
+      await items.nth(0).innerText(),
+      /\$10.* 1 USD = 16,500 IDR · 200,000−35,000 = .*165,000/,
+    )
   } finally {
     await context.close()
   }

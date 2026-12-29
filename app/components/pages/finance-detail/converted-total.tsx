@@ -7,7 +7,7 @@ import {
 } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import { NumberInput } from '~/components/base/number-input'
+import { NumberInput, TCalculation } from '~/components/base/number-input'
 import { useMoney } from '~/lib/hooks/use-money'
 import { TFinanceEntryForm } from '~/lib/types/finance'
 
@@ -31,9 +31,12 @@ const precise = (value: number) => String(Number(value.toPrecision(12)))
 // was touched longest ago is worked out from the other two. Only amount and
 // rate are saved: the total is always amount × quantity × rate.
 export const ConvertedTotal = (
-  properties: Pick<TEntryFormProperties, 'book' | 'currencies'>,
+  properties: Pick<TEntryFormProperties, 'book' | 'currencies'> & {
+    // Told the calculation typed for the total, or undefined for a number.
+    onCalculation: (calculation?: TCalculation) => void
+  },
 ) => {
-  const { book, currencies } = properties
+  const { book, currencies, onCalculation } = properties
   const { control, getValues, setValue, subscribe } =
     useFormContext<TFinanceEntryForm>()
   const [currency, amount, quantity, rate] = useWatch({
@@ -167,6 +170,7 @@ export const ConvertedTotal = (
             hint={t('finances.form.convertedTotal.hint')}
             allowMath
             fractionDigits={book.maximumFractionDigits}
+            onCalculation={onCalculation}
           />
         </FormProvider>
       )}

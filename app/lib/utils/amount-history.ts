@@ -1,6 +1,6 @@
 // The amounts an entry has had: the first one, each change after it, with the
-// calculation typed for it and the rate of a foreign one, if any. Kept on the entry itself, so it is
-// encrypted, shared and undone with it. No app imports, so `pnpm test:unit`
+// calculations typed for it and the rate of a foreign one, if any. Kept on the
+// entry itself, so it is encrypted, shared and undone with it. No app imports, so `pnpm test:unit`
 // can run it.
 
 type TCurrencyLike = {
@@ -17,9 +17,19 @@ type TAmountRecord = {
   rate?: number
   // As math-expression reads it ("10000+11900"), without anyone's separators.
   expression?: string
+  // The same, for the rate.
+  rateExpression?: string
+  // The calculation typed for a foreign entry's total in the book's currency,
+  // which its amount was worked out from.
+  totalExpression?: string
   // Milliseconds; missing on an amount from before histories were kept.
   at?: number
 }
+
+type TCalculations = Pick<
+  TAmountRecord,
+  'expression' | 'rateExpression' | 'totalExpression'
+>
 
 type TEntryLike = {
   amount: number
@@ -52,13 +62,13 @@ const toAmount = (
 
 // An entry's amounts (oldest first) once it is saved with `next`, in a book
 // in the currency `book`. Unchanged when the amount, its rate and its
-// calculation are all as before.
+// calculations are all as before.
 export const recordAmount = (
   previous: TEntryLike | undefined,
-  next: Omit<TEntryLike, 'amounts'> & { at: number; expression?: string },
+  next: Omit<TEntryLike, 'amounts'> & TCalculations & { at: number },
   book: Pick<TCurrencyLike, 'code'>,
 ): TAmountRecord[] | undefined => {
-  const { expression, at } = next
+  const { expression, rateExpression, totalExpression, at } = next
   const amount = toAmount(next, book)
   const replaced = previous && toAmount(previous, book)
   const past = [...(previous?.amounts ?? [])]
@@ -66,7 +76,9 @@ export const recordAmount = (
   if (
     replaced &&
     isSameAmount(replaced, amount) &&
-    (!expression || expression === last?.expression)
+    (!expression || expression === last?.expression) &&
+    (!rateExpression || rateExpression === last?.rateExpression) &&
+    (!totalExpression || totalExpression === last?.totalExpression)
   )
     return previous.amounts
   // The amount being replaced, when it isn't in the history yet (an entry
@@ -74,7 +86,13 @@ export const recordAmount = (
   if (replaced && (!last || !isSameAmount(last, replaced))) past.push(replaced)
   const amounts = [
     ...past,
-    { ...amount, at, ...(expression && { expression }) },
+    {
+      ...amount,
+      at,
+      ...(expression && { expression }),
+      ...(rateExpression && { rateExpression }),
+      ...(totalExpression && { totalExpression }),
+    },
   ]
   return amounts.length > maximumAmounts
     ? [amounts[0], ...amounts.slice(1 - maximumAmounts)]
@@ -83,4 +101,8 @@ export const recordAmount = (
 
 // Whether the history says more than the entry's own amount does.
 export const hasAmountHistory = (amounts: TAmountRecord[] = []) =>
-  amounts.length > 1 || amounts.some(({ expression }) => expression)
+  amounts.length > 1 ||
+  amounts.some(
+    ({ expression, rateExpression, totalExpression }) =>
+      expression || rateExpression || totalExpression,
+  )

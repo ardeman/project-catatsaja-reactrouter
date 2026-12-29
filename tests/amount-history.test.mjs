@@ -97,6 +97,29 @@ describe('an entry’s amounts', () => {
     ])
   })
 
+  test('keeps the calculations typed for a foreign rate and total', () => {
+    const entry = { amount: 10, currency: usd, rate: 16_000 }
+    const typed = {
+      ...entry,
+      at: 1,
+      rateExpression: '15000+1000',
+      totalExpression: '200000-40000',
+    }
+    const first = recordAmount(undefined, typed)
+    assert.deepEqual(first, [typed])
+    assert.equal(hasAmountHistory(first), true)
+    const saved = { ...entry, amounts: first }
+    assert.equal(recordAmount(saved, { ...typed, at: 2 }), first)
+    assert.equal(
+      recordAmount(saved, { ...typed, rateExpression: '8000*2' }).length,
+      2,
+    )
+    assert.equal(
+      recordAmount(saved, { ...typed, totalExpression: '80000*2' }).length,
+      2,
+    )
+  })
+
   test('keeps the first amount and the newest ones', () => {
     let entry
     for (let amount = 1; amount <= maximumAmounts + 5; amount++) {

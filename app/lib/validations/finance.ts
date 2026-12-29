@@ -9,12 +9,14 @@ const currencySchema = z.object({
   maximumFractionDigits: z.number(),
 })
 
-// One amount an entry has had, with the calculation typed for it.
+// One amount an entry has had, with the calculations typed for it.
 const amountRecordSchema = z.object({
   amount: z.number(),
   currency: currencySchema,
   rate: z.number().optional(),
   expression: z.string().optional(),
+  rateExpression: z.string().optional(),
+  totalExpression: z.string().optional(),
   at: z.number().optional(),
 })
 

@@ -21,6 +21,13 @@ export const releases: TRelease[] = [
     },
     changes: [
       {
+        kind: 'fixed',
+        text: {
+          en: 'An entry’s amount history now also keeps the calculations typed for the rate and the total of an entry in another currency.',
+          id: 'Riwayat nominal entri kini juga menyimpan hitungan yang diketik di kolom kurs dan total untuk entri dalam mata uang lain.',
+        },
+      },
+      {
         kind: 'new',
         text: {
           en: 'Each account in a book now has a balance history: open the account’s menu to see every change from now on, when it happened, what caused it (an entry, money moved, or a balance typed by hand) and the balance after it.',
