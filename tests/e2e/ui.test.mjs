@@ -1709,6 +1709,19 @@ for (const encrypted of [false, true]) {
       const [smaller] = await boxes()
       assert.ok(smaller.height < top.height - 100, 'the divider resizes')
 
+      // Let go near a third it catches there; further away it stays put.
+      const ratioAfterDragTo = async (share) => {
+        const from = await separator.boundingBox()
+        await page.mouse.move(x, from.y + from.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(x, 1200 * share, { steps: 5 })
+        await page.mouse.up()
+        return separator.getAttribute('aria-valuenow')
+      }
+      assert.equal(await ratioAfterDragTo(0.34), '33')
+      assert.equal(await ratioAfterDragTo(0.42), '42')
+      assert.equal(await ratioAfterDragTo(0.49), '50')
+
       // A phone gives the panes the bottom bar's place.
       await page.setViewportSize({ width: 390, height: 844 })
       assert.equal(await page.locator('nav[data-variant=bottom]').count(), 0)

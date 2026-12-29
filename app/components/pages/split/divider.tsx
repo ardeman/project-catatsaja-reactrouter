@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '~/lib/utils/shadcn'
 
-import { maxRatio, minRatio } from './use-split-ratio'
+import { maxRatio, minRatio, snapRatio } from './use-split-ratio'
 
 type TDividerProperties = {
   container: RefObject<HTMLDivElement | null>
@@ -28,12 +28,9 @@ export const Divider = (properties: TDividerProperties) => {
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     const box = container.current?.getBoundingClientRect()
     if (!box || !event.currentTarget.hasPointerCapture(event.pointerId)) return
-    onChange(
-      100 *
-        (isTall
-          ? (event.clientY - box.top) / box.height
-          : (event.clientX - box.left) / box.width),
-    )
+    const size = isTall ? box.height : box.width
+    const position = isTall ? event.clientY - box.top : event.clientX - box.left
+    onChange(snapRatio((100 * position) / size, size))
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

@@ -3,6 +3,19 @@ import { useLocalStorage } from 'usehooks-ts'
 export const minRatio = 25
 export const maxRatio = 75
 
+// Where the line between the panes catches while it is dragged: a quarter, a
+// third, a half, two thirds and three quarters.
+const snapRatios = [minRatio, 33, 50, 67, maxRatio]
+
+// How close, in pixels, the line has to come to catch.
+const SNAP_DISTANCE = 16
+
+// The nearest snap point when it is close enough, or the ratio as dragged.
+export const snapRatio = (ratio: number, size: number) =>
+  snapRatios.find(
+    (point) => (Math.abs(point - ratio) / 100) * size <= SNAP_DISTANCE,
+  ) ?? ratio
+
 const clamp = (ratio: number) =>
   Math.min(maxRatio, Math.max(minRatio, Math.round(ratio))) || 50
 
