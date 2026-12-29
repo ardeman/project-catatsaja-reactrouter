@@ -9,8 +9,10 @@ import {
   UserPlus,
 } from 'lucide-react'
 
+import { readStartPage } from '~/lib/constants/navigation'
 import { TMenu } from '~/lib/types/common'
 import { TStaffResponse } from '~/lib/types/staff'
+import { TUserResponse } from '~/lib/types/user'
 import { cn } from '~/lib/utils/shadcn'
 import { splitLink } from '~/lib/utils/split-view'
 
@@ -29,10 +31,20 @@ export const sideItemClassName = (isActive: boolean, isCollapsed: boolean) =>
       'bg-background text-foreground shadow-xs hover:bg-background dark:border-input dark:bg-card/30 [&_svg]:text-primary',
   )
 
-// Split view, opening with the current page in it.
-export const splitMenu = (t: TFunction, pathname: string): TMenu => ({
+// Split view, opening with the current page and the start page in it.
+export const splitMenu = (
+  t: TFunction,
+  pathname: string,
+  isTall: boolean,
+  user?: Pick<TUserResponse, 'startPage' | 'navOrder'> | null,
+): TMenu => ({
   name: t('navigation.split'),
-  href: splitLink(pathname),
+  href: splitLink(
+    pathname,
+    user?.startPage ?? readStartPage(),
+    isTall,
+    user?.navOrder,
+  ),
   icon: Columns2,
 })
 

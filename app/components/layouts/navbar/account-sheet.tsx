@@ -8,6 +8,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { useMediaQuery } from 'usehooks-ts'
 
 import { DrawerScroll } from '~/components/base/drawer-scroll'
 import { InstallApp } from '~/components/base/install-app'
@@ -34,6 +35,7 @@ import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { TMenu } from '~/lib/types/common'
 import { lockSession } from '~/lib/utils/encryption-session'
+import { tallScreen } from '~/lib/utils/split-view'
 
 import {
   aboutMenus,
@@ -55,6 +57,7 @@ export const AccountSheet = (properties: {
   const { notifications, onSignOut } = properties
   const { t } = useTranslation()
   const { pathname } = useLocation()
+  const isTall = useMediaQuery(tallScreen)
   const { data: userData } = useUserData()
   const encryption = useEncryptionSession()
   const { data: staff } = useGetStaff()
@@ -152,7 +155,7 @@ export const AccountSheet = (properties: {
               aria-label={t('navigation.userMenu')}
               className="grid gap-1"
             >
-              {menuLink(splitMenu(t, pathname))}
+              {menuLink(splitMenu(t, pathname, isTall, userData))}
               {userMenus(t).map((menu) => menuLink(menu))}
               {staffMenus(t, staff).map((menu) => menuLink(menu))}
               <InstallApp>

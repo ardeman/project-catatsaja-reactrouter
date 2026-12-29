@@ -23,8 +23,8 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
-          en: 'Work on two things at once with Split view, in the menu (on a phone, in the account menu): a note beside a finance book, for example. Side by side on a wide screen, one above the other on a tall one. Drag the line between them to resize; it catches at a quarter, a third and a half.',
-          id: 'Kerjakan dua hal sekaligus dengan Layar terbagi di menu (di ponsel, di menu akun): misalnya catatan di samping buku keuangan. Berdampingan di layar lebar, atas-bawah di layar tinggi. Geser garis di antaranya untuk mengubah ukuran; garisnya menempel di seperempat, sepertiga, dan setengah.',
+          en: 'Work on two things at once with Split view, in the menu (on a phone, in the account menu): a note beside a finance book, for example. It opens with the page you are on and your start page; Settings and the rest of the account menu open in the pane with that menu. Side by side on a wide screen, one above the other on a tall one. Drag the line between them to resize; it catches at a quarter, a third and a half.',
+          id: 'Kerjakan dua hal sekaligus dengan Layar terbagi di menu (di ponsel, di menu akun): misalnya catatan di samping buku keuangan. Yang terbuka adalah halaman yang sedang dibuka dan halaman awal pilihanmu; Pengaturan dan isi menu akun lainnya terbuka di panel yang memuat menu itu. Berdampingan di layar lebar, atas-bawah di layar tinggi. Geser garis di antaranya untuk mengubah ukuran; garisnya menempel di seperempat, sepertiga, dan setengah.',
         },
       },
       {

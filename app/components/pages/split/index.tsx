@@ -3,14 +3,20 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useEventListener, useMediaQuery } from 'usehooks-ts'
 
+import { navPages, readStartPage } from '~/lib/constants/navigation'
 import { useDocumentTitle } from '~/lib/hooks/use-document-title'
 import { cn } from '~/lib/utils/shadcn'
 import {
+  isPanePath,
+  leaveSplit,
+  menuSide,
+  otherPageName,
   pageOfPath,
   sendSplitMessage,
   splitFrameName,
   TSplitMessage,
   splitSides,
+  tallScreen,
   toPanePath,
   TSplitSide,
   withoutCreate,
@@ -28,31 +34,47 @@ export const SplitPage = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParameters, setSearchParameters] = useSearchParams()
-  const isTall = useMediaQuery('(orientation: portrait)')
+  const isTall = useMediaQuery(tallScreen)
   const container = useRef<HTMLDivElement>(null)
   const frames = useRef<Record<TSplitSide, HTMLIFrameElement | null>>({
     first: null,
     second: null,
   })
-  const [paths, setPaths] = useState(() => ({
-    first: toPanePath(searchParameters.get('first'), 'notes'),
-    second: toPanePath(searchParameters.get('second'), 'tasks'),
-  }))
+  const [paths, setPaths] = useState(() => {
+    const startPage = readStartPage()
+    const other = navPages.find((page) => page !== startPage) ?? 'tasks'
+    return {
+      first: toPanePath(searchParameters.get('first'), startPage),
+      second: toPanePath(searchParameters.get('second'), other),
+    }
+  })
   // The newest paths, for two panes reporting before the next render.
   const latestPaths = useRef(paths)
   // A frame's address is set once; from then on the pane moves by itself.
   const [sources] = useState(paths)
   const [ratio, setRatio] = useSplitRatio()
   const [isDragging, setIsDragging] = useState(false)
-  const { markReady, markLeft, isLeaving } = useLeavePanes(frames)
+  const open = (side: TSplitSide, path: string) => {
+    const target = frames.current[side]?.contentWindow
+    if (target) sendSplitMessage(target, { kind: 'split-open', path })
+  }
+
+  // What the menu links to opens in the pane under it.
+  const { markReady, markLeft, isLeaving } = useLeavePanes(frames, (path) =>
+    open(menuSide(isTall), path),
+  )
   const [titles, setTitles] = useState<Partial<Record<TSplitSide, string>>>({})
   // "Trip plan | Tasks"; a pane still loading goes by its page's name.
   useDocumentTitle(
     splitSides
-      .map(
-        (side) =>
-          titles[side] ?? t(`navigation.${pageOfPath(paths[side]) ?? 'notes'}`),
-      )
+      .map((side) => {
+        // Not every other page reports a title, so these go by their name.
+        const other = otherPageName(paths[side])
+        return other
+          ? t(`navigation.${other}`)
+          : (titles[side] ??
+              t(`navigation.${pageOfPath(paths[side]) ?? 'notes'}`))
+      })
       .join(' | '),
   )
 
@@ -71,7 +93,7 @@ export const SplitPage = () => {
     if (event.data.kind !== 'split-path') return
     markReady(side)
     const { path } = event.data
-    if (isLeaving() || !pageOfPath(path) || latestPaths.current[side] === path)
+    if (isLeaving() || !isPanePath(path) || latestPaths.current[side] === path)
       return
     latestPaths.current = { ...latestPaths.current, [side]: path }
     setPaths(latestPaths.current)
@@ -79,13 +101,10 @@ export const SplitPage = () => {
     setSearchParameters(latestPaths.current, { replace: true })
   })
 
-  const open = (side: TSplitSide, path: string) => {
-    const target = frames.current[side]?.contentWindow
-    if (target) sendSplitMessage(target, { kind: 'split-open', path })
-  }
-
   const close = (side: TSplitSide) =>
-    navigate(withoutCreate(paths[side === 'first' ? 'second' : 'first']))
+    navigate(withoutCreate(paths[side === 'first' ? 'second' : 'first']), {
+      state: leaveSplit,
+    })
 
   return (
     <div
@@ -113,7 +132,7 @@ export const SplitPage = () => {
           >
             <PaneBar
               path={paths[side]}
-              isCorner={side === (isTall ? 'first' : 'second')}
+              isCorner={side === menuSide(isTall)}
               hasSearchShortcut={side === 'first'}
               onOpen={(path) => open(side, path)}
               onClose={() => close(side)}

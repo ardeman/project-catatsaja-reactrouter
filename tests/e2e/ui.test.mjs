@@ -1634,12 +1634,9 @@ test('deleting the account asks for the password and signs out', async () => {
 for (const encrypted of [false, true]) {
   test(`split view follows the screen’s shape and saves both panes on closing (${encrypted ? 'encrypted' : 'plain'})`, async () => {
     const { page, context } = await newDevice(browser)
+    const email = `split-${encrypted}-${Date.now()}@example.com`
     try {
-      await signUp(
-        page,
-        'Split tester',
-        `split-${encrypted}-${Date.now()}@example.com`,
-      )
+      await signUp(page, 'Split tester', email)
       if (encrypted) await setUpEncryption(page, 'split passphrase 1')
       else await skipEncryptionSetup(page)
       const id = await createNote(page, 'Trip plan')
@@ -1665,6 +1662,30 @@ for (const encrypted of [false, true]) {
       await page.getByRole('button', { name: 'Account menu' }).click()
       await page.getByRole('menuitem', { name: 'Settings' }).waitFor()
       await page.keyboard.press('Escape')
+
+      // What the menu links to opens in the pane under it, a public page too.
+      const inMenuPane = async (item, path) => {
+        await page.getByRole('button', { name: 'Account menu' }).click()
+        await page.getByRole('menuitem', { name: item, exact: true }).click()
+        await page.waitForURL(
+          (url) =>
+            url.pathname === '/split' &&
+            url.searchParams.get('first') === `/notes/${id}` &&
+            url.searchParams.get('second') === path,
+        )
+      }
+      const openedPane = page.getByRole('region', { name: 'Second pane' })
+      await inMenuPane('Settings', '/settings')
+      await second.getByRole('heading', { name: 'Settings' }).waitFor()
+      await inMenuPane('About', '/about')
+      await second.getByRole('heading', { level: 1 }).waitFor()
+      await page.waitForFunction(
+        () => document.title === 'Trip plan | About · Catat Saja',
+      )
+      await openedPane.getByRole('button', { name: 'Tasks' }).click()
+      await page.waitForURL(
+        (url) => url.searchParams.get('second') === '/tasks',
+      )
 
       const boxes = () =>
         Promise.all(
@@ -1765,6 +1786,41 @@ for (const encrypted of [false, true]) {
         .getByRole('link', { name: 'Packing list' })
         .first()
         .waitFor({ state: 'attached', timeout: 15_000 })
+
+      // The start page and menu order chosen in Settings decide what opens.
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const uid = await uidOf(email)
+      await dbPatch(`users/${uid}`, {
+        startPage: { stringValue: 'finances' },
+        navOrder: {
+          arrayValue: {
+            values: ['health', 'finances', 'notes', 'tasks'].map((name) => ({
+              stringValue: name,
+            })),
+          },
+        },
+      })
+      const opensWith = (panes) =>
+        page
+          .locator(`a[href="/split?${new URLSearchParams(panes)}"]`)
+          .first()
+          .waitFor({ timeout: 15_000 })
+      await opensWith({ first: '/notes', second: '/finances' })
+      await page.goto(`${APP}/settings`)
+      await opensWith({ first: '/finances', second: '/settings' })
+      await page.setViewportSize({ width: 800, height: 1200 })
+      await opensWith({ first: '/settings', second: '/finances' })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.goto(`${APP}/finances`)
+      await opensWith({ first: '/finances', second: '/health' })
+      await page.getByRole('link', { name: 'Split view' }).click()
+      await page.waitForURL(/\/split\?/)
+      const names = await page
+        .getByRole('region', { name: 'First pane' })
+        .getByRole('navigation')
+        .getByRole('button')
+        .allTextContents()
+      assert.deepEqual(names, ['Health', 'Finances', 'Notes', 'Tasks'])
     } finally {
       await context.close()
     }

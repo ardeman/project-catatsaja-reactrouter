@@ -20,6 +20,7 @@ import { readStartPage } from '~/lib/constants/navigation'
 import { useGetStaff } from '~/lib/hooks/use-get-staff'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { cn } from '~/lib/utils/shadcn'
+import { tallScreen } from '~/lib/utils/split-view'
 
 import { AccountMenu } from './account-menu'
 import {
@@ -45,12 +46,13 @@ export const SideMenu = (properties: TSideMenuProperties) => {
   const { notifications, onOpenPlus, onSignOut } = properties
   const { t } = useTranslation()
   const { pathname } = useLocation()
+  const isTall = useMediaQuery(tallScreen)
   const { data: userData } = useUserData()
   const { data: staff } = useGetStaff()
   const isWide = useMediaQuery('(min-width: 1024px)')
   const [isFolded, setIsFolded] = useLocalStorage(sideMenuStorageKey, false)
   const isCollapsed = !isWide || isFolded
-  const split = splitMenu(t, pathname)
+  const split = splitMenu(t, pathname, isTall, userData)
   const SplitIcon = split.icon
   const isSettings = pathname.split('/', 2)[1] === 'settings'
   const toggleLabel = t(

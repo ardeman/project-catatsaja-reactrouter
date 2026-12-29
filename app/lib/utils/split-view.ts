@@ -1,4 +1,4 @@
-import { navPages, TNavPage } from '~/lib/constants/navigation'
+import { navPages, orderNavPages, TNavPage } from '~/lib/constants/navigation'
 
 // Split view (`/split?first=…&second=…`) shows two pages of the app at once,
 // each in a frame of its own. This is what the page and its frames share.
@@ -34,19 +34,69 @@ export const sendSplitMessage = (target: Window, message: TSplitMessage) =>
 export const pageOfPath = (path: string) =>
   navPages.find((page) => page === path.split(/[/?#]/, 2)[1])
 
-// Only the main pages and their items open in a pane; the address can hold
-// anything.
+// The other pages a pane can show, from the account menu, with their name's
+// key under `navigation`.
+const otherPages = {
+  settings: 'settings',
+  referral: 'referral',
+  feedback: 'reportIssues',
+  trash: 'trash',
+  'find-account': 'admin',
+  'manage-site': 'owner',
+  about: 'about',
+  help: 'help',
+  changelog: 'changelog',
+  privacy: 'privacyPolicy',
+  terms: 'termsOfService',
+} as const
+
+export const otherPageName = (path: string) => {
+  const page = path.split(/[/?#]/, 2)[1]
+  return Object.hasOwn(otherPages, page)
+    ? otherPages[page as keyof typeof otherPages]
+    : undefined
+}
+
+// Whether a pane may show this path; the address can hold anything.
+export const isPanePath = (path: string) =>
+  path.startsWith('/') && !!(pageOfPath(path) ?? otherPageName(path))
+
 export const toPanePath = (path: string | null, fallback: TNavPage) =>
-  path?.startsWith('/') && pageOfPath(path) ? path : `/${fallback}`
+  path && isPanePath(path) ? path : `/${fallback}`
+
+// The panes are stacked on a tall screen.
+export const tallScreen = '(orientation: portrait)'
+
+// The pane with the notifications and the account menu above it, in the
+// screen's top right corner. What they link to opens there.
+export const menuSide = (isTall: boolean): TSplitSide =>
+  isTall ? 'first' : 'second'
+
+// Given to a navigation that closes split view instead of opening its page
+// in the menu's pane.
+export const leaveSplit = { leaveSplit: true }
 
 // The path to come back to: a new item is saved on leaving, so its empty
 // form would only open once more.
 export const withoutCreate = (path: string) =>
   path.replace(/\/create(?=$|[?#])/, '')
 
-// The address that opens split view with the current page first.
-export const splitLink = (pathname: string) => {
-  const first = withoutCreate(toPanePath(pathname, 'notes'))
-  const second = navPages.find((page) => page !== pageOfPath(first))
-  return `${splitPath}?${new URLSearchParams({ first, second: `/${second}` })}`
+// The address that opens split view: the current page first and the
+// person's start page beside it, or the next page in their menu when the
+// start page is already first. Settings and the like go to the menu's pane.
+export const splitLink = (
+  pathname: string,
+  startPage: TNavPage,
+  isTall: boolean,
+  order?: readonly string[],
+) => {
+  const current = withoutCreate(toPanePath(pathname, startPage))
+  const other = [startPage, ...orderNavPages(order)].find(
+    (page) => page !== pageOfPath(current),
+  )
+  const isCurrentFirst = !otherPageName(current) || menuSide(isTall) === 'first'
+  const panes = isCurrentFirst
+    ? { first: current, second: `/${other}` }
+    : { first: `/${other}`, second: current }
+  return `${splitPath}?${new URLSearchParams(panes)}`
 }
