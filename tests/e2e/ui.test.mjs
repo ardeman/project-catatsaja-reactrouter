@@ -1822,11 +1822,13 @@ for (const encrypted of [false, true]) {
       await opensWith({ first: '/finances', second: '/health' })
       await page.getByRole('link', { name: 'Split view' }).click()
       await page.waitForURL(/\/split\?/)
-      const names = await page
+      const pages = page
         .getByRole('region', { name: 'First pane' })
         .getByRole('navigation')
         .getByRole('button')
-        .allTextContents()
+      // The address changes before the page is drawn.
+      await pages.first().waitFor({ timeout: 15_000 })
+      const names = await pages.allTextContents()
       assert.deepEqual(names, ['Health', 'Finances', 'Notes', 'Tasks'])
     } finally {
       await context.close()
