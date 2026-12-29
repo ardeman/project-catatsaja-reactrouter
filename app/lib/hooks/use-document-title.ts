@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
 import { appName } from '~/lib/constants/metadata'
+import { isSplitPane, sendSplitMessage } from '~/lib/utils/split-view'
 
 // The open item's title in the browser tab ("Weekly plan · Catat Saja"),
 // following what is typed; the page's own title comes back on leaving.
@@ -13,6 +14,9 @@ export const useDocumentTitle = (title: string | undefined) => {
 
   useEffect(() => {
     if (!text) return
+    // The tab shows the title of the page around the panes, made of theirs.
+    if (isSplitPane())
+      sendSplitMessage(window.parent, { kind: 'split-title', title: text })
     const node = document.querySelector('title')?.firstChild
     if (!(node instanceof Text)) return
     const previous = node.data

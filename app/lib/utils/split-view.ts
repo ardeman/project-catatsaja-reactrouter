@@ -17,6 +17,8 @@ export type TSplitMessage =
   // everything typed kept.
   | { kind: 'split-path'; path: string }
   | { kind: 'split-left' }
+  // From a pane: its page's title, for the browser tab.
+  | { kind: 'split-title'; title: string }
   // To a pane: open this page, and close the page.
   | { kind: 'split-open'; path: string }
   | { kind: 'split-leave' }

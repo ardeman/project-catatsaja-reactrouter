@@ -45,7 +45,16 @@ export const SplitPage = () => {
   const [ratio, setRatio] = useSplitRatio()
   const [isDragging, setIsDragging] = useState(false)
   const { markReady, markLeft, isLeaving } = useLeavePanes(frames)
-  useDocumentTitle(t('navigation.split'))
+  const [titles, setTitles] = useState<Partial<Record<TSplitSide, string>>>({})
+  // "Trip plan | Tasks"; a pane still loading goes by its page's name.
+  useDocumentTitle(
+    splitSides
+      .map(
+        (side) =>
+          titles[side] ?? t(`navigation.${pageOfPath(paths[side]) ?? 'notes'}`),
+      )
+      .join(' | '),
+  )
 
   useEventListener('message', (event: MessageEvent<TSplitMessage>) => {
     if (event.origin !== location.origin) return
@@ -54,6 +63,11 @@ export const SplitPage = () => {
     )
     if (!side) return
     if (event.data.kind === 'split-left') markLeft(side)
+    else if (event.data.kind === 'split-title') {
+      const { title } = event.data
+      setTitles((current) => ({ ...current, [side]: title }))
+      return
+    }
     if (event.data.kind !== 'split-path') return
     markReady(side)
     const { path } = event.data

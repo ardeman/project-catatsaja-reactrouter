@@ -1674,7 +1674,12 @@ for (const encrypted of [false, true]) {
         )
       const [left, right] = await boxes()
       assert.ok(right.x >= left.x + left.width, 'side by side when wide')
+      // The tab names both panes, and follows what is typed.
+      const hasTitle = (title) =>
+        page.waitForFunction((text) => document.title === text, title)
+      await hasTitle('Trip plan | Tasks · Catat Saja')
       await noteTitle.fill('Trip plan, unsaved')
+      await hasTitle('Trip plan, unsaved | Tasks · Catat Saja')
       if (process.env.SPLIT_SHOTS)
         await page.screenshot({
           path: `${process.env.SPLIT_SHOTS}/wide-${encrypted}.png`,
@@ -1717,6 +1722,7 @@ for (const encrypted of [false, true]) {
       await page.waitForURL((url) =>
         url.searchParams.get('second')?.startsWith('/finances'),
       )
+      await hasTitle('Trip plan, unsaved | Finances · Catat Saja')
       // A pane's search opens the result in that pane.
       await pane.getByRole('button', { name: 'Search', exact: true }).click()
       await page.getByRole('combobox', { name: 'Search' }).fill('Trip')
@@ -1740,6 +1746,7 @@ for (const encrypted of [false, true]) {
           document.querySelector('textarea[name=title]')?.value ===
           'Trip plan, final',
       )
+      await hasTitle('Trip plan, final · Catat Saja')
       await page.goto(`${APP}/notes`)
       await page
         .getByRole('link', { name: 'Packing list' })
