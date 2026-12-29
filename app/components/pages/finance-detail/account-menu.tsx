@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   EllipsisVertical,
   GripVertical,
+  History,
   Trash,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +19,9 @@ type TProperties = {
   name: string
   canMove: boolean
   canArrange: boolean
+  // Read-only people only see the history.
+  isReadOnly: boolean
+  onHistory: () => void
   onMove: () => void
   onArrange: () => void
   onRemove: () => void
@@ -28,6 +32,8 @@ export const AccountMenu = ({
   name,
   canMove,
   canArrange,
+  isReadOnly,
+  onHistory,
   onMove,
   onArrange,
   onRemove,
@@ -55,6 +61,10 @@ export const AccountMenu = ({
         align="end"
         className="glass-surface"
       >
+        <DropdownMenuItem onSelect={onHistory}>
+          <History className="size-4" />
+          {t('finances.accounts.history.title')}
+        </DropdownMenuItem>
         {canMove && (
           <DropdownMenuItem onSelect={onMove}>
             <ArrowLeftRight className="size-4" />
@@ -67,13 +77,15 @@ export const AccountMenu = ({
             {t('finances.accounts.arrangeAction')}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
-          onSelect={onRemove}
-        >
-          <Trash className="size-4" />
-          {t('finances.accounts.remove')}
-        </DropdownMenuItem>
+        {!isReadOnly && (
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onSelect={onRemove}
+          >
+            <Trash className="size-4" />
+            {t('finances.accounts.remove')}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

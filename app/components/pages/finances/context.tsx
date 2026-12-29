@@ -144,10 +144,14 @@ const FinanceProvider = (properties: PropsWithChildren) => {
               accountIds.get(entry.account ?? ''),
             ),
           ),
-          accounts: normalizeAccounts(accounts).map((account) => ({
-            ...account,
-            id: accountIds.get(account.id) ?? crypto.randomUUID(),
-          })),
+          accounts: normalizeAccounts(accounts).map(
+            // Its history starts over.
+            ({ id, name, balance }) => ({
+              id: accountIds.get(id) ?? crypto.randomUUID(),
+              name,
+              balance,
+            }),
+          ),
         },
         t('finances.toast.duplicated'),
       )

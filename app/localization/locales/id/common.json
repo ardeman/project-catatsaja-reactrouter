@@ -672,6 +672,24 @@
         "submit": "Pindahkan",
         "unnamed": "Akun {{number}}",
         "sameAccount": "Pilih akun yang berbeda."
+      },
+      "history": {
+        "title": "Riwayat saldo",
+        "titleFor": "Riwayat saldo: {{name}}",
+        "description": "{{count}} perubahan terakhir, dari yang terbaru, masing-masing dengan saldo sesudahnya.",
+        "empty": "Belum ada perubahan. Mulai sekarang, setiap perubahan saldo ini muncul di sini.",
+        "balance": "Saldo sesudahnya:",
+        "removedAccount": "akun yang sudah dihapus",
+        "cause": {
+          "added": "Entri ditambahkan",
+          "changed": "Entri diubah",
+          "deleted": "Entri dihapus",
+          "movedIn": "Entri dipindah ke akun ini",
+          "movedOut": "Entri dipindah dari akun ini",
+          "sent": "Dipindahkan ke {{name}}",
+          "received": "Dipindahkan dari {{name}}",
+          "typed": "Diketik langsung"
+        }
       }
     },
     "entry": {
@@ -1080,7 +1098,7 @@
         "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, buku meminta kamu menambah atau melewatinya. Catatan itu juga muncul di lonceng, dan notifikasi dikirim pukul 09.00 hari itu jika perangkat ini menyalakan notifikasi.",
         "Kategori disarankan dari entri kamu sebelumnya, dihitung di perangkatmu. Kamu selalu bisa mengubahnya.",
         "Entri bisa memakai mata uang lain: kursnya ikut tersimpan, jadi total buku tidak berubah. Atur mata uang dan kurs di Pengaturan → Mata uang.",
-        "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku. Pilih akun di entri dan saldonya berubah sendiri; mengubah atau menghapus entrinya ikut membetulkan saldo itu. Buka menu sebuah akun untuk memindahkan uang ke akun lain, mengatur urutan, atau menghapusnya. Menghapus selalu minta konfirmasi dulu. Di Pindahkan uang, Tukar akun menukar Dari dan Ke. Memindahkan uang mengubah kedua saldo; pemasukan dan pengeluaran buku tetap sama.",
+        "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku. Pilih akun di entri dan saldonya berubah sendiri; mengubah atau menghapus entrinya ikut membetulkan saldo itu. Buka menu sebuah akun untuk melihat riwayat saldonya (penyebab perubahan, waktunya, dan saldo sesudahnya), memindahkan uang ke akun lain, mengatur urutan, atau menghapusnya. Menghapus selalu minta konfirmasi dulu. Di Pindahkan uang, Tukar akun menukar Dari dan Ke. Memindahkan uang mengubah kedua saldo; pemasukan dan pengeluaran buku tetap sama.",
         "Saring entri menurut jenis, kategori, dan periode. Beralih ke Analisis untuk arus kas, saldo dari waktu ke waktu, dan pengeluaran per kategori, dalam bentuk grafik atau tabel, lalu bandingkan dengan periode sebelumnya atau setahun sebelumnya.",
         "Dengan Plus (punyamu, atau milik pemilik buku): kelompok kategori, anggaran, target tabungan, dan kata kunci. Kamu bisa menyalinnya dari buku lain.",
         "Buka menu AI lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu. Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Kamu memeriksanya sebelum ditambahkan."

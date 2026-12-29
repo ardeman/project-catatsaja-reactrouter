@@ -23,6 +23,25 @@ export type TFinanceEntryForm = z.input<ReturnType<typeof entrySchema>>
 
 export type TFinanceCurrency = TFinanceEntry['currency']
 
+// One change of an account's balance (`account-entries.ts`).
+type TBalanceRecord = {
+  at: number
+  change: number
+  balance: number
+  cause:
+    | 'added'
+    | 'changed'
+    | 'deleted'
+    | 'movedIn'
+    | 'movedOut'
+    | 'sent'
+    | 'received'
+    | 'typed'
+  description?: string
+  category?: string
+  account?: string
+}
+
 // What someone actually holds in a wallet or bank account, in the book's
 // currency, to check the book's balance against. A balance not entered yet
 // is null, so it stays empty instead of turning into 0 once saved.
@@ -30,6 +49,8 @@ export type TFinanceAccount = {
   id: string
   name: string
   balance: number | null
+  // Its balance's changes, oldest first. Missing until the first one.
+  history?: TBalanceRecord[]
 }
 
 export type TTransferForm = z.input<ReturnType<typeof transferSchema>>

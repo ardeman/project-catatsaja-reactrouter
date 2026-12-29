@@ -8,6 +8,7 @@ import { mkdir } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 
 import {
+  acceptInvitation,
   APP,
   createNote,
   dbGetWhen,
@@ -18,6 +19,7 @@ import {
   launch,
   newDevice,
   setUpEncryption,
+  shareWith,
   signIn,
   signUp,
   skipEncryptionSetup,
@@ -1093,6 +1095,175 @@ test('an account’s balance follows the entries linked to it', async () => {
     await expectBalances('100,000', '92,000')
   } finally {
     await context.close()
+  }
+})
+
+test('an account keeps the history of its balance, also for readers', async () => {
+  const owner = await newDevice(browser)
+  const reader = await newDevice(browser)
+  const stamp = Date.now()
+  const { page } = owner
+  try {
+    await signUp(page, 'History owner', `history-${stamp}@example.com`)
+    await skipEncryptionSetup(page)
+    await page.goto(`${APP}/finances/create`)
+    await page.locator('textarea[name=title]').fill('Household')
+    await page.getByRole('button', { name: 'Save' }).first().click()
+    await page.waitForURL(/\/finances\/(?!create)/, { timeout: 30_000 })
+    const url = page.url()
+
+    const form = page.locator('form')
+    const amount = page.locator('#finance-entry-amount')
+    // Opens an account's history, reads its rows and closes it again.
+    const rowsOf = async (device, name) => {
+      await device
+        .getByRole('button', { name: `Actions for ${name}`, exact: true })
+        .click()
+      await device.getByRole('menuitem', { name: 'Balance history' }).click()
+      const dialog = device.getByRole('dialog')
+      await dialog.getByText(`Balance history: ${name}`).waitFor()
+      const rows = await dialog.getByRole('listitem').allInnerTexts()
+      if (rows.length === 0) await dialog.getByText(/No changes yet/).waitFor()
+      await device.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      return rows
+    }
+    const expectRows = async (device, name, expected) => {
+      const rows = await rowsOf(device, name)
+      assert.equal(rows.length, expected.length, rows.join(' | '))
+      for (const [index, parts] of expected.entries())
+        for (const part of parts)
+          assert.ok(rows[index].includes(part), `${rows[index]} has ${part}`)
+    }
+
+    // Typed key by key, with a pause long enough to be saved in between: one
+    // change each.
+    for (const [index, name] of ['Cash', 'Bank'].entries()) {
+      await page.getByRole('button', { name: 'Add account' }).click()
+      await page.locator(`input[name="accounts.${index}.name"]`).fill(name)
+      const balance = page.locator(`input[name="accounts.${index}.balance"]`)
+      await balance.pressSequentially('100')
+      await page.waitForTimeout(1200)
+      await balance.pressSequentially('000')
+      await balance.blur()
+    }
+    const typed = ['Typed by hand', '+', '100,000']
+    await expectRows(page, 'Cash', [typed])
+
+    // An entry added, then changed.
+    await page.getByRole('button', { name: 'Add entry' }).click()
+    await page.locator('input[name=description]').fill('Parking')
+    await amount.fill('5000')
+    await form.getByRole('combobox', { name: 'Account' }).click()
+    await page.getByRole('option', { name: 'Cash', exact: true }).click()
+    await form.getByRole('button', { name: 'Save' }).last().click()
+    await form.getByRole('button', { name: 'Cancel' }).click()
+    // A pause, so undo takes the change and the new entry as two steps.
+    await page.waitForTimeout(1000)
+    await page
+      .locator('[data-entry-id]')
+      .filter({ hasText: 'Parking' })
+      .locator('button')
+      .last()
+      .click()
+    await amount.fill('8000')
+    await form.getByRole('button', { name: 'Save' }).last().click()
+    await amount.waitFor({ state: 'hidden' })
+    const added = ['Entry added · Parking', '5,000', '95,000']
+    const changed = ['Entry changed · Parking', '3,000', '92,000']
+    await expectRows(page, 'Cash', [changed, added, typed])
+
+    // Undo takes the row away with the balance; redo brings both back.
+    await page.waitForTimeout(1000)
+    await page.getByRole('button', { name: 'Undo' }).first().click()
+    await expectRows(page, 'Cash', [added, typed])
+    await page.getByRole('button', { name: 'Redo' }).first().click()
+    await expectRows(page, 'Cash', [changed, added, typed])
+
+    // Money moved shows on both accounts.
+    await page.getByRole('button', { name: 'Actions for Bank' }).click()
+    await page.getByRole('menuitem', { name: 'Move money' }).click()
+    const move = page.getByRole('dialog')
+    await move.locator('input[name=amount]').fill('20000')
+    await move.getByRole('button', { name: 'Move', exact: true }).click()
+    await move.waitFor({ state: 'hidden' })
+    const received = ['Moved from Bank', '+', '20,000', '112,000']
+    const sent = ['Moved to Cash', '20,000', '80,000']
+    await expectRows(page, 'Bank', [sent, typed])
+
+    // Stored with the book.
+    await page.waitForTimeout(3000)
+    await page.reload()
+    await page.locator('[data-entry-id]').waitFor({ timeout: 30_000 })
+    await expectRows(page, 'Cash', [received, changed, added, typed])
+
+    // Someone who can only read sees the history, and nothing to change.
+    const email = `history-reader-${stamp}@example.com`
+    await signUp(reader.page, 'History reader', email)
+    await skipEncryptionSetup(reader.page)
+    await shareWith(page, email, 'Read only')
+    await page.keyboard.press('Escape')
+    await acceptInvitation(reader.page, 'Household', 'finances')
+    await reader.page.goto(url)
+    await reader.page
+      .getByRole('button', { name: 'Actions for Cash' })
+      .click({ timeout: 30_000 })
+    assert.deepEqual(await reader.page.getByRole('menuitem').allInnerTexts(), [
+      'Balance history',
+    ])
+    await reader.page.keyboard.press('Escape')
+    await reader.page.getByRole('menu').waitFor({ state: 'hidden' })
+    await expectRows(reader.page, 'Cash', [received, changed, added, typed])
+
+    // A balance typed and saved here follows one typed on another device, and
+    // the history has both.
+    const other = await newDevice(browser)
+    try {
+      const bankOn = (device) =>
+        device.locator('input[name="accounts.1.balance"]')
+      await bankOn(page).fill('90000')
+      await bankOn(page).blur()
+      await signIn(other.page, `history-${stamp}@example.com`)
+      await other.page.waitForURL(/\/notes/, { timeout: 30_000 })
+      await other.page.goto(url)
+      await other.page.waitForFunction(
+        () =>
+          document.querySelector('input[name="accounts.1.balance"]')?.value ===
+          '90,000',
+        undefined,
+        { timeout: 30_000 },
+      )
+      await bankOn(other.page).fill('95000')
+      await bankOn(other.page).blur()
+      await page.waitForFunction(
+        () =>
+          document.querySelector('input[name="accounts.1.balance"]')?.value ===
+          '95,000',
+        undefined,
+        { timeout: 15_000 },
+      )
+      const latest = [
+        ['Typed by hand', '+', '5,000', '95,000'],
+        ['Typed by hand', '+', '10,000', '90,000'],
+      ]
+      await expectRows(page, 'Bank', [...latest, sent, typed])
+    } finally {
+      await other.context.close()
+    }
+
+    // A copy of the book starts without a history.
+    await page.goto(`${APP}/finances`)
+    const card = page.getByRole('link', { name: 'Household', exact: true })
+    await card.waitFor({ state: 'attached', timeout: 30_000 })
+    await page.getByRole('button', { name: 'Duplicate' }).first().click()
+    const copy = page.getByRole('link', { name: 'Household (copy)' })
+    await copy.waitFor({ state: 'attached', timeout: 30_000 })
+    await page.goto(new URL(await copy.getAttribute('href'), APP).href)
+    await page.locator('[data-entry-id]').waitFor({ timeout: 30_000 })
+    await expectRows(page, 'Cash', [])
+  } finally {
+    await owner.context.close()
+    await reader.context.close()
   }
 })
 

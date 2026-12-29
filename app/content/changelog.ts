@@ -23,6 +23,13 @@ export const releases: TRelease[] = [
       {
         kind: 'new',
         text: {
+          en: 'Each account in a book now has a balance history: open the account’s menu to see every change from now on, when it happened, what caused it (an entry, money moved, or a balance typed by hand) and the balance after it.',
+          id: 'Setiap akun di buku kini punya riwayat saldo: buka menu akunnya untuk melihat setiap perubahan mulai sekarang, kapan terjadi, penyebabnya (entri, uang dipindahkan, atau saldo diketik langsung), dan saldo sesudahnya.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
           en: 'Choose the account an entry is paid from or received in, and that account’s balance updates by itself, also when you change or delete the entry.',
           id: 'Pilih akun yang dipakai untuk membayar atau menerima uang di sebuah entri, dan saldo akun itu berubah sendiri, juga saat entrinya diubah atau dihapus.',
         },
@@ -32,6 +39,13 @@ export const releases: TRelease[] = [
         text: {
           en: 'Entries now remember their amounts: open one to see each earlier amount, when it changed, and the calculation you typed, such as 10,000+11,900. An amount in another currency keeps its rate too.',
           id: 'Entri kini mengingat nominalnya: buka entrinya untuk melihat setiap nominal sebelumnya, kapan berubah, dan hitungan yang kamu ketik, seperti 10.000+11.900. Nominal dalam mata uang lain juga menyimpan kursnya.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          en: 'An account balance you typed no longer hides a newer one from another device.',
+          id: 'Saldo akun yang kamu ketik tidak lagi menutupi saldo yang lebih baru dari perangkat lain.',
         },
       },
     ],

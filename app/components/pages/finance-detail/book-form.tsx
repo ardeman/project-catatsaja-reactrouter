@@ -127,6 +127,25 @@ const dayBelowDock = () => {
   return below?.dataset.entryDate
 }
 
+// Accounts merge one by one, each balance with its history. A balance typed
+// here stays text after it is saved, which must not count as a change made
+// here, or it would hide (and later overwrite) one from another device.
+const mergeAccounts = (
+  base: TFinanceForm['accounts'] = [],
+  local: TFinanceForm['accounts'] = [],
+  remote: TFinanceForm['accounts'] = [],
+) => {
+  const asSaved = normalizeAccounts(local)
+  return mergeOrderedById(
+    base,
+    local.map((account, index) => {
+      const stored = base.find(({ id }) => id === account.id)
+      return stored && isSameJson(asSaved[index], stored) ? stored : account
+    }),
+    remote,
+  )
+}
+
 export const Form = (properties: TFormProperties) => {
   const { finance } = properties
   const bookFormId = useId()
@@ -220,7 +239,7 @@ export const Form = (properties: TFormProperties) => {
     stored,
     merge: {
       content: mergeById,
-      accounts: mergeOrderedById,
+      accounts: mergeAccounts,
       categoryGroups: mergeById,
       budgets: mergeById,
       goals: mergeById,

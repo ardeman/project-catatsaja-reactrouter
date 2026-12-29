@@ -16,14 +16,12 @@ import {
 import { Button } from '~/components/ui/button'
 import { useMoney } from '~/lib/hooks/use-money'
 import { TFinanceCurrency, TFinanceForm } from '~/lib/types/finance'
-import {
-  accountsDifference,
-  moveBetweenAccounts,
-  sumAccounts,
-} from '~/lib/utils/finance'
+import { moveBetweenAccounts, recordTyped } from '~/lib/utils/account-entries'
+import { accountsDifference, sumAccounts } from '~/lib/utils/finance'
 import { cn } from '~/lib/utils/shadcn'
 
 import { AccountMenu } from './account-menu'
+import { BalanceHistory } from './balance-history'
 import { MoveMoney } from './move-money'
 import { ReorderHandle, TAccountDrag } from './reorder-handle'
 
@@ -48,6 +46,11 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
   const [isMoveOpen, setIsMoveOpen] = useState(false)
   // The account whose menu opened Move money, so that account is the source.
   const [moveFrom, setMoveFrom] = useState<string>()
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const [historyId, setHistoryId] = useState<string>()
+  // The balance being typed, until its field is left: the time of its record
+  // in the history, so the whole typing counts as one change.
+  const typing = useRef<{ id: string; at: number }>(undefined)
   const [isArranging, setIsArranging] = useState(false)
   const [removing, setRemoving] = useState<{ id: string; name: string }>()
   const [dragPreview, setDragPreview] = useState<TAccountDrag>()
@@ -96,6 +99,18 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
       [...(getValues('accounts') ?? []), { id, name: '', balance: null }],
       { shouldDirty: true },
     )
+  }
+
+  const handleType = (index: number, value: string) => {
+    const account = getValues(`accounts.${index}`)
+    if (!account) return
+    const at = Date.now()
+    const history = recordTyped(account, value, book.maximumFractionDigits, {
+      at,
+      since: typing.current?.id === account.id ? typing.current.at : undefined,
+    })
+    typing.current = { id: account.id, at }
+    setValue(`accounts.${index}.history`, history, { shouldDirty: true })
   }
 
   const handleRemove = (id: string) => {
@@ -175,7 +190,12 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
 
         {accounts.length > 0 && (
           <>
-            <ul className="grid min-w-0 gap-1.5">
+            <ul
+              className="grid min-w-0 gap-1.5"
+              onBlur={() => {
+                typing.current = undefined
+              }}
+            >
               {accounts.map((account, index) => {
                 const isDragging = dragPreview?.source === index
                 const dropSide = drop?.index === index ? drop.side : undefined
@@ -189,9 +209,7 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
                       'motion-enter relative grid min-w-0 items-start gap-1.5 [&_input]:h-8 [&_input]:min-w-0 [&_input]:text-sm [&>*]:min-w-0',
                       arranging
                         ? 'grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[auto_minmax(0,1.35fr)_minmax(6.25rem,0.65fr)]'
-                        : isReadOnly
-                          ? 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,1.35fr)_minmax(6.25rem,0.65fr)]'
-                          : 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto] xl:grid-cols-[minmax(0,1.35fr)_minmax(6.25rem,0.65fr)_auto]',
+                        : 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto] xl:grid-cols-[minmax(0,1.35fr)_minmax(6.25rem,0.65fr)_auto]',
                       isDragging && 'opacity-50',
                       dropSide && 'bg-primary/5',
                     )}
@@ -239,9 +257,10 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
                       accessibleLabel={t('finances.accounts.balance.label')}
                       placeholder="0"
                       disabled={isReadOnly}
+                      onType={(value) => handleType(index, value)}
                       className="[&_input]:text-right [&_input]:tabular-nums"
                     />
-                    {!isReadOnly && !arranging && (
+                    {!arranging && (
                       <AccountMenu
                         name={
                           account.name ||
@@ -249,8 +268,13 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
                             number: index + 1,
                           })
                         }
-                        canMove={accounts.length > 1}
+                        canMove={!isReadOnly && accounts.length > 1}
                         canArrange={canArrange}
+                        isReadOnly={isReadOnly}
+                        onHistory={() => {
+                          setHistoryId(account.id)
+                          setIsHistoryOpen(true)
+                        }}
                         onMove={() => {
                           setMoveFrom(account.id)
                           setIsMoveOpen(true)
@@ -287,7 +311,7 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
                 // Line up with the name and balance columns, past the grip
                 // while arranging and past the account menu otherwise.
                 arranging && 'pl-9.5',
-                !isReadOnly && !arranging && 'pr-3.5',
+                !arranging && 'pr-3.5',
               )}
             >
               <dt className="text-xs text-muted-foreground">
@@ -340,6 +364,13 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
           </>
         )}
       </div>
+      <BalanceHistory
+        open={isHistoryOpen}
+        setOpen={setIsHistoryOpen}
+        accounts={accounts}
+        accountId={historyId}
+        book={book}
+      />
       {!isReadOnly && (
         <Modal
           open={removing !== undefined}

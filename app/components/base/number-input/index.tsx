@@ -53,6 +53,8 @@ type TProperties = {
   // Told the calculation behind each value before the form gets it;
   // undefined for a plain number or an unfinished calculation.
   onCalculation?: (calculation?: TCalculation) => void
+  // Told each value typed, as the form gets it, just before it does.
+  onType?: (value: string) => void
 }
 
 // "1234567.5" → "1,234,567.5" with the person's separators. A typed decimal
@@ -154,6 +156,7 @@ export const NumberInput = (properties: TProperties) => {
     calculatorKeyboard,
     fractionDigits,
     onCalculation,
+    onType,
   } = properties
   const { t } = useTranslation()
   const { control } = useFormContext()
@@ -244,6 +247,7 @@ export const NumberInput = (properties: TProperties) => {
                   ? undefined
                   : { expression, value: result },
               )
+              onType?.(next)
               field.onChange(next)
               return
             }
@@ -251,7 +255,9 @@ export const NumberInput = (properties: TProperties) => {
           setDraft(undefined)
           pendingCaret.current = caretOf(input, false)
           onCalculation?.()
-          field.onChange(parse(input.value, thousand, decimal))
+          const next = parse(input.value, thousand, decimal)
+          onType?.(next)
+          field.onChange(next)
         }
 
         return (
