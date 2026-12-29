@@ -30,8 +30,8 @@ import { cn } from '~/lib/utils/shadcn'
 
 import { aboutMenus, isExternal, staffMenus, userMenus } from './constant'
 
-const MenuLink = (properties: { menu: TMenu }) => {
-  const { menu } = properties
+const MenuLink = (properties: { menu: TMenu; isNewTab?: boolean }) => {
+  const { menu, isNewTab = isExternal(menu.href) } = properties
   const Icon = menu.icon
   return (
     <DropdownMenuItem
@@ -40,12 +40,12 @@ const MenuLink = (properties: { menu: TMenu }) => {
     >
       <Link
         to={menu.href}
-        rel={isExternal(menu.href) ? 'noopener noreferrer' : undefined}
-        target={isExternal(menu.href) ? '_blank' : undefined}
+        rel={isNewTab ? 'noopener noreferrer' : undefined}
+        target={isNewTab ? '_blank' : undefined}
       >
         {Icon && <Icon className="size-4 text-muted-foreground" />}
         {menu.name}
-        {isExternal(menu.href) && (
+        {isNewTab && (
           <ExternalLink className="ml-auto size-3.5 text-muted-foreground" />
         )}
       </Link>
@@ -58,7 +58,8 @@ type TAccountMenuProperties = {
   // Toward the page, away from the screen's edge.
   side: 'left' | 'right' | 'bottom'
   className?: string
-  // Without the side menu around it: also Settings and the staff pages.
+  // In split view, without the side menu around it: also Settings and the
+  // staff pages, and the public pages in a new tab.
   hasAllPages?: boolean
   onOpenPlus: () => void
   onSignOut: () => void
@@ -178,6 +179,8 @@ export const AccountMenu = (properties: TAccountMenuProperties) => {
             <MenuLink
               key={menu.href}
               menu={menu}
+              // Split view stays open behind it.
+              isNewTab={hasAllPages}
             />
           ),
         )}

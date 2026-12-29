@@ -35,7 +35,8 @@ export const pageOfPath = (path: string) =>
   navPages.find((page) => page === path.split(/[/?#]/, 2)[1])
 
 // The other pages a pane can show, from the account menu, with their name's
-// key under `navigation`.
+// key under `navigation`. The public pages (About, Changelog) aren't part of
+// the app itself: split view opens them in a new tab.
 const otherPages = {
   settings: 'settings',
   referral: 'referral',
@@ -43,11 +44,6 @@ const otherPages = {
   trash: 'trash',
   'find-account': 'admin',
   'manage-site': 'owner',
-  about: 'about',
-  help: 'help',
-  changelog: 'changelog',
-  privacy: 'privacyPolicy',
-  terms: 'termsOfService',
 } as const
 
 export const otherPageName = (path: string) => {

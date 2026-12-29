@@ -1,7 +1,7 @@
 import { Bell, BellRing, LockKeyhole, RefreshCw, Sparkles } from 'lucide-react'
 import { ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { InvitationItem } from '~/components/layouts/invitations'
 import { Button } from '~/components/ui/button'
@@ -23,6 +23,7 @@ import { useSyncReminderPush } from '~/lib/hooks/use-sync-reminder-push'
 import { useSyncTaskPush } from '~/lib/hooks/use-sync-task-push'
 import { useUpdateSeenRelease } from '~/lib/hooks/use-update-seen-release'
 import { cn } from '~/lib/utils/shadcn'
+import { splitPath } from '~/lib/utils/split-view'
 
 const Section = ({
   title,
@@ -141,6 +142,7 @@ export const NotificationList = (properties: {
   } = properties
   const { t, i18n } = useTranslation()
   const language = i18n.language === 'id' ? 'id' : 'en'
+  const isSplit = useLocation().pathname === splitPath
 
   return (
     <>
@@ -205,6 +207,9 @@ export const NotificationList = (properties: {
               >
                 <Link
                   to={`/changelog#release-${latestRelease}`}
+                  // A public page: split view stays open behind it.
+                  target={isSplit ? '_blank' : undefined}
+                  rel={isSplit ? 'noopener noreferrer' : undefined}
                   onClick={() => {
                     dismissReleases()
                     close()

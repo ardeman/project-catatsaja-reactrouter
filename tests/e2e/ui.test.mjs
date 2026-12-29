@@ -1663,7 +1663,7 @@ for (const encrypted of [false, true]) {
       await page.getByRole('menuitem', { name: 'Settings' }).waitFor()
       await page.keyboard.press('Escape')
 
-      // What the menu links to opens in the pane under it, a public page too.
+      // What the menu links to opens in the pane under it.
       const inMenuPane = async (item, path) => {
         await page.getByRole('button', { name: 'Account menu' }).click()
         await page.getByRole('menuitem', { name: item, exact: true }).click()
@@ -1677,11 +1677,18 @@ for (const encrypted of [false, true]) {
       const openedPane = page.getByRole('region', { name: 'Second pane' })
       await inMenuPane('Settings', '/settings')
       await second.getByRole('heading', { name: 'Settings' }).waitFor()
-      await inMenuPane('About', '/about')
-      await second.getByRole('heading', { level: 1 }).waitFor()
       await page.waitForFunction(
-        () => document.title === 'Trip plan | About · Catat Saja',
+        () => document.title === 'Trip plan | Settings · Catat Saja',
       )
+      // The public pages aren't part of the app: a new tab, panes kept.
+      await page.getByRole('button', { name: 'Account menu' }).click()
+      const [aboutTab] = await Promise.all([
+        context.waitForEvent('page'),
+        page.getByRole('menuitem', { name: 'About', exact: true }).click(),
+      ])
+      await aboutTab.waitForURL(`${APP}/about`)
+      await aboutTab.close()
+      assert.equal(new URL(page.url()).searchParams.get('second'), '/settings')
       await openedPane.getByRole('button', { name: 'Tasks' }).click()
       await page.waitForURL(
         (url) => url.searchParams.get('second') === '/tasks',
