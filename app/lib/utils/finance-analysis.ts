@@ -329,7 +329,10 @@ export const bookSummary = (entries: TFinanceEntry[]): TFinanceSummary => {
     income,
     expense,
     spending: totalsByCategory(entries, 'expense'),
-    recent: newestFirst(entries).slice(0, recentInSummary),
+    // Without the history of their amounts, which only the open book shows.
+    recent: newestFirst(entries)
+      .slice(0, recentInSummary)
+      .map(({ amounts: _amounts, ...entry }) => entry),
     descriptions: uniqueDescriptions(entries),
   }
 }

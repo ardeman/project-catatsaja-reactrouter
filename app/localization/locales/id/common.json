@@ -675,6 +675,10 @@
       "add": "Tambah entri",
       "edit": "Ubah entri",
       "delete": "Hapus entri",
+      "amounts": {
+        "label": "Riwayat nominal",
+        "earlier": "Nominal sebelumnya"
+      },
       "empty": "Belum ada entri. Tambahkan pemasukan atau pengeluaran pertamamu."
     },
     "addCurrency": {
@@ -1067,7 +1071,7 @@
       "description": "Buat buku untuk sebulan, perjalanan, atau proyek, berisi pemasukan, pengeluaran, dan saldonya.",
       "steps": [
         "Di halaman Keuangan, pilih Buku baru dan tentukan mata uang buku.",
-        "Pilih Tambah entri untuk setiap pemasukan atau pengeluaran: deskripsi, jumlah, kuantitas, kategori, dan tanggal. Kolom jumlah menerima hitungan seperti 25000+12000. Kalkulator di bilah ikon juga bisa menghitung jumlah. Menghapus entri selalu minta konfirmasi dulu, dan urungkan serta ulangi di buku mencakup yang kamu ubah atau hapus.",
+        "Pilih Tambah entri untuk setiap pemasukan atau pengeluaran: deskripsi, jumlah, kuantitas, kategori, dan tanggal. Kolom jumlah menerima hitungan seperti 25000+12000. Buka sebuah entri untuk melihat riwayat nominalnya: nominal sebelumnya, hitungan yang diketik, dan kurs yang dipakai. Kalkulator di bilah ikon juga bisa menghitung jumlah. Menghapus entri selalu minta konfirmasi dulu, dan urungkan serta ulangi di buku mencakup yang kamu ubah atau hapus.",
         "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, buku meminta kamu menambah atau melewatinya. Catatan itu juga muncul di lonceng, dan notifikasi dikirim pukul 09.00 hari itu jika perangkat ini menyalakan notifikasi.",
         "Kategori disarankan dari entri kamu sebelumnya, dihitung di perangkatmu. Kamu selalu bisa mengubahnya.",
         "Entri bisa memakai mata uang lain: kursnya ikut tersimpan, jadi total buku tidak berubah. Atur mata uang dan kurs di Pengaturan → Mata uang.",

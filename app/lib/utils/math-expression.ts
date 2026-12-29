@@ -26,6 +26,32 @@ export const normalizeExpression = (
   return cleaned.replaceAll(decimal, '.')
 }
 
+const SYMBOLS: Record<string, string> = { '*': '×', '/': '÷', '-': '−' }
+
+// A normalized expression's numbers with the person's separators.
+export const formatNumbers = (
+  normalized: string,
+  thousand: string,
+  decimal: string,
+) =>
+  normalized.replaceAll(/\d+(?:\.\d*)?/g, (number) => {
+    const [integer, fraction] = number.split('.', 2)
+    const grouped = integer.replaceAll(/\B(?=(\d{3})+(?!\d))/g, () => thousand)
+    return fraction === undefined ? grouped : `${grouped}${decimal}${fraction}`
+  })
+
+// The same, with × ÷ − for the operators.
+export const formatExpression = (
+  normalized: string,
+  thousand: string,
+  decimal: string,
+) =>
+  formatNumbers(
+    normalized.replaceAll(/[*/-]/g, (operator) => SYMBOLS[operator]),
+    thousand,
+    decimal,
+  )
+
 export const isExpression = (normalized: string) => OPERATOR.test(normalized)
 
 // The value, rounded to 12 significant digits to drop float noise

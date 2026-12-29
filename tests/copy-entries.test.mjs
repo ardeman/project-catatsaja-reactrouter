@@ -29,8 +29,8 @@ const copy = (item, options = {}) =>
   })[0]
 
 describe('copying entries', () => {
-  test('keeps everything but the id and the savings goal', () => {
-    const original = entry({ goal: 'holiday' })
+  test('keeps everything but the id, the savings goal and the amount history', () => {
+    const original = entry({ goal: 'holiday', amounts: [{ amount: 1 }] })
     assert.deepEqual(copy(original), entry({ id: 'copy' }))
     assert.equal(original.goal, 'holiday', 'the original is untouched')
   })

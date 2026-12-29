@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { BanknoteArrowDown, BanknoteArrowUp, Plus, Repeat } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { SyntheticEvent, useEffect, useRef, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -9,7 +9,7 @@ import { CategoryIcon } from '~/components/base/category-icon'
 import { ConfirmDelete } from '~/components/base/confirm-delete'
 import { DatePicker } from '~/components/base/date-picker'
 import { Input } from '~/components/base/input'
-import { NumberInput } from '~/components/base/number-input'
+import { NumberInput, TCalculation } from '~/components/base/number-input'
 import {
   Select,
   SelectContent,
@@ -29,6 +29,7 @@ import {
   TFinanceEntryForm,
 } from '~/lib/types/finance'
 import { TCurrency } from '~/lib/types/settings'
+import { recordAmount } from '~/lib/utils/amount-history'
 import { suggestCategory } from '~/lib/utils/category-classifier'
 import { clearDraft, readDraft, writeDraft } from '~/lib/utils/drafts'
 import {
@@ -46,6 +47,7 @@ import { cn } from '~/lib/utils/shadcn'
 import { entrySchema } from '~/lib/validations/finance'
 
 import { AddCurrency } from './add-currency'
+import { AmountHistory } from './amount-history'
 import { ConvertedTotal } from './converted-total'
 import { EditableValue } from './editable-value'
 import { GoalPicker } from './goal-picker'
@@ -119,6 +121,9 @@ export const EntryForm = (properties: TEntryFormProperties) => {
   // Choices the person made themselves; suggestions never override them.
   const isCategoryChosen = useRef(false)
   const isTypeChosen = useRef(false)
+  // The calculation typed for the amount, for the entry's history. It counts
+  // only while the amount is still its result.
+  const calculation = useRef<TCalculation>(undefined)
   const [isSuggested, setIsSuggested] = useState(false)
   const [isAddingCurrency, setIsAddingCurrency] = useState(false)
   const [savedCount, setSavedCount] = useState(0)
@@ -145,13 +150,17 @@ export const EntryForm = (properties: TEntryFormProperties) => {
     // what was typed and not saved last time.
     const draft =
       !entry && draftKey
-        ? readDraft<Partial<TFinanceEntryForm>>(draftKey)
+        ? readDraft<
+            Partial<TFinanceEntryForm> & { calculation?: TCalculation }
+          >(draftKey)
         : undefined
+    const { calculation: draftCalculation, ...draftValues } = draft ?? {}
+    calculation.current = draftCalculation
     reset(
       entry ?? {
         ...empty,
         category: lastCategory('expense', pastEntries) ?? '',
-        ...draft,
+        ...draftValues,
         id: newEntryId(),
       },
     )
@@ -169,7 +178,12 @@ export const EntryForm = (properties: TEntryFormProperties) => {
         const hasContent =
           String(values.description ?? '').trim() !== '' ||
           String(values.amount ?? '').trim() !== ''
-        if (hasContent) writeDraft(draftKey, values, isPrivate)
+        if (hasContent)
+          writeDraft(
+            draftKey,
+            { ...values, calculation: calculation.current },
+            isPrivate,
+          )
         else clearDraft(draftKey)
       },
     })
@@ -301,34 +315,53 @@ export const EntryForm = (properties: TEntryFormProperties) => {
     if (editingFields.rate) setFocus('rate')
   }, [editingFields.rate, setFocus])
 
-  const onSubmit = handleSubmit(
-    (data) => {
-      onSave(linkGoal(data, data.goal))
-      if (isRepeating && !isEditing) onRepeat?.(data)
-      setIsRepeating(false)
-      if (draftKey && !isEditing) clearDraft(draftKey)
-      if (isEditing) {
-        onClose()
-        return
-      }
-      // Keep the date, currency, rate, type and category for quick batch entry.
-      reset({
-        ...data,
-        goal: undefined,
-        id: newEntryId(),
-        amount: '',
-        quantity: 1,
-        description: '',
-      })
-      setIsSuggested(false)
-      setEditingFields({ currency: false, rate: false })
-      setSavedCount((count) => count + 1)
-      setFocusRequest((count) => count + 1)
-    },
-    (errors) => {
-      if (errors.rate) setEditingFields((fields) => ({ ...fields, rate: true }))
-    },
-  )
+  // Handled on submit, not while rendering: it reads the calculation's ref
+  // and the time.
+  const onSubmit = (event: SyntheticEvent) =>
+    handleSubmit(
+      (data) => {
+        const typed = calculation.current
+        calculation.current = undefined
+        const amounts = recordAmount(
+          entry,
+          {
+            amount: data.amount,
+            currency: data.currency,
+            rate: data.rate,
+            at: Date.now(),
+            expression:
+              typed?.value === data.amount ? typed.expression : undefined,
+          },
+          book,
+        )
+        onSave(linkGoal({ ...data, ...(amounts && { amounts }) }, data.goal))
+        if (isRepeating && !isEditing) onRepeat?.(data)
+        setIsRepeating(false)
+        if (draftKey && !isEditing) clearDraft(draftKey)
+        if (isEditing) {
+          onClose()
+          return
+        }
+        // Keep the date, currency, rate, type and category for quick batch entry.
+        reset({
+          ...data,
+          goal: undefined,
+          amounts: undefined,
+          id: newEntryId(),
+          amount: '',
+          quantity: 1,
+          description: '',
+        })
+        setIsSuggested(false)
+        setEditingFields({ currency: false, rate: false })
+        setSavedCount((count) => count + 1)
+        setFocusRequest((count) => count + 1)
+      },
+      (errors) => {
+        if (errors.rate)
+          setEditingFields((fields) => ({ ...fields, rate: true }))
+      },
+    )(event)
 
   return (
     <section
@@ -511,6 +544,9 @@ export const EntryForm = (properties: TEntryFormProperties) => {
               allowMath
               calculatorKeyboard
               fractionDigits={currency.maximumFractionDigits}
+              onCalculation={(next) => {
+                calculation.current = next
+              }}
             />
             <div className="flex items-center gap-1.5">
               <Label
@@ -603,6 +639,13 @@ export const EntryForm = (properties: TEntryFormProperties) => {
             book={book}
             currencies={currencies}
           />
+
+          {entry && (
+            <AmountHistory
+              amounts={entry.amounts}
+              book={book}
+            />
+          )}
 
           {type === 'expense' && (
             <GoalPicker

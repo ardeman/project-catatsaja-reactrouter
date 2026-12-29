@@ -7,6 +7,7 @@ type TEntryLike = {
   currency: { code: string }
   rate: number
   goal?: string
+  amounts?: unknown[]
 }
 
 type TCopyOptions = {
@@ -21,13 +22,14 @@ type TCopyOptions = {
 
 // Each copy keeps what was paid, in its own currency, valued in the other
 // book's currency. A savings goal belongs to the first book, so the link to
-// it is left out.
+// it is left out, and so is the history of its amounts: the other book may be
+// shared with other people.
 export const copyEntries = <T extends TEntryLike>(
   entries: T[],
   { currency, bookRate, date, newId }: TCopyOptions,
 ): T[] =>
   entries.map((entry) => {
-    const { goal: _goal, ...rest } = entry
+    const { goal: _goal, amounts: _amounts, ...rest } = entry
     return {
       ...rest,
       id: newId(),

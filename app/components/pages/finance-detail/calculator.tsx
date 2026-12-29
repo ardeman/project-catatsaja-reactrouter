@@ -13,7 +13,11 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '~/components/ui/button'
 import { useUserData } from '~/lib/hooks/use-get-user'
 import { toast } from '~/lib/hooks/use-toast'
-import { evaluateExpression } from '~/lib/utils/math-expression'
+import {
+  evaluateExpression,
+  formatExpression,
+  formatNumbers,
+} from '~/lib/utils/math-expression'
 import { getDefaultCurrencyFormat } from '~/lib/utils/parser'
 import { cn } from '~/lib/utils/shadcn'
 
@@ -26,7 +30,6 @@ type TProperties = {
 }
 
 const OPERATORS = new Set(['+', '-', '*', '/'])
-const SYMBOLS: Record<string, string> = { '*': '×', '/': '÷', '-': '−' }
 
 // Adds a key to the calculation: an operator replaces one just typed, and
 // a second decimal mark in a number is ignored.
@@ -120,18 +123,9 @@ export const Calculator = ({
   }, [])
 
   const format = (text: string) =>
-    text.replaceAll(/\d+(?:\.\d*)?/g, (number) => {
-      const [integer, fraction] = number.split('.', 2)
-      const grouped = integer.replaceAll(
-        /\B(?=(\d{3})+(?!\d))/g,
-        () => thousandSeparator,
-      )
-      return fraction === undefined
-        ? grouped
-        : `${grouped}${decimalSeparator}${fraction}`
-    })
+    formatNumbers(text, thousandSeparator, decimalSeparator)
   const shown = (text: string) =>
-    format(text).replaceAll(/[*/-]/g, (operator) => SYMBOLS[operator])
+    formatExpression(text, thousandSeparator, decimalSeparator)
 
   const result = expression ? evaluateExpression(expression) : undefined
   const resultText = result === undefined ? '' : format(String(result))

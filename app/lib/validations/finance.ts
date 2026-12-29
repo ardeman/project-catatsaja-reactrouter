@@ -9,6 +9,15 @@ const currencySchema = z.object({
   maximumFractionDigits: z.number(),
 })
 
+// One amount an entry has had, with the calculation typed for it.
+const amountRecordSchema = z.object({
+  amount: z.number(),
+  currency: currencySchema,
+  rate: z.number().optional(),
+  expression: z.string().optional(),
+  at: z.number().optional(),
+})
+
 export const entrySchema = (t: TFunction) =>
   z.object({
     id: z.string(),
@@ -33,6 +42,9 @@ export const entrySchema = (t: TFunction) =>
     }),
     // The book's savings goal an expense was paid toward; never on income.
     goal: z.string().optional(),
+    // The amounts it has had, oldest first (`amount-history.ts`). Missing
+    // until the entry form saves it.
+    amounts: z.array(amountRecordSchema).optional(),
   })
 
 // Money moved from one of a book's accounts to another: both balances

@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-29',
+    title: {
+      en: 'See how an entry’s amount changed',
+      id: 'Lihat perubahan nominal sebuah entri',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'Entries now remember their amounts: open one to see each earlier amount, when it changed, and the calculation you typed, such as 10,000+11,900. An amount in another currency keeps its rate too.',
+          id: 'Entri kini mengingat nominalnya: buka entrinya untuk melihat setiap nominal sebelumnya, kapan berubah, dan hitungan yang kamu ketik, seperti 10.000+11.900. Nominal dalam mata uang lain juga menyimpan kursnya.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       en: 'AI reads links and analyses notes',

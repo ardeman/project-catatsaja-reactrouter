@@ -27,6 +27,9 @@ import {
 import { getDefaultCurrencyFormat } from '~/lib/utils/parser'
 import { cn } from '~/lib/utils/shadcn'
 
+// A calculation (normalized, as math-expression reads it) and its result.
+export type TCalculation = { expression: string; value: number }
+
 type TProperties = {
   name: string
   id?: string
@@ -47,6 +50,9 @@ type TProperties = {
   // Decimals a calculated result is rounded to (the currency's); unrounded
   // when not given (exchange rates).
   fractionDigits?: number
+  // Told the calculation behind each value before the form gets it;
+  // undefined for a plain number or an unfinished calculation.
+  onCalculation?: (calculation?: TCalculation) => void
 }
 
 // "1234567.5" → "1,234,567.5" with the person's separators. A typed decimal
@@ -147,6 +153,7 @@ export const NumberInput = (properties: TProperties) => {
     allowMath,
     calculatorKeyboard,
     fractionDigits,
+    onCalculation,
   } = properties
   const { t } = useTranslation()
   const { control } = useFormContext()
@@ -232,12 +239,18 @@ export const NumberInput = (properties: TProperties) => {
                 text: groupNumbers(input.value, thousand, decimal),
                 value: next,
               })
+              onCalculation?.(
+                result === undefined
+                  ? undefined
+                  : { expression, value: result },
+              )
               field.onChange(next)
               return
             }
           }
           setDraft(undefined)
           pendingCaret.current = caretOf(input, false)
+          onCalculation?.()
           field.onChange(parse(input.value, thousand, decimal))
         }
 

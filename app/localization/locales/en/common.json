@@ -675,6 +675,10 @@
       "add": "Add entry",
       "edit": "Edit entry",
       "delete": "Delete entry",
+      "amounts": {
+        "label": "Amount history",
+        "earlier": "Earlier amount"
+      },
       "empty": "No entries yet. Add your first income or expense."
     },
     "addCurrency": {
@@ -1067,7 +1071,7 @@
       "description": "Keep a book for a month, a trip or a project, with income, expenses and the balance.",
       "steps": [
         "On the Finances page, choose New book and pick the book's currency.",
-        "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000. The calculator in the icon bar works out amounts too. Deleting an entry asks you to confirm first, and the book's undo and redo cover what you change or remove.",
+        "Choose Add entry for each income or expense: description, amount, quantity, category and date. Amount fields accept sums such as 25000+12000. Open an entry to see its amount history: earlier amounts, the sums typed for them, and the rates used. The calculator in the icon bar works out amounts too. Deleting an entry asks you to confirm first, and the book's undo and redo cover what you change or remove.",
         "Tick Repeat every month for salary, rent or bills. When one is due, the book asks you to add or skip it. It also shows in the bell, and a notification is sent at 09:00 that day if this device has notifications on.",
         "Categories are suggested from your own past entries, worked out on your device. You can always change them.",
         "An entry can be in another currency: it keeps the rate you used, so the book's totals never shift. Set your currencies and rates in Settings → Currency.",

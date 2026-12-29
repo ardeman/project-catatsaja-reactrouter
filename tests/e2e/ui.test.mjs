@@ -917,6 +917,97 @@ test('a new item takes no typing between saving it and its own page', async () =
   }
 })
 
+test('an entry keeps the history of its amounts and calculations', async () => {
+  const { page, context } = await newDevice(browser)
+  try {
+    const email = `amounts-${Date.now()}@example.com`
+    await signUp(page, 'Amount keeper', email)
+    await setUpEncryption(page, 'amount history passphrase')
+    const uid = await uidOf(email)
+    for (const [code, symbol, digits, rate] of [
+      ['IDR', 'Rp', 0, 1],
+      ['USD', '$', 2, 16_000],
+    ])
+      await dbPatch(`users/${uid}/currencies/${code}`, {
+        code: { stringValue: code },
+        symbol: { stringValue: symbol },
+        maximumFractionDigits: { integerValue: String(digits) },
+        rate: { doubleValue: rate },
+        isDefault: { booleanValue: code === 'IDR' },
+        createdAt: { timestampValue: new Date().toISOString() },
+      })
+    await page.goto(`${APP}/finances/create`)
+    await page.locator('textarea[name=title]').fill('Groceries')
+    await page.getByRole('button', { name: 'Save' }).first().click()
+    await page.waitForURL(/\/finances\/(?!create)/, { timeout: 30_000 })
+
+    const amount = page.locator('#finance-entry-amount')
+    const saveEntry = () =>
+      page.locator('form').getByRole('button', { name: 'Save' }).last().click()
+    const row = page.locator('[data-entry-id]').filter({ hasText: 'Parking' })
+    const openRow = () => row.locator('button').last().click()
+    const history = page.getByRole('region', { name: 'Amount history' })
+
+    await page.getByRole('button', { name: 'Add entry' }).click()
+    await page.locator('input[name=description]').fill('Parking')
+    await amount.fill('10000+11900')
+    // The calculation is part of the unfinished entry kept over a reload.
+    await page.waitForTimeout(500)
+    await page.reload()
+    await amount.waitFor({ timeout: 30_000 })
+    assert.equal(await amount.inputValue(), '21,900')
+    await saveEntry()
+    await row.waitFor({ timeout: 5000 })
+    await page
+      .locator('form')
+      .getByRole('button', { name: 'Cancel' })
+      .last()
+      .click()
+
+    await openRow()
+    await history.waitFor({ timeout: 5000 })
+    assert.equal(await history.getByRole('listitem').count(), 1)
+    assert.match(await history.innerText(), /10,000\+11,900 = .*21,900/)
+    await amount.fill('25000')
+    await saveEntry()
+    await amount.waitFor({ state: 'detached' })
+
+    // Stored with the book: newest first after a reload.
+    await page.waitForTimeout(3000)
+    await page.reload()
+    await row.waitFor({ timeout: 30_000 })
+    await openRow()
+    const items = history.getByRole('listitem')
+    await items.nth(1).waitFor({ timeout: 5000 })
+    assert.match(await items.nth(0).innerText(), /25,000/)
+    assert.match(await items.nth(1).innerText(), /10,000\+11,900 = .*21,900/)
+
+    // In another currency it keeps the rate, and a new rate is a change too.
+    const form = page.locator('form')
+    await form.getByRole('button', { name: 'Currency' }).click()
+    await page.getByRole('option', { name: 'USD ($)' }).click()
+    await amount.fill('10+5')
+    await saveEntry()
+    await amount.waitFor({ state: 'detached' })
+    await openRow()
+    await items.nth(2).waitFor({ timeout: 5000 })
+    assert.match(
+      await items.nth(0).innerText(),
+      /10\+5 = \$15.* 1 USD = 16,000 IDR/,
+    )
+    await form.getByRole('button', { name: '1 USD → IDR' }).click()
+    await page.locator('input[name=rate]').fill('16500')
+    await saveEntry()
+    await amount.waitFor({ state: 'detached' })
+    await openRow()
+    await items.nth(3).waitFor({ timeout: 5000 })
+    assert.match(await items.nth(0).innerText(), /\$15.* 1 USD = 16,500 IDR/)
+    assert.match(await page.locator('main').innerText(), /247,500/)
+  } finally {
+    await context.close()
+  }
+})
+
 test('an entry still being typed goes along when its new book is saved', async () => {
   const { page, context } = await newDevice(browser)
   try {
