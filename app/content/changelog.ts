@@ -21,6 +21,13 @@ export const releases: TRelease[] = [
     },
     changes: [
       {
+        kind: 'new',
+        text: {
+          en: 'Swap the two panes of Split view with the arrows button above them. What is open and what you are typing stay as they are, and each pane keeps its size.',
+          id: 'Tukar posisi kedua panel Layar terbagi dengan tombol panah di atasnya. Yang sedang dibuka dan diketik tetap seperti semula, dan ukuran tiap panel tidak berubah.',
+        },
+      },
+      {
         kind: 'fixed',
         text: {
           en: 'Cards in your lists now shrink with the window or a Split view pane, instead of being cut off at the side.',

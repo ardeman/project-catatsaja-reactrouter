@@ -1,4 +1,5 @@
-import { X } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, X } from 'lucide-react'
+import { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Search, SplitMenu } from '~/components/layouts/navbar'
@@ -11,17 +12,29 @@ import { pageOfPath } from '~/lib/utils/split-view'
 type TPaneBarProperties = {
   path: string
   // The bar in the screen's top right corner also has the notifications and
-  // the account.
+  // the account; the other one, with more room, has the button to swap them.
   isCorner: boolean
+  isTall: boolean
+  swapRef: RefObject<HTMLButtonElement | null>
   hasSearchShortcut: boolean
   onOpen: (path: string) => void
+  onSwap: () => void
   onClose: () => void
 }
 
 // Above each pane, in place of the app's menu: the main pages and the search,
-// to choose what it shows, and closing it.
+// to choose what it shows, swapping the panes and closing it.
 export const PaneBar = (properties: TPaneBarProperties) => {
-  const { path, isCorner, hasSearchShortcut, onOpen, onClose } = properties
+  const {
+    path,
+    isCorner,
+    isTall,
+    swapRef,
+    hasSearchShortcut,
+    onOpen,
+    onSwap,
+    onClose,
+  } = properties
   const { t } = useTranslation()
   const { data: userData } = useUserData()
 
@@ -63,7 +76,22 @@ export const PaneBar = (properties: TPaneBarProperties) => {
         buttonClassName="size-8 shrink-0 border-0 bg-transparent hover:bg-accent dark:bg-transparent"
         onOpenPath={onOpen}
       />
-      {isCorner && <SplitMenu />}
+      {isCorner ? (
+        <SplitMenu />
+      ) : (
+        <Button
+          ref={swapRef}
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="shrink-0 px-2 text-muted-foreground"
+          aria-label={t('split.swap')}
+          title={t('split.swap')}
+          onClick={onSwap}
+        >
+          {isTall ? <ArrowUpDown /> : <ArrowLeftRight />}
+        </Button>
+      )}
       <Button
         type="button"
         variant="ghost"

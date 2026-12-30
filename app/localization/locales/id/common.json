@@ -15,7 +15,8 @@
     "first": "Panel pertama",
     "second": "Panel kedua",
     "close": "Tutup panel ini",
-    "resize": "Ubah ukuran panel"
+    "resize": "Ubah ukuran panel",
+    "swap": "Tukar posisi panel"
   },
   "navigation": {
     "split": "Layar terbagi",

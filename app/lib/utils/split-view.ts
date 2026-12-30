@@ -9,6 +9,9 @@ export const splitSides = ['first', 'second'] as const
 
 export type TSplitSide = (typeof splitSides)[number]
 
+export const otherSide = (side: TSplitSide): TSplitSide =>
+  side === 'first' ? 'second' : 'first'
+
 // The name of the frames, by which the app knows it runs inside one.
 export const splitFrameName = 'split-pane'
 

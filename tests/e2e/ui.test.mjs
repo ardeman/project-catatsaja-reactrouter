@@ -1750,6 +1750,77 @@ for (const encrypted of [false, true]) {
       assert.equal(await ratioAfterDragTo(0.42), '42')
       assert.equal(await ratioAfterDragTo(0.49), '50')
 
+      // Swapping moves the panes without loading them again: what is typed
+      // stays, each keeps its size, and the address follows.
+      assert.equal(await ratioAfterDragTo(0.34), '33')
+      const swapButton = page.getByRole('button', { name: 'Swap the panes' })
+      const addressHas = (firstPath, secondPath) =>
+        page.waitForURL(
+          (url) =>
+            url.searchParams.get('first') === firstPath &&
+            url.searchParams.get('second') === secondPath,
+        )
+      const frameMarks = () =>
+        Promise.all(
+          [first, second].map((frame) =>
+            frame.locator('html').evaluate((html) => html.dataset.mark),
+          ),
+        )
+      await first.locator('html').evaluate((html) => {
+        html.dataset.mark = 'note'
+      })
+      await second.locator('html').evaluate((html) => {
+        html.dataset.mark = 'tasks'
+      })
+      // Typed right before, so it is not saved yet.
+      await noteTitle.fill('Trip plan, swapped')
+      await swapButton.click()
+      await addressHas('/tasks', `/notes/${id}`)
+      const swappedTitle = second.locator('textarea[name=title]')
+      assert.equal(await swappedTitle.inputValue(), 'Trip plan, swapped')
+      assert.deepEqual(await frameMarks(), ['tasks', 'note'])
+      assert.equal(await separator.getAttribute('aria-valuenow'), '67')
+      const [above, below] = await boxes()
+      assert.ok(below.y >= above.y + above.height, 'drawn in the new order')
+      await hasTitle('Tasks | Trip plan, swapped · Catat Saja')
+      // The bar above a pane goes on opening pages in that pane.
+      await page
+        .getByRole('region', { name: 'First pane' })
+        .getByRole('button', { name: 'Health' })
+        .click()
+      await addressHas('/health', `/notes/${id}`)
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page
+        .locator('[role=separator][aria-orientation=vertical][aria-valuenow]')
+        .waitFor()
+      const [swappedLeft, swappedRight] = await boxes()
+      assert.ok(swappedRight.x >= swappedLeft.x + swappedLeft.width)
+      await swapButton.click()
+      await addressHas(`/notes/${id}`, '/health')
+      await swapButton.click()
+      await addressHas('/health', `/notes/${id}`)
+      await page
+        .getByRole('region', { name: 'First pane' })
+        .getByRole('button', { name: 'Tasks' })
+        .click()
+      await addressHas('/tasks', `/notes/${id}`)
+      // The focus stays on the button, so the keyboard swaps them back.
+      await swapButton.focus()
+      await page.keyboard.press('Enter')
+      await addressHas(`/notes/${id}`, '/tasks')
+      await page.keyboard.press('Enter')
+      await addressHas('/tasks', `/notes/${id}`)
+      await page.keyboard.press('Enter')
+      await addressHas(`/notes/${id}`, '/tasks')
+      assert.deepEqual(await frameMarks(), ['note', 'tasks'])
+      await noteTitle.fill('Trip plan, unsaved')
+      // Even panes again, for what follows.
+      await page.setViewportSize({ width: 800, height: 1200 })
+      await page
+        .locator('[role=separator][aria-orientation=horizontal][aria-valuenow]')
+        .waitFor()
+      assert.equal(await ratioAfterDragTo(0.49), '50')
+
       // A phone gives the panes the bottom bar's place.
       await page.setViewportSize({ width: 390, height: 844 })
       assert.equal(await page.locator('nav[data-variant=bottom]').count(), 0)
@@ -1830,6 +1901,31 @@ for (const encrypted of [false, true]) {
       await pages.first().waitFor({ timeout: 15_000 })
       const names = await pages.allTextContents()
       assert.deepEqual(names, ['Health', 'Finances', 'Notes', 'Tasks'])
+
+      // After a swap, the menu's links open in the pane now under it, and
+      // closing the other pane leaves that one.
+      await second.locator('main').waitFor({ timeout: 30_000 })
+      const before = new URL(page.url()).searchParams
+      await page.getByRole('button', { name: 'Swap the panes' }).click()
+      await page.waitForURL(
+        (url) =>
+          url.searchParams.get('first') === before.get('second') &&
+          url.searchParams.get('second') === before.get('first'),
+      )
+      await page.getByRole('button', { name: 'Account menu' }).click()
+      await page
+        .getByRole('menuitem', { name: 'Settings', exact: true })
+        .click()
+      await page.waitForURL(
+        (url) =>
+          url.searchParams.get('first') === before.get('second') &&
+          url.searchParams.get('second') === '/settings',
+      )
+      await page
+        .getByRole('region', { name: 'First pane' })
+        .getByRole('button', { name: 'Close this pane' })
+        .click()
+      await page.waitForURL(`${APP}/settings`, { timeout: 15_000 })
 
       // Cards follow a pane that gets narrower, instead of running out of it.
       await page.goto(`${APP}/split?first=/notes&second=/tasks`)

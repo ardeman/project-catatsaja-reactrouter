@@ -15,7 +15,8 @@
     "first": "First pane",
     "second": "Second pane",
     "close": "Close this pane",
-    "resize": "Resize the panes"
+    "resize": "Resize the panes",
+    "swap": "Swap the panes"
   },
   "navigation": {
     "split": "Split view",
