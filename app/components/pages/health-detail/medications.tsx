@@ -319,7 +319,7 @@ export const Medications = (properties: TMedicationsProperties) => {
       data-guide="medications"
       className="glass-surface grid gap-3 rounded-xl border p-4"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <h2
             id="health-medications-title"

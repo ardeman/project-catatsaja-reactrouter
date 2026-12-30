@@ -14,6 +14,22 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2026-12-30',
+    title: {
+      en: 'Lists fit a narrower screen',
+      id: 'Daftar pas di layar yang menyempit',
+    },
+    changes: [
+      {
+        kind: 'fixed',
+        text: {
+          en: 'Cards in your lists now shrink with the window or a Split view pane, instead of being cut off at the side.',
+          id: 'Kartu di daftar kini ikut menyusut saat jendela atau panel Layar terbagi dikecilkan, tidak lagi terpotong di sisinya.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-29',
     title: {
       en: 'See how an entry’s amount changed',

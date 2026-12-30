@@ -42,7 +42,10 @@ export const MasonryGrid = (properties: TLayoutProperties) => {
       )}
       <div
         ref={gridReference}
-        className="collection-masonry relative mx-auto w-full"
+        // Masonry writes the width of its columns on the grid. Below `sm` a
+        // card is as wide as the grid, so that width would only ever hold
+        // the cards at their old size when the screen gets narrower.
+        className="collection-masonry relative mx-auto w-full max-sm:w-full!"
       >
         {children}
       </div>

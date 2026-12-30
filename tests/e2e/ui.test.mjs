@@ -1830,6 +1830,19 @@ for (const encrypted of [false, true]) {
       await pages.first().waitFor({ timeout: 15_000 })
       const names = await pages.allTextContents()
       assert.deepEqual(names, ['Health', 'Finances', 'Notes', 'Tasks'])
+
+      // Cards follow a pane that gets narrower, instead of running out of it.
+      await page.goto(`${APP}/split?first=/notes&second=/tasks`)
+      const card = first.locator('.collection-item').first()
+      await card.waitFor({ timeout: 30_000 })
+      const cardWidth = async () => (await card.boundingBox()).width
+      assert.ok((await cardWidth()) > 500)
+      await page.setViewportSize({ width: 800, height: 700 })
+      await page.waitForTimeout(1000)
+      const paneBox = await page
+        .locator('iframe[title="First pane"]')
+        .boundingBox()
+      assert.ok((await cardWidth()) < paneBox.width, 'cards fit the pane')
     } finally {
       await context.close()
     }

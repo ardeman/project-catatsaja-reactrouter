@@ -418,7 +418,7 @@ export const Form = (properties: TFormProperties) => {
           and the sections. The bar stays a grid item so it sticks the whole
           way down. The column scrolls on its own, so it pads (and pulls back
           by) 1rem to keep the cards' shadows from being cut off. */}
-      <div className="group/form is-shown mx-auto grid w-full max-w-3xl items-start gap-6 xl:max-w-6xl xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto_auto_1fr]">
+      <div className="group/form is-shown mx-auto grid w-full max-w-3xl grid-cols-1 items-start gap-6 xl:max-w-6xl xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto_auto_1fr]">
         <CardStyleLayer
           isPage
           cardStyle={toCardStyle(healthLog?.cardStyle)}
@@ -462,7 +462,7 @@ export const Form = (properties: TFormProperties) => {
         <form
           id={formId}
           onSubmit={handleCreate}
-          className="grid gap-3 xl:col-start-1"
+          className="grid grid-cols-1 gap-3 xl:col-start-1"
         >
           <Textarea
             name="name"

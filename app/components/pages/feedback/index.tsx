@@ -146,7 +146,7 @@ export const FeedbackPage = () => {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-4 p-4 md:gap-6 md:p-10">
+    <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-4 p-4 md:gap-6 md:p-10">
       <div className="grid gap-2">
         <h1 className="text-3xl font-semibold">{t('feedback.title')}</h1>
         <p className="text-muted-foreground">{t('feedback.description')}</p>
@@ -160,8 +160,8 @@ export const FeedbackPage = () => {
             </Hint>
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="flex gap-2">
+        <CardContent className="grid grid-cols-1 gap-4">
+          <div className="flex flex-wrap gap-2">
             {(['issue', 'suggestion'] as const).map((value) => (
               <Button
                 key={value}
@@ -173,7 +173,7 @@ export const FeedbackPage = () => {
               </Button>
             ))}
           </div>
-          <label className="grid gap-1 text-sm">
+          <label className="grid grid-cols-1 gap-1 text-sm">
             {t('feedback.titleLabel')}
             <input
               value={title}
@@ -182,7 +182,7 @@ export const FeedbackPage = () => {
               className="h-11 rounded-md border bg-background px-3"
             />
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid grid-cols-1 gap-1 text-sm">
             {t('feedback.detailLabel')}
             <textarea
               value={detail}
@@ -206,7 +206,7 @@ export const FeedbackPage = () => {
               void addFiles(event.dataTransfer.files)
             }}
             className={cn(
-              'grid gap-3 rounded-md border border-dashed p-4',
+              'grid grid-cols-1 gap-3 rounded-md border border-dashed p-4',
               dragging && 'border-primary bg-accent',
             )}
           >
