@@ -74,13 +74,9 @@ export const Account = (properties: {
   const language = i18n.language
   const plusUntil = formatWhen(account.planEndsAt, language)
   const created = formatWhen(account.createdAt, language)
-  const lastSignIn =
-    formatWhen(account.lastSignInAt ?? null, language) ??
-    t(
-      account.lastSignInAt === null
-        ? 'staff.usage.neverSignedIn'
-        : 'staff.account.unknown',
-    )
+  const whenOrNever = (value: string | null | undefined) =>
+    formatWhen(value ?? null, language) ??
+    t(value === null ? 'staff.usage.neverSignedIn' : 'staff.account.unknown')
   const hasPlus =
     account.plan === 'plus' &&
     !!account.planEndsAt &&
@@ -159,16 +155,22 @@ export const Account = (properties: {
           )}
           <div>
             <dt className="text-muted-foreground">
+              {t('staff.account.lastAccess')}
+            </dt>
+            <dd>{whenOrNever(account.lastAccessAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">
               {t('staff.account.lastSignIn')}
             </dt>
-            <dd>{lastSignIn}</dd>
+            <dd>{whenOrNever(account.lastSignInAt)}</dd>
           </div>
-          <div className={account.staffRole ? undefined : 'sm:col-span-2'}>
+          <div className={account.staffRole ? 'sm:col-span-2' : undefined}>
             <dt className="text-muted-foreground">{t('staff.usage.title')}</dt>
             <dd>
               <StaffUsage
                 account={account}
-                isSignInShown={false}
+                isAccessShown={false}
               />
             </dd>
           </div>

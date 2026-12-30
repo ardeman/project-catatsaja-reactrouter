@@ -21,6 +21,8 @@ export type TStaffAccount = {
   staffRole: TStaffRole | null
   // Absent until the staff Functions that count usage are deployed.
   lastSignInAt?: string | null
+  // Absent until the staff Functions that read it are deployed.
+  lastAccessAt?: string | null
   usage?: {
     notes: number
     tasks: number

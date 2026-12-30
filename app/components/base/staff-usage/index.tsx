@@ -26,9 +26,9 @@ type TPart = {
 
 export const StaffUsage = (properties: {
   account: TStaffAccount
-  isSignInShown?: boolean
+  isAccessShown?: boolean
 }) => {
-  const { account, isSignInShown = true } = properties
+  const { account, isAccessShown = true } = properties
   const { t, i18n } = useTranslation()
   const usage = account.usage
   const [open, setOpen] = useState(false)
@@ -88,15 +88,19 @@ export const StaffUsage = (properties: {
   }
 
   const drawn = parts.filter((part) => part.count > 0)
-  const signedIn = account.lastSignInAt
-    ? t('staff.usage.lastSignIn', {
-        date: formatWhen(account.lastSignInAt, i18n.language),
+  const accessed = account.lastAccessAt
+    ? t('staff.usage.lastAccess', {
+        date: formatWhen(account.lastAccessAt, i18n.language),
       })
-    : t('staff.usage.neverSignedIn')
+    : t(
+        account.lastAccessAt === null
+          ? 'staff.usage.neverSignedIn'
+          : 'staff.usage.accessUnknown',
+      )
   const summary = [
     ...parts.map((part) => part.text),
     ...(hasAi ? [t('staff.usage.aiTotal', { count: aiTotal })] : []),
-    ...(isSignInShown ? [signedIn] : []),
+    ...(isAccessShown ? [accessed] : []),
   ].join('. ')
 
   const rows = [
@@ -186,7 +190,7 @@ export const StaffUsage = (properties: {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      {isSignInShown && <span>{signedIn}</span>}
+      {isAccessShown && <span>{accessed}</span>}
     </span>
   )
 }

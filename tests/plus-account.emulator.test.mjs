@@ -1,4 +1,4 @@
-// The monthly AI limit, refunds of Plus orders and the email before Plus
+// The monthly AI limit, refunds of Plus orders, last access and the email before Plus
 // ends, against the Auth, Firestore and Functions emulators. Run via
 // `pnpm test:functions`.
 import assert from 'node:assert/strict'
@@ -37,11 +37,11 @@ const signUp = async (email, profile) => {
       returnSecureToken: true,
     }),
   })
-  const { localId: uid, idToken: token } = await response.json()
+  const { localId: uid, idToken: token, refreshToken } = await response.json()
   // A trial already given, so creating the profile doesn't add one.
   await database.doc(`plusTrials/${uid}`).set({ grantedAt: Timestamp.now() })
   await database.doc(`users/${uid}`).set({ email, ...profile })
-  return { uid, token, email }
+  return { uid, token, refreshToken, email }
 }
 
 const call = async (name, token, data) => {
@@ -235,5 +235,40 @@ describe('email before Plus ends', () => {
       .update({ planEndsAt: inDays(6) })
     await remindPlusEnding(send(true))
     assert.equal(sent.length, 3)
+  })
+})
+
+describe('last access in the account list', () => {
+  test('a renewed session counts, a sign-in alone stays as it was', async () => {
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 1100))
+    const owner = await signUp('access-owner@example.com', {})
+    await database.doc(`staff/${owner.uid}`).set({ role: 'owner' })
+    const stays = await signUp('access-stays@example.com', {})
+    await pause()
+    const later = await signUp('access-later@example.com', {})
+    await pause()
+    const renewed = await fetch(
+      'http://127.0.0.1:9099/securetoken.googleapis.com/v1/token?key=fake',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'refresh_token',
+          refresh_token: stays.refreshToken,
+        }),
+      },
+    )
+    assert.equal(renewed.status, 200)
+
+    const { status, result } = await call('staffListAccounts', owner.token, {
+      sort: 'recent',
+      limit: 50,
+      search: 'access-',
+    })
+    assert.equal(status, 200)
+    const uids = result.accounts.map((account) => account.uid)
+    assert.ok(uids.indexOf(stays.uid) < uids.indexOf(later.uid))
+    const account = result.accounts.find(({ uid }) => uid === stays.uid)
+    assert.ok(new Date(account.lastAccessAt) > new Date(account.lastSignInAt))
   })
 })

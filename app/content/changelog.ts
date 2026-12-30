@@ -34,6 +34,13 @@ export const releases: TRelease[] = [
           id: 'Target tabungan kini menampilkan dua langkah yang jelas: berapa yang perlu disiapkan sekarang, dan berapa yang perlu disisihkan tiap gajian mulai gajian berikutnya, lengkap dengan tanggalnya. Nominal tiap gajian tidak lagi memuat kekurangan yang perlu ditutup sekarang.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'For the people who run Catat Saja: the account list shows and sorts by when someone last used the app, not when they last signed in. An opened account shows both.',
+          id: 'Untuk yang menjalankan Catat Saja: daftar akun menampilkan dan mengurutkan menurut kapan seseorang terakhir memakai aplikasi, bukan kapan terakhir masuk. Akun yang dibuka menampilkan keduanya.',
+        },
+      },
     ],
   },
   {

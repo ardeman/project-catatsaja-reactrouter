@@ -1705,6 +1705,7 @@
       "plusUntilNamed": "Plus until {{date}}",
       "plusNone": "Free",
       "role": "Site role",
+      "lastAccess": "Last access",
       "lastSignIn": "Last signed in"
     },
     "usage": {
@@ -1725,7 +1726,8 @@
       "aiThisMonth_other": "{{count}} AI uses this month",
       "aiTotal_one": "{{count}} AI use in total",
       "aiTotal_other": "{{count}} AI uses in total",
-      "lastSignIn": "Last signed in {{date}}",
+      "lastAccess": "Last access {{date}}",
+      "accessUnknown": "Last access unknown",
       "neverSignedIn": "Has not signed in",
       "unknown": "Usage is not available yet."
     },
@@ -1793,7 +1795,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "description": "Name, email, Plus, encryption, and how many items they own. Open a person to change their Plus. Default puts Plus that ends latest first, then the most usage, then the most recent sign-in.",
+      "description": "Name, email, Plus, encryption, and how many items they own. Open a person to change their Plus. Default puts Plus that ends latest first, then the most usage, then the most recent access.",
       "encryptionOn": "Encryption on",
       "encryptionOff": "Encryption off",
       "empty": "No accounts yet.",
@@ -1808,7 +1810,7 @@
         "oldest": "Oldest first",
         "name": "Name A to Z",
         "email": "Email A to Z",
-        "recent": "Recently signed in",
+        "recent": "Most recent access",
         "plus": "Plus ends latest",
         "usage": "Most usage first"
       }

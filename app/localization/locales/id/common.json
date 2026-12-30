@@ -1705,6 +1705,7 @@
       "plusUntilNamed": "Plus sampai {{date}}",
       "plusNone": "Gratis",
       "role": "Peran situs",
+      "lastAccess": "Terakhir akses",
       "lastSignIn": "Terakhir masuk"
     },
     "usage": {
@@ -1725,7 +1726,8 @@
       "aiThisMonth_other": "{{count}} pemakaian AI bulan ini",
       "aiTotal_one": "{{count}} pemakaian AI seluruhnya",
       "aiTotal_other": "{{count}} pemakaian AI seluruhnya",
-      "lastSignIn": "Terakhir masuk {{date}}",
+      "lastAccess": "Terakhir akses {{date}}",
+      "accessUnknown": "Terakhir akses tidak diketahui",
       "neverSignedIn": "Belum pernah masuk",
       "unknown": "Data pemakaian belum tersedia."
     },
@@ -1793,7 +1795,7 @@
     },
     "accounts": {
       "title": "Akun",
-      "description": "Nama, email, Plus, enkripsi, dan berapa item yang mereka miliki. Buka seseorang untuk mengubah Plus-nya. Default menaruh Plus yang berakhir paling lama di atas, lalu pemakaian terbanyak, lalu yang paling baru masuk.",
+      "description": "Nama, email, Plus, enkripsi, dan berapa item yang mereka miliki. Buka seseorang untuk mengubah Plus-nya. Default menaruh Plus yang berakhir paling lama di atas, lalu pemakaian terbanyak, lalu yang terakhir akses paling baru.",
       "encryptionOn": "Enkripsi nyala",
       "encryptionOff": "Enkripsi mati",
       "empty": "Belum ada akun.",
@@ -1808,7 +1810,7 @@
         "oldest": "Terlama dulu",
         "name": "Nama A ke Z",
         "email": "Email A ke Z",
-        "recent": "Baru saja masuk",
+        "recent": "Akses terbaru",
         "plus": "Plus berakhir paling lama",
         "usage": "Pemakaian terbanyak"
       }

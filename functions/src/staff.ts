@@ -1,4 +1,4 @@
-import { getAuth } from 'firebase-admin/auth'
+import { getAuth, type UserMetadata } from 'firebase-admin/auth'
 import {
   AggregateField,
   FieldValue,
@@ -31,6 +31,7 @@ type TAccount = {
   planEndsAt: string | null
   staffRole: TRole | null
   lastSignInAt: string | null
+  lastAccessAt: string | null
   // Counts of items this account owns. Content is never read.
   usage: {
     notes: number
@@ -171,31 +172,40 @@ const ownedCount = async (collection: string, uid: string) => {
   return snapshot.docs.filter((document) => !document.get('deletedAt')).length
 }
 
-const lastSignInAt = async (uid: string) => {
+const timeOf = (value: string | null | undefined) => {
+  if (!value) return 0
+  const time = new Date(value).getTime()
+  return Number.isNaN(time) ? 0 : time
+}
+
+// A session renews its token about hourly while the app is in use, so the last
+// renewal is close to the last visit. An account without one has its sign-in.
+const lastAccessMs = (metadata: UserMetadata) =>
+  Math.max(timeOf(metadata.lastRefreshTime), timeOf(metadata.lastSignInTime))
+
+const isoOf = (time: number) => (time ? new Date(time).toISOString() : null)
+
+const lastTimes = async (uid: string) => {
   try {
-    const user = await getAuth().getUser(uid)
-    const signedIn = new Date(user.metadata.lastSignInTime)
-    return Number.isNaN(signedIn.getTime()) ? null : signedIn.toISOString()
+    const { metadata } = await getAuth().getUser(uid)
+    return {
+      lastSignInAt: isoOf(timeOf(metadata.lastSignInTime)),
+      lastAccessAt: isoOf(lastAccessMs(metadata)),
+    }
   } catch {
-    return null
+    return { lastSignInAt: null, lastAccessAt: null }
   }
 }
 
-const lastSignInMs = (value: string | undefined) => {
-  if (!value) return 0
-  const signedIn = new Date(value).getTime()
-  return Number.isNaN(signedIn) ? 0 : signedIn
-}
-
-const lastSignIns = async (uids: string[]) => {
-  const signed = new Map<string, number>()
+const lastAccesses = async (uids: string[]) => {
+  const accessed = new Map<string, number>()
   for (let index = 0; index < uids.length; index += 100) {
     const batch = uids.slice(index, index + 100)
     const result = await getAuth().getUsers(batch.map((uid) => ({ uid })))
     for (const user of result.users)
-      signed.set(user.uid, lastSignInMs(user.metadata.lastSignInTime))
+      accessed.set(user.uid, lastAccessMs(user.metadata))
   }
-  return signed
+  return accessed
 }
 
 // Sorts that Firestore cannot order read every account, then page the result.
@@ -223,7 +233,7 @@ const byScore =
     return delta === 0 ? left.localeCompare(right) : delta
   }
 
-const pageByRecentSignIn = async (
+const pageByRecentAccess = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
   pageSize: number,
@@ -233,7 +243,7 @@ const pageByRecentSignIn = async (
   const uids = snapshot.docs
     .map((document) => document.id)
     .filter((uid) => matches === undefined || matches.has(uid))
-  uids.sort(byScore(await lastSignIns(uids)))
+  uids.sort(byScore(await lastAccesses(uids)))
   return pageSorted(uids, cursor, seen, pageSize, matches)
 }
 
@@ -327,7 +337,7 @@ const pageByUsage = async (
 }
 
 // Default list: Plus that ends latest, then the most usage, then the most
-// recent sign-in.
+// recent access.
 const pageByPriority = async (
   cursor: string | undefined,
   seen: Set<string> | undefined,
@@ -338,13 +348,13 @@ const pageByPriority = async (
   const uids = all.filter((uid) => matches === undefined || matches.has(uid))
   const byPlus = comparePlus(ends, Date.now())
   const scores = await usageScores(uids)
-  const signed = await lastSignIns(uids)
+  const accessed = await lastAccesses(uids)
   uids.sort((left, right) => {
     const plus = byPlus(left, right)
     if (plus !== 0) return plus
     const usage = (scores.get(right) ?? 0) - (scores.get(left) ?? 0)
     if (usage !== 0) return usage
-    const recent = (signed.get(right) ?? 0) - (signed.get(left) ?? 0)
+    const recent = (accessed.get(right) ?? 0) - (accessed.get(left) ?? 0)
     return recent === 0 ? left.localeCompare(right) : recent
   })
   return pageSorted(uids, cursor, seen, pageSize, matches)
@@ -407,25 +417,17 @@ const pageByField = async (
 }
 
 const accountOf = async (uid: string): Promise<TAccount> => {
-  const [
-    profile,
-    staff,
-    notes,
-    tasks,
-    finances,
-    healthLogs,
-    signedIn,
-    aiUsage,
-  ] = await Promise.all([
-    database().doc(`users/${uid}`).get(),
-    database().doc(`staff/${uid}`).get(),
-    ownedCount('notes', uid),
-    ownedCount('tasks', uid),
-    ownedCount('finances', uid),
-    ownedCount('healthLogs', uid),
-    lastSignInAt(uid),
-    database().doc(`aiUsage/${uid}`).get(),
-  ])
+  const [profile, staff, notes, tasks, finances, healthLogs, times, aiUsage] =
+    await Promise.all([
+      database().doc(`users/${uid}`).get(),
+      database().doc(`staff/${uid}`).get(),
+      ownedCount('notes', uid),
+      ownedCount('tasks', uid),
+      ownedCount('finances', uid),
+      ownedCount('healthLogs', uid),
+      lastTimes(uid),
+      database().doc(`aiUsage/${uid}`).get(),
+    ])
   if (!profile.exists) throw new HttpsError('not-found', 'Unknown account')
   const role = staff.get('role')
   return {
@@ -438,7 +440,7 @@ const accountOf = async (uid: string): Promise<TAccount> => {
     plan: profile.get('plan') === 'plus' ? 'plus' : null,
     planEndsAt: iso(profile.get('planEndsAt')),
     staffRole: role === 'owner' || role === 'admin' ? role : null,
-    lastSignInAt: signedIn,
+    ...times,
     usage: {
       notes,
       tasks,
@@ -593,7 +595,7 @@ export const staffListAccounts = onCall(async (request) => {
     sort === 'priority'
       ? await pageByPriority(cursor, seen, pageSize, matches)
       : sort === 'recent'
-        ? await pageByRecentSignIn(cursor, seen, pageSize, matches)
+        ? await pageByRecentAccess(cursor, seen, pageSize, matches)
         : sort === 'plus'
           ? await pageByPlus(cursor, seen, pageSize, matches)
           : sort === 'usage'
