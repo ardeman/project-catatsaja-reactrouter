@@ -16,8 +16,10 @@ export const snapRatio = (ratio: number, size: number) =>
     (point) => (Math.abs(point - ratio) / 100) * size <= SNAP_DISTANCE,
   ) ?? ratio
 
+// Not rounded to whole percents: on a wide screen one is over ten pixels, and
+// the line would jump from one to the next while it is dragged.
 const clamp = (ratio: number) =>
-  Math.min(maxRatio, Math.max(minRatio, Math.round(ratio))) || 50
+  Math.min(maxRatio, Math.max(minRatio, ratio)) || 50
 
 // The first pane's share of the screen in percent, kept in this browser.
 export const useSplitRatio = () => {

@@ -1727,6 +1727,13 @@ for (const encrypted of [false, true]) {
       // Turning the screen keeps the panes as they were.
       assert.equal(await noteTitle.inputValue(), 'Trip plan, unsaved')
 
+      // The panes glide to a new size and slide to a new place.
+      const slid = () =>
+        page.waitForFunction(() =>
+          [...document.querySelectorAll('section:has(> iframe)')].every(
+            (pane) => pane.getAnimations().length === 0,
+          ),
+        )
       const grip = await separator.boundingBox()
       const x = grip.x + grip.width / 2
       const y = grip.y + grip.height / 2
@@ -1734,6 +1741,7 @@ for (const encrypted of [false, true]) {
       await page.mouse.down()
       await page.mouse.move(x, y - 150, { steps: 5 })
       await page.mouse.up()
+      await slid()
       const [smaller] = await boxes()
       assert.ok(smaller.height < top.height - 100, 'the divider resizes')
 
@@ -1744,6 +1752,7 @@ for (const encrypted of [false, true]) {
         await page.mouse.down()
         await page.mouse.move(x, 1200 * share, { steps: 5 })
         await page.mouse.up()
+        await slid()
         return separator.getAttribute('aria-valuenow')
       }
       assert.equal(await ratioAfterDragTo(0.34), '33')
@@ -1780,6 +1789,7 @@ for (const encrypted of [false, true]) {
       assert.equal(await swappedTitle.inputValue(), 'Trip plan, swapped')
       assert.deepEqual(await frameMarks(), ['tasks', 'note'])
       assert.equal(await separator.getAttribute('aria-valuenow'), '67')
+      await slid()
       const [above, below] = await boxes()
       assert.ok(below.y >= above.y + above.height, 'drawn in the new order')
       await hasTitle('Tasks | Trip plan, swapped · Catat Saja')
@@ -1793,6 +1803,7 @@ for (const encrypted of [false, true]) {
       await page
         .locator('[role=separator][aria-orientation=vertical][aria-valuenow]')
         .waitFor()
+      await slid()
       const [swappedLeft, swappedRight] = await boxes()
       assert.ok(swappedRight.x >= swappedLeft.x + swappedLeft.width)
       await swapButton.click()
@@ -1812,6 +1823,7 @@ for (const encrypted of [false, true]) {
       await addressHas('/tasks', `/notes/${id}`)
       await page.keyboard.press('Enter')
       await addressHas(`/notes/${id}`, '/tasks')
+      await slid()
       assert.deepEqual(await frameMarks(), ['note', 'tasks'])
       await noteTitle.fill('Trip plan, unsaved')
       // Even panes again, for what follows.

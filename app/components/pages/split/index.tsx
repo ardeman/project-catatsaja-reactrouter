@@ -26,6 +26,7 @@ import {
 
 import { Divider } from './divider'
 import { PaneBar } from './pane-bar'
+import { slidePanes } from './slide-panes'
 import { useLeavePanes } from './use-leave-panes'
 import { useSplitRatio } from './use-split-ratio'
 
@@ -124,10 +125,12 @@ export const SplitPage = () => {
     if (isLeaving()) return
     // Each pane keeps its size. Drawn at once, because the button is now in
     // the other pane's bar and the keyboard focus has to follow it.
-    flushSync(() => {
-      setIsSwapped(!isSwapped)
-      setRatio(100 - ratio)
-    })
+    slidePanes(container.current, () =>
+      flushSync(() => {
+        setIsSwapped(!isSwapped)
+        setRatio(100 - ratio)
+      }),
+    )
     swapButton.current?.focus()
     keepInAddress(!isSwapped)
   }
@@ -163,7 +166,8 @@ export const SplitPage = () => {
             <section
               aria-label={t(`split.${position}`)}
               className={cn(
-                'flex min-h-0 min-w-0 basis-0 flex-col',
+                // A short transition, so the line glides to where it catches.
+                'flex min-h-0 min-w-0 basis-0 flex-col transition-[flex-grow] duration-100 ease-out motion-reduce:transition-none',
                 // The divider between them has order 0.
                 position === 'first' ? '-order-1' : 'order-1',
               )}

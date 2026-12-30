@@ -50,7 +50,7 @@ export const Divider = (properties: TDividerProperties) => {
       aria-label={t('split.resize')}
       title={t('split.resize')}
       aria-orientation={isTall ? 'horizontal' : 'vertical'}
-      aria-valuenow={ratio}
+      aria-valuenow={Math.round(ratio)}
       aria-valuemin={minRatio}
       aria-valuemax={maxRatio}
       className={cn(

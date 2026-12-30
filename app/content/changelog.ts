@@ -21,10 +21,17 @@ export const releases: TRelease[] = [
     },
     changes: [
       {
+        kind: 'improved',
+        text: {
+          en: 'Dragging the line between the panes of Split view is smoother: it follows your pointer closely and glides into place at a third, a half and the like.',
+          id: 'Menggeser garis di antara panel Layar terbagi kini lebih mulus: garisnya mengikuti gerakanmu dan meluncur halus saat menempel di sepertiga, setengah, dan sejenisnya.',
+        },
+      },
+      {
         kind: 'new',
         text: {
-          en: 'Swap the two panes of Split view with the arrows button above them. What is open and what you are typing stay as they are, and each pane keeps its size.',
-          id: 'Tukar posisi kedua panel Layar terbagi dengan tombol panah di atasnya. Yang sedang dibuka dan diketik tetap seperti semula, dan ukuran tiap panel tidak berubah.',
+          en: 'Swap the two panes of Split view with the arrows button above them: they slide past each other. What is open and what you are typing stay as they are, and each pane keeps its size.',
+          id: 'Tukar posisi kedua panel Layar terbagi dengan tombol panah di atasnya: keduanya bergeser bertukar tempat. Yang sedang dibuka dan diketik tetap seperti semula, dan ukuran tiap panel tidak berubah.',
         },
       },
       {
