@@ -48,7 +48,11 @@ type TGoalMonth<T extends TGoal = TGoal> = {
   shortfall: number
   // Paydays from today until the month starts; undefined without a payday.
   paydays?: number
-  // What each of those paydays must put aside; undefined without paydays.
+  // What is left of the shortfall for those paydays, once what is needed now
+  // is put aside; undefined without paydays.
+  later?: number
+  // What each of those paydays must put aside of it; undefined without
+  // paydays.
   perPayday?: number
 }
 
@@ -126,16 +130,23 @@ const daysIn = (month: string) => {
   return new Date(Date.UTC(year, monthIndex, 0)).getUTCDate()
 }
 
+const paydayIn = (month: string, payday: number) =>
+  `${month}-${String(Math.min(payday, daysIn(month))).padStart(2, '0')}`
+
+// The next payday (YYYY-MM-DD) from today, today included.
+export const nextPayday = (today: string, payday: number) => {
+  const month = today.slice(0, 7)
+  const date = paydayIn(month, payday)
+  return date >= today ? date : paydayIn(addMonths(month), payday)
+}
+
 // Paydays from today (YYYY-MM-DD, counted if it is one) up to the last day
 // before `due` (YYYY-MM) starts. A payday past a month's end falls on its
 // last day (the 31st is the 30th in November).
 export const paydaysBefore = (today: string, payday: number, due: string) => {
   let count = 0
-  for (let month = today.slice(0, 7); month < due; month = addMonths(month)) {
-    const day = Math.min(payday, daysIn(month))
-    const date = `${month}-${String(day).padStart(2, '0')}`
-    if (date >= today) count += 1
-  }
+  for (let month = today.slice(0, 7); month < due; month = addMonths(month))
+    if (paydayIn(month, payday) >= today) count += 1
   return count
 }
 
@@ -157,10 +168,11 @@ export const bookSavings = (accounts: TAccountLike[] = [], balance: number) => {
 
 // The plan for the goals not done yet: grouped by due month, earliest
 // first, each with what is still to pay (less what was realized), what is
-// short and what each payday until then
-// must put aside. The highest of those is what to save a month; anything
-// short in a month with no payday left is needed now. Amounts to save are
-// rounded up to the book's smallest unit.
+// short and what each payday until then must put aside. Anything short in a
+// month with no payday left is needed now; the paydays share what is short
+// after that, so the two amounts never overlap. The highest payday amount is
+// what to save a month. Amounts to save are rounded up to the book's smallest
+// unit.
 export const savingsPlan = <T extends TGoal>({
   goals = [],
   entries = [],
@@ -211,7 +223,10 @@ export const savingsPlan = <T extends TGoal>({
     if (payday === null) continue
     month.paydays = paydaysBefore(today, payday, month.due)
     if (month.paydays > 0) {
-      month.perPayday = roundUp(month.shortfall / month.paydays)
+      // Months come earliest first, so every month without a payday left has
+      // already been counted in neededNow.
+      month.later = Math.max(0, month.shortfall - neededNow)
+      month.perPayday = roundUp(month.later / month.paydays)
       monthly = Math.max(monthly, month.perPayday)
     } else neededNow = Math.max(neededNow, month.shortfall)
   }

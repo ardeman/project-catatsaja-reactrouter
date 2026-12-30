@@ -13,7 +13,7 @@ import {
 } from '~/lib/types/finance'
 import { summarize, today } from '~/lib/utils/finance'
 import { isPlusOnSale } from '~/lib/utils/plus-sale'
-import { bookSavings, savingsPlan } from '~/lib/utils/savings-goals'
+import { bookSavings, nextPayday, savingsPlan } from '~/lib/utils/savings-goals'
 import { cn } from '~/lib/utils/shadcn'
 
 import { GoalsEditor } from './goals-editor'
@@ -48,6 +48,10 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
     month: 'long',
     year: 'numeric',
   })
+  const dayName = new Intl.DateTimeFormat(i18n.language, {
+    day: 'numeric',
+    month: 'long',
+  })
 
   const canEdit = !isReadOnly && hasPlus
   const savings = bookSavings(accounts, summarize(entries).balance)
@@ -59,6 +63,10 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
     today: date,
     fractionDigits: book.maximumFractionDigits,
   })
+  const startsOn =
+    payday === null
+      ? ''
+      : dayName.format(new Date(`${nextPayday(date, payday)}T00:00:00`))
   const hasGoals = goals.length > 0
 
   if (!hasGoals && !canEdit) {
@@ -119,35 +127,45 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
     >
       {plan.months.length > 0 ? (
         <>
-          <div className="grid gap-0.5">
+          <div className="grid gap-3">
+            {plan.neededNow > 0 && (
+              <div className="grid gap-0.5">
+                <p className="text-lg font-semibold text-destructive-text tabular-nums">
+                  {t('finances.analysis.goals.neededNow', {
+                    amount: money(plan.neededNow, book),
+                  })}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('finances.analysis.goals.neededNowHint')}
+                </p>
+              </div>
+            )}
             {payday === null ? (
               <p className="text-sm text-muted-foreground">
                 {t('finances.analysis.goals.setPayday')}
               </p>
             ) : plan.monthly > 0 ? (
-              <>
+              <div className="grid gap-0.5">
                 <p className="text-lg font-semibold tabular-nums">
                   {t('finances.analysis.goals.monthly', {
+                    date: startsOn,
                     amount: money(plan.monthly, book),
                   })}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t('finances.analysis.goals.monthlyHint', { day: payday })}
+                  {t(
+                    plan.neededNow > 0
+                      ? 'finances.analysis.goals.monthlyAfterNowHint'
+                      : 'finances.analysis.goals.monthlyHint',
+                  )}
                 </p>
-              </>
+              </div>
             ) : (
               plan.neededNow === 0 && (
                 <p className="text-sm">
                   {t('finances.analysis.goals.covered')}
                 </p>
               )
-            )}
-            {plan.neededNow > 0 && (
-              <p className="text-sm text-destructive-text">
-                {t('finances.analysis.goals.neededNow', {
-                  amount: money(plan.neededNow, book),
-                })}
-              </p>
             )}
           </div>
 
@@ -158,6 +176,7 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
                 goals: monthGoals,
                 total,
                 shortfall,
+                later = shortfall,
                 paydays,
                 perPayday,
               }) => (
@@ -197,7 +216,7 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
                       </li>
                     ))}
                   </ul>
-                  {shortfall > 0 ? (
+                  {later > 0 ? (
                     <div
                       className={cn(
                         'grid grid-cols-1 gap-0.5 text-xs',
@@ -207,9 +226,15 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
                       )}
                     >
                       <div className="flex justify-between gap-2">
-                        <span>{t('finances.analysis.goals.short')}</span>
+                        <span>
+                          {t(
+                            later < shortfall
+                              ? 'finances.analysis.goals.shortAfterNow'
+                              : 'finances.analysis.goals.short',
+                          )}
+                        </span>
                         <span className="shrink-0 whitespace-nowrap tabular-nums">
-                          {money(shortfall, book)}
+                          {money(later, book)}
                         </span>
                       </div>
                       {paydays === 0 ? (
@@ -235,7 +260,11 @@ export const Goals = ({ entries, book, isReadOnly, hasPlus }: TProperties) => {
                     </div>
                   ) : (
                     <p className="text-xs text-income">
-                      {t('finances.analysis.goals.ready')}
+                      {t(
+                        shortfall > 0
+                          ? 'finances.analysis.goals.readyAfterNow'
+                          : 'finances.analysis.goals.ready',
+                      )}
                     </p>
                   )}
                 </li>

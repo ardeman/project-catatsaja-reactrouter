@@ -27,6 +27,13 @@ export const releases: TRelease[] = [
           id: 'Kartu di daftar kini ikut menyusut saat jendela atau panel Layar terbagi dikecilkan, tidak lagi terpotong di sisinya.',
         },
       },
+      {
+        kind: 'improved',
+        text: {
+          en: 'Savings goals now show two clear steps: what to put aside now, and what to put aside each payday from the next one, with its date. The payday amount no longer includes what is needed now.',
+          id: 'Target tabungan kini menampilkan dua langkah yang jelas: berapa yang perlu disiapkan sekarang, dan berapa yang perlu disisihkan tiap gajian mulai gajian berikutnya, lengkap dengan tanggalnya. Nominal tiap gajian tidak lagi memuat kekurangan yang perlu ditutup sekarang.',
+        },
+      },
     ],
   },
   {

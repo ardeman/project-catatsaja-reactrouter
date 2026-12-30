@@ -867,7 +867,7 @@ describe('sharing and finance storage', () => {
     assert.ok(!JSON.stringify(planned).includes('Rani laptop'), 'encrypted')
     await openAnalysis(rani.page, bookId)
     await goals(rani.page)
-      .getByText(/^Save .+ a month$/)
+      .getByText(/^From .+: put aside .+ each payday$/)
       .waitFor({ timeout: 15_000 })
 
     // A keyword found in the lunch entry's description, sealed too.
@@ -910,7 +910,7 @@ describe('sharing and finance storage', () => {
     )
     await goals(sari.page).getByText('Rani laptop').waitFor()
     await goals(sari.page)
-      .getByText(/^Save .+ a month$/)
+      .getByText(/^From .+: put aside .+ each payday$/)
       .waitFor()
     assert.equal(
       await sari.page.getByRole('button', { name: 'Edit goals' }).count(),

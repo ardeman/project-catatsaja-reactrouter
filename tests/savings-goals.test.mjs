@@ -9,6 +9,7 @@ import {
   bookSavings,
   linkGoal,
   normalizeGoals,
+  nextPayday,
   normalizePayday,
   paydaysBefore,
   savingsPlan,
@@ -65,6 +66,17 @@ describe('paydays before a due month', () => {
   test("a payday past the month's end falls on its last day", () => {
     // 30 Nov, 31 Dec, 31 Jan, 28 Feb, all before March.
     assert.equal(paydaysBefore('2026-11-30', 31, '2027-03'), 4)
+  })
+})
+
+describe('the next payday', () => {
+  test('today when it is one, otherwise the next one, across a year', () => {
+    assert.equal(nextPayday('2026-12-28', 28), '2026-12-28')
+    assert.equal(nextPayday('2026-12-30', 28), '2027-01-28')
+  })
+
+  test("falls on a shorter month's last day", () => {
+    assert.equal(nextPayday('2027-02-01', 31), '2027-02-28')
   })
 })
 
@@ -132,7 +144,33 @@ describe('savings plan', () => {
       today: '2026-10-27',
     })
     assert.equal(plan.neededNow, 400)
-    assert.equal(plan.months[1].perPayday, 800)
+    // December is 800 short; 400 of it is put aside now.
+    assert.equal(plan.months[1].shortfall, 800)
+    assert.equal(plan.months[1].later, 400)
+    assert.equal(plan.months[1].perPayday, 400)
+    assert.equal(plan.monthly, 400)
+  })
+
+  test('after payday, next month is needed now and paydays cover the rest', () => {
+    const plan = (savings) =>
+      savingsPlan({
+        goals: [
+          goal('january', 300, '2027-01'),
+          goal('february', 200, '2027-02'),
+          goal('march', 600, '2027-03'),
+        ],
+        savings,
+        payday: 28,
+        today: '2026-12-30',
+      })
+    const before = plan(100)
+    assert.equal(before.neededNow, 200)
+    // February: 200 in one payday. March: 800 in two.
+    assert.equal(before.monthly, 400)
+    // Putting aside what is needed now leaves the payday amount unchanged.
+    const after = plan(100 + before.neededNow)
+    assert.equal(after.neededNow, 0)
+    assert.equal(after.monthly, before.monthly)
   })
 
   test('round amounts to save up to the smallest unit', () => {
