@@ -14,6 +14,43 @@ export type TRelease = {
 
 export const releases: TRelease[] = [
   {
+    date: '2027-01-01',
+    title: {
+      en: 'Budgets that follow your payday',
+      id: 'Anggaran yang mengikuti gajianmu',
+    },
+    changes: [
+      {
+        kind: 'new',
+        text: {
+          en: 'A book’s budgets can run from payday to payday, not only by calendar month or for the whole book. Set your payday, and what is left of a budget on all spending is also shown as an amount a day until the next payday.',
+          id: 'Anggaran sebuah buku bisa berjalan dari gajian ke gajian, bukan hanya per bulan kalender atau untuk seluruh buku. Atur tanggal gajianmu, dan sisa anggaran semua pengeluaran juga ditampilkan sebagai jumlah sehari sampai gajian berikutnya.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'A book’s totals now include what you spent today, and how many expenses that was.',
+          id: 'Total sebuah buku kini memuat berapa yang kamu belanjakan hari ini, dan berapa pengeluarannya.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'When you type entries, naming one of the book’s accounts in the text, such as cash or GoPay, links that entry to the account.',
+          id: 'Saat mengetik entri, menyebut nama salah satu akun buku di teks, misalnya tunai atau GoPay, menautkan entri itu ke akun tersebut.',
+        },
+      },
+      {
+        kind: 'new',
+        text: {
+          en: 'Hide amounts on a book, or in Settings → General, so a screen someone else can see does not show the numbers. Charts still show their shapes. The choice stays in this browser.',
+          id: 'Sembunyikan nominal di buku, atau di Pengaturan → Umum, supaya layar yang dilihat orang lain tidak menampilkan angkanya. Grafik tetap menampilkan bentuknya. Pilihan itu tersimpan di browser ini.',
+        },
+      },
+    ],
+  },
+  {
     date: '2026-12-30',
     title: {
       en: 'Lists fit a narrower screen',

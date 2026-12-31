@@ -17,7 +17,7 @@ import {
 import { Button } from '~/components/ui/button'
 import { financeCategories } from '~/lib/constants/finance'
 import { TFinanceCurrency, TFinanceForm } from '~/lib/types/finance'
-import { wholeBook } from '~/lib/utils/budgets'
+import { TBudgetPeriod, wholeBook } from '~/lib/utils/budgets'
 
 type TProperties = {
   open: boolean
@@ -50,15 +50,19 @@ export const budgetLabelKey = (category: string) =>
     ? 'finances.analysis.budgets.wholeBook'
     : `finances.form.category.${category}.label`
 
+const budgetPeriods: TBudgetPeriod[] = ['month', 'payday', 'book']
+const paydayDays = Array.from({ length: 31 }, (_, index) => index + 1)
+
 // Choosing a limit for all of the book's spending and for expense categories,
-// one budget per category, and one period for all of them: each month or the
-// whole book. Changes go into the book's form as they are made, so they save
-// like the rest of the book.
+// one budget per category, and one period for all of them: each month, from
+// payday to payday, or the whole book. Changes go into the book's form as
+// they are made, so they save like the rest of the book.
 export const BudgetsEditor = ({ open, setOpen, book }: TProperties) => {
   const { t } = useTranslation()
   const { control, getValues, setValue } = useFormContext<TFinanceForm>()
   // Rows are keyed by their own id (see `accounts.tsx`).
   const budgets = useWatch({ control, name: 'budgets' }) ?? []
+  const payday = useWatch({ control, name: 'payday' }) ?? null
   const [removingId, setRemovingId] = useState<string>()
   const removing = budgets.find((budget) => budget.id === removingId)
   const used = new Set(budgets.map((budget) => budget.category))
@@ -85,9 +89,16 @@ export const BudgetsEditor = ({ open, setOpen, book }: TProperties) => {
     update(
       (getValues('budgets') ?? []).map((budget) => ({
         ...budget,
-        period: next === 'book' ? 'book' : 'month',
+        period: budgetPeriods.includes(next as TBudgetPeriod)
+          ? (next as TBudgetPeriod)
+          : 'month',
       })),
     )
+
+  const handlePayday = (next: string) =>
+    setValue('payday', next === 'none' ? null : Number(next), {
+      shouldDirty: true,
+    })
 
   const handleCategory = (id: string, category: string) =>
     update(
@@ -106,27 +117,55 @@ export const BudgetsEditor = ({ open, setOpen, book }: TProperties) => {
       >
         <div className="grid gap-1.5">
           {budgets.length > 0 && (
-            <Select
-              value={period}
-              onValueChange={handlePeriod}
-            >
-              <SelectTrigger
-                className="h-8 justify-self-start"
-                aria-label={t('finances.analysis.budgets.period.label')}
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={period}
+                onValueChange={handlePeriod}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(['month', 'book'] as const).map((key) => (
-                  <SelectItem
-                    key={key}
-                    value={key}
+                <SelectTrigger
+                  className="h-8 justify-self-start"
+                  aria-label={t('finances.analysis.budgets.period.label')}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {budgetPeriods.map((key) => (
+                    <SelectItem
+                      key={key}
+                      value={key}
+                    >
+                      {t(`finances.analysis.budgets.period.${key}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {period === 'payday' && (
+                <Select
+                  value={payday === null ? 'none' : String(payday)}
+                  onValueChange={handlePayday}
+                >
+                  <SelectTrigger
+                    className="h-8"
+                    aria-label={t('finances.analysis.goals.payday')}
                   >
-                    {t(`finances.analysis.budgets.period.${key}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">
+                      {t('finances.analysis.goals.paydayNone')}
+                    </SelectItem>
+                    {paydayDays.map((day) => (
+                      <SelectItem
+                        key={day}
+                        value={String(day)}
+                      >
+                        {t('finances.analysis.goals.day', { day })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
           )}
           {budgets.length > 0 && (
             <ul className="grid gap-1.5">

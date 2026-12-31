@@ -78,22 +78,13 @@ describe('receipt date years', () => {
 
   test('on Thai Baht receipts, fixes a two-digit BE year misread as a future 20YY', () => {
     const today = new Date('2026-11-30T12:00:00Z')
-    assert.equal(
-      normalizeReceiptDate('2069-11-30', 'THB', today),
-      '2026-11-30',
-    )
-    assert.equal(
-      normalizeReceiptDate('2026-11-30', 'THB', today),
-      '2026-11-30',
-    )
+    assert.equal(normalizeReceiptDate('2069-11-30', 'THB', today), '2026-11-30')
+    assert.equal(normalizeReceiptDate('2026-11-30', 'THB', today), '2026-11-30')
   })
 })
 
 describe('pick receipt category', () => {
-  const suggest =
-    (table) =>
-    (description) =>
-      table[description]
+  const suggest = (table) => (description) => table[description]
 
   test('prefers the printed wording over a clearer English name', () => {
     // Clearer "rice" would look like household; printed Thai has no guess.
@@ -577,9 +568,7 @@ describe('clearer product names', () => {
             discount: 0,
           },
         ],
-        charges: [
-          { description: 'PB1', name: 'VAT 10%', amount: 1000 },
-        ],
+        charges: [{ description: 'PB1', name: 'VAT 10%', amount: 1000 }],
       }),
     )
     assert.deepEqual(

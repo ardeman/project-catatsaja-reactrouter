@@ -5,7 +5,8 @@ import { describe, test } from 'node:test'
 // Mirrors functions/src/plus.ts: keep both in sync when the contract changes.
 
 const extendPlanEndsAt = (now, current, months) => {
-  const start = current !== undefined && current.getTime() > now.getTime() ? current : now
+  const start =
+    current !== undefined && current.getTime() > now.getTime() ? current : now
   const end = new Date(start.getTime())
   end.setUTCMonth(end.getUTCMonth() + months)
   return end
@@ -86,7 +87,8 @@ describe('Plus checkout token and delivery HMAC', () => {
   })
 
   test('delivery signature matches hex HMAC-SHA256 of the body', () => {
-    const body = '{"uid":"u","orderId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","months":1,"paidAt":"2026-11-22T00:00:00.000Z"}'
+    const body =
+      '{"uid":"u","orderId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","months":1,"paidAt":"2026-11-22T00:00:00.000Z"}'
     const signature = signDeliveryBody('delivery-secret', body)
     assert.match(signature, /^[0-9a-f]{64}$/)
     assert.equal(signDeliveryBody('delivery-secret', body), signature)

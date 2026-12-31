@@ -1,9 +1,10 @@
-import { Calculator, Copy, X } from 'lucide-react'
+import { Calculator, Copy, Eye, EyeOff, X } from 'lucide-react'
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Difference, differenceClassName } from '~/components/base/difference'
 import { Button } from '~/components/ui/button'
+import { useHideAmounts } from '~/lib/hooks/use-hide-amounts'
 import { useMoney } from '~/lib/hooks/use-money'
 import { TFinanceAccount, TFinanceCurrency } from '~/lib/types/finance'
 import { accountsDifference } from '~/lib/utils/finance'
@@ -14,6 +15,9 @@ type TProperties = {
   income: number
   expense: number
   balance: number
+  // Today's expenses in the book's currency, shown under the totals.
+  todayExpense?: number
+  todayCount?: number
   accounts: TFinanceAccount[]
   // Scrolled past: only the balance and its difference from the accounts
   // (which have scrolled away), on one line, so the book can be checked
@@ -41,6 +45,8 @@ export const Summary = (properties: TProperties) => {
     income,
     expense,
     balance,
+    todayExpense,
+    todayCount = 0,
     accounts,
     isCompact,
     onSelect,
@@ -51,6 +57,28 @@ export const Summary = (properties: TProperties) => {
   } = properties
   const { t } = useTranslation()
   const money = useMoney()
+  const [hidden, setHidden] = useHideAmounts()
+  const hideToggle = !isCompact && (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-7 shrink-0"
+      aria-label={t(
+        hidden
+          ? 'finances.summary.showAmounts'
+          : 'finances.summary.hideAmounts',
+      )}
+      title={t(
+        hidden
+          ? 'finances.summary.showAmounts'
+          : 'finances.summary.hideAmounts',
+      )}
+      onClick={() => setHidden(!hidden)}
+    >
+      {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+    </Button>
+  )
 
   const selectedSum = selected && selected.count > 0 && (
     <div className="col-span-full flex min-w-0 items-center justify-between gap-2 border-t pt-1">
@@ -114,18 +142,21 @@ export const Summary = (properties: TProperties) => {
       // Sized by its card (`@container`), so the narrow side column of wide
       // screens gets two columns, as a phone does.
       <dl className="grid grid-cols-2 gap-x-2 gap-y-3 @sm:grid-cols-3">
-        <div className="col-span-2 @sm:col-span-1">
-          <dt className="text-xs text-muted-foreground">
-            {t('finances.summary.balance')}
-          </dt>
-          <dd
-            className={cn(
-              'text-lg font-semibold tabular-nums',
-              balance < 0 && 'text-destructive-text',
-            )}
-          >
-            {money(balance, book, balance < 0)}
-          </dd>
+        <div className="col-span-2 flex items-start justify-between gap-2 @sm:col-span-1">
+          <div>
+            <dt className="text-xs text-muted-foreground">
+              {t('finances.summary.balance')}
+            </dt>
+            <dd
+              className={cn(
+                'text-lg font-semibold tabular-nums',
+                balance < 0 && 'text-destructive-text',
+              )}
+            >
+              {money(balance, book, balance < 0)}
+            </dd>
+          </div>
+          {hideToggle}
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">
@@ -143,6 +174,24 @@ export const Summary = (properties: TProperties) => {
             {money(expense, book)}
           </dd>
         </div>
+        {todayExpense !== undefined && (
+          <div className="col-span-2 @sm:col-span-3">
+            <dt className="text-xs text-muted-foreground">
+              {t('finances.summary.today')}
+            </dt>
+            <dd className="text-sm tabular-nums">
+              <span className="font-medium text-expense">
+                {money(todayExpense, book)}
+              </span>
+              {todayCount > 0 && (
+                <span className="text-muted-foreground">
+                  {' · '}
+                  {t('finances.summary.todayCount', { count: todayCount })}
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
         {selectedSum}
       </dl>
     )

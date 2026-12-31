@@ -14,6 +14,7 @@ import {
   TooltipTrigger,
 } from '~/components/base/tooltip'
 import { Button } from '~/components/ui/button'
+import { useHideAmounts } from '~/lib/hooks/use-hide-amounts'
 import { useMoney } from '~/lib/hooks/use-money'
 import { TFinanceCurrency, TFinanceForm } from '~/lib/types/finance'
 import { moveBetweenAccounts, recordTyped } from '~/lib/utils/account-entries'
@@ -36,6 +37,7 @@ type TProperties = {
 export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
   const { t } = useTranslation()
   const money = useMoney()
+  const [hidden] = useHideAmounts()
   const { control, getValues, setValue } = useFormContext<TFinanceForm>()
   // Rows are keyed by their own id, not by react-hook-form's field array
   // keys: those are regenerated whenever the saved book comes back, which
@@ -250,16 +252,27 @@ export const Accounts = ({ book, balance, isReadOnly }: TProperties) => {
                       autoComplete="off"
                       autoFocus={account.id === addedId} // eslint-disable-line jsx-a11y/no-autofocus -- the row just added
                     />
-                    <NumberInput
-                      name={`accounts.${index}.balance`}
-                      allowMath
-                      fractionDigits={book.maximumFractionDigits}
-                      accessibleLabel={t('finances.accounts.balance.label')}
-                      placeholder="0"
-                      disabled={isReadOnly}
-                      onType={(value) => handleType(index, value)}
-                      className="[&_input]:text-right [&_input]:tabular-nums"
-                    />
+                    {hidden ? (
+                      // Editing needs the real number; show amounts again
+                      // to type a new balance.
+                      <p
+                        className="flex h-8 items-center justify-end px-3 text-sm tabular-nums"
+                        aria-label={t('finances.accounts.balance.label')}
+                      >
+                        {money(Number(account.balance) || 0, book)}
+                      </p>
+                    ) : (
+                      <NumberInput
+                        name={`accounts.${index}.balance`}
+                        allowMath
+                        fractionDigits={book.maximumFractionDigits}
+                        accessibleLabel={t('finances.accounts.balance.label')}
+                        placeholder="0"
+                        disabled={isReadOnly}
+                        onType={(value) => handleType(index, value)}
+                        className="[&_input]:text-right [&_input]:tabular-nums"
+                      />
+                    )}
                     {!arranging && (
                       <AccountMenu
                         name={

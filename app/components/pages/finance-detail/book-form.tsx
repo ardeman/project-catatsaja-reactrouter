@@ -37,6 +37,7 @@ import { Button } from '~/components/ui/button'
 import { auth } from '~/lib/configs/firebase'
 import { fallbackCurrency } from '~/lib/constants/finance'
 import { useAutosave } from '~/lib/hooks/use-autosave'
+import { useClock } from '~/lib/hooks/use-clock'
 import { useCreateFinance } from '~/lib/hooks/use-create-finance'
 import { useDocumentTitle } from '~/lib/hooks/use-document-title'
 import { useGetCurrencies } from '~/lib/hooks/use-get-currencies'
@@ -395,6 +396,18 @@ export const Form = (properties: TFormProperties) => {
   const { income, expense, balance } = useMemo(
     () => summarize(entries),
     [entries],
+  )
+  const { today } = useClock()
+  const todayEntries = useMemo(
+    () =>
+      entries.filter(
+        (entry) => entry.date === today && entry.type === 'expense',
+      ),
+    [entries, today],
+  )
+  const todayExpense = useMemo(
+    () => summarize(todayEntries).expense,
+    [todayEntries],
   )
   // Kept while switching to Analysis and back, cleared when leaving the book.
   const [filter, setFilter] = useState<TEntryFilter>(emptyEntryFilter)
@@ -990,6 +1003,8 @@ export const Form = (properties: TFormProperties) => {
                 income={income}
                 expense={expense}
                 balance={balance}
+                todayExpense={todayExpense}
+                todayCount={todayEntries.length}
                 accounts={accounts ?? []}
                 isCompact={false}
                 selected={selected}

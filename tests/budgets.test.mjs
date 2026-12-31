@@ -7,7 +7,9 @@ import { describe, test } from 'node:test'
 
 import {
   budgetUsage,
+  dailyAllowance,
   normalizeBudgets,
+  paydayCycle,
   wholeBook,
 } from '../app/lib/utils/budgets.ts'
 
@@ -168,5 +170,80 @@ describe('normalizing budgets', () => {
       ]).map(({ period }) => period),
       ['book', 'book', 'book'],
     )
+  })
+
+  test('a payday period is kept', () => {
+    assert.deepEqual(
+      normalizeBudgets([
+        { id: 'a', category: 'fnb', limit: 1, period: 'payday' },
+        { id: 'b', category: 'bills', limit: 2, period: 'month' },
+      ]).map(({ period }) => period),
+      ['payday', 'payday'],
+    )
+  })
+})
+
+describe('a payday cycle', () => {
+  test('runs from the previous payday through the day before the next', () => {
+    assert.deepEqual(paydayCycle('2026-11-16', 25), {
+      start: '2026-10-25',
+      end: '2026-11-24',
+      next: '2026-11-25',
+      daysLeft: 9,
+    })
+  })
+
+  test('starts a new cycle on payday itself', () => {
+    assert.deepEqual(paydayCycle('2026-11-25', 25), {
+      start: '2026-11-25',
+      end: '2026-12-24',
+      next: '2026-12-25',
+      daysLeft: 30,
+    })
+  })
+
+  test('a payday past a month’s end falls on its last day', () => {
+    assert.equal(paydayCycle('2026-02-10', 31).start, '2026-01-31')
+    assert.equal(paydayCycle('2026-02-10', 31).end, '2026-02-27')
+  })
+})
+
+describe('payday budgets', () => {
+  test('count only expenses in the current payday cycle', () => {
+    const usage = budgetUsage(
+      [
+        entry('fnb', 300, { date: '2026-11-16' }),
+        entry('fnb', 100, { date: '2026-10-25' }),
+        entry('fnb', 999, { date: '2026-10-24' }),
+        entry('fnb', 50, { date: '2026-11-25' }),
+      ],
+      [{ ...food, period: 'payday' }],
+      '2026-11',
+      { today: '2026-11-16', payday: 25 },
+    )
+    assert.deepEqual(
+      usage.map(({ period, spent, left }) => ({ period, spent, left })),
+      [{ period: 'payday', spent: 400, left: 600 }],
+    )
+  })
+
+  test('without a payday, they count this month', () => {
+    const [row] = budgetUsage(
+      [entry('fnb', 300), entry('fnb', 999, { date: '2026-09-30' })],
+      [{ ...food, period: 'payday' }],
+      '2026-10',
+    )
+    assert.equal(row.period, 'month')
+    assert.equal(row.spent, 300)
+  })
+})
+
+describe('daily allowance', () => {
+  test('spreads what is left over the days still in the cycle', () => {
+    assert.equal(dailyAllowance(3514000, 9), 3514000 / 9)
+  })
+
+  test('is zero once the budget is over', () => {
+    assert.equal(dailyAllowance(-100, 9), 0)
   })
 })

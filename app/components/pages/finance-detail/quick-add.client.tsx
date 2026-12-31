@@ -23,6 +23,7 @@ import { useReadTypedEntries } from '~/lib/hooks/use-read-typed-entries'
 import { useScanReceipt } from '~/lib/hooks/use-scan-receipt'
 import { TReceipt, TTypedEntries } from '~/lib/types/finance'
 import { linkAccount } from '~/lib/utils/account-entries'
+import { accountsFromTyped } from '~/lib/utils/account-match'
 import { suggestCategory } from '~/lib/utils/category-classifier'
 import { clearDraft, readDraft, writeDraft } from '~/lib/utils/drafts'
 import {
@@ -78,11 +79,13 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
   )
   const [isOpen, setIsOpen] = useState(!!draft)
   const [typed, setTyped] = useState<TTypedEntries>()
+  // The note as typed, kept after Read so account names in it can be matched.
+  const [typedText, setTypedText] = useState('')
   // Entries left out, by their place in the list.
   const [skipped, setSkipped] = useState<Set<number>>(new Set())
   // The savings goal the expenses are linked to.
   const [goal, setGoal] = useState<string>()
-  // The account all of them are linked to.
+  // The account entries without a guessed wallet are linked to.
   const [account, setAccount] = useState<string>()
   const textForm = useForm<{ text: string }>({
     defaultValues: { text: draft ?? '' },
@@ -120,9 +123,24 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
       newId: newEntryId,
     })
   }, [typed, currency, book, currencies, history])
-  const chosen = rows
-    .filter((_, index) => !skipped.has(index))
-    .map(({ entry }) => linkAccount(linkGoal(entry, goal), account))
+  const guessed = useMemo(
+    () =>
+      accountsFromTyped(
+        typedText,
+        rows.map(({ entry }) => entry.description),
+        accounts,
+      ),
+    [typedText, rows, accounts],
+  )
+  const accountNames = useMemo(
+    () => new Map(accounts.map(({ id, name }) => [id, name])),
+    [accounts],
+  )
+  const chosen = rows.flatMap(({ entry }, index) =>
+    skipped.has(index)
+      ? []
+      : [linkAccount(linkGoal(entry, goal), guessed[index] ?? account)],
+  )
   const { income, expense } = summarize(chosen)
 
   const formatDay = (day: string) =>
@@ -138,6 +156,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
     setIsOpen(false)
     setReceipt(undefined)
     setTyped(undefined)
+    setTypedText('')
     setGoal(undefined)
     setAccount(undefined)
     textForm.reset({ text: '' })
@@ -153,6 +172,7 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
       })
       if (!result) return
       setSkipped(new Set())
+      setTypedText(text.trim())
       setTyped(result)
     })
 
@@ -225,11 +245,16 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
                 {rows.map(({ entry, dateIssue }, index) => {
                   const isSkipped = skipped.has(index)
                   const isIncome = entry.type === 'income'
+                  const guessedId = guessed[index]
+                  const wallet = guessedId
+                    ? accountNames.get(guessedId)
+                    : undefined
                   const details = [
                     formatDay(entry.date),
                     entry.quantity === 1
                       ? ''
                       : `${entry.quantity} × ${money(entry.amount, currency)}`,
+                    wallet ?? '',
                     dateIssue ? t('finances.quickAdd.checkDate') : '',
                   ].filter(Boolean)
                   return (
@@ -315,13 +340,21 @@ export const QuickAdd = (properties: TQuickAddProperties) => {
                 value={account}
                 onChange={setAccount}
               />
+              {guessed.some(Boolean) && (
+                <p className="text-xs text-muted-foreground">
+                  {t('finances.quickAdd.guessedAccount')}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground">
                 {t('finances.quickAdd.check')}
               </p>
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   variant="outline"
-                  onClick={() => setTyped(undefined)}
+                  onClick={() => {
+                    setTyped(undefined)
+                    setTypedText('')
+                  }}
                 >
                   {t('finances.quickAdd.edit')}
                 </Button>

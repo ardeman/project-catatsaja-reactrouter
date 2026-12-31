@@ -408,6 +408,7 @@
   "finances": {
     "title": "buku",
     "add": "Buku baru",
+    "hiddenAmount": "••••",
     "form": {
       "add": "Tambah item",
       "title": {
@@ -612,6 +613,11 @@
       "difference": "Selisih",
       "income": "Pemasukan",
       "expense": "Pengeluaran",
+      "today": "Pengeluaran hari ini",
+      "todayCount_one": "{{count}} entri",
+      "todayCount_other": "{{count}} entri",
+      "hideAmounts": "Sembunyikan nominal",
+      "showAmounts": "Tampilkan nominal",
       "incomeExpense": "Masuk <in>{{income}}</in> · Keluar <out>{{expense}}</out>",
       "byCategory": "Pengeluaran per kategori"
     },
@@ -771,10 +777,10 @@
       "budgets": {
         "title": "Anggaran",
         "plus": "Fitur Catat Saja Plus.",
-        "hint": "Atur batas bulanan untuk seluruh buku atau satu kategori, misalnya makan, untuk melihat sisa yang bisa dibelanjakan bulan ini.",
+        "hint": "Atur batas untuk seluruh buku atau satu kategori, misalnya makan, untuk melihat sisa yang bisa dibelanjakan bulan ini, dari gajian ke gajian, atau di seluruh buku.",
         "edit": "Ubah anggaran",
         "create": "Atur anggaran",
-        "editHint": "Batas untuk semua pengeluaran atau per kategori pengeluaran, per bulan atau untuk seluruh buku, dalam mata uang buku. Perubahan tersimpan bersama buku.",
+        "editHint": "Batas untuk semua pengeluaran atau per kategori pengeluaran, per bulan, dari gajian ke gajian, atau untuk seluruh buku, dalam mata uang buku. Perubahan tersimpan bersama buku.",
         "add": "Tambah anggaran",
         "remove": "Hapus anggaran",
         "category": "Kategori",
@@ -782,8 +788,15 @@
         "period": {
           "label": "Periode anggaran",
           "month": "Bulanan",
+          "payday": "Gajian ke gajian",
           "book": "Seluruh buku"
         },
+        "cycle": "{{start}} – {{end}}",
+        "setPayday": "Atur tanggal gajian untuk menghitung pengeluaran dari gajian ke gajian.",
+        "daysLeft_one": "{{count}} hari lagi",
+        "daysLeft_other": "{{count}} hari lagi",
+        "daily_one": "{{count}} hari lagi · {{amount}} sehari",
+        "daily_other": "{{count}} hari lagi · {{amount}} sehari",
         "limitOf": "Batas untuk {{category}}",
         "left": "Sisa {{amount}}",
         "over": "Lewat {{amount}}",
@@ -998,6 +1011,7 @@
       "read": "Baca",
       "check": "AI bisa salah baca. Periksa jumlah, tanggal, dan kategorinya; setiap entri bisa diubah setelah ditambahkan.",
       "checkDate": "periksa tanggalnya",
+      "guessedAccount": "Akun yang namanya ada di teks dipakai untuk entri itu. Akun di atas untuk yang lain.",
       "edit": "Ubah teks"
     },
     "filter": {
@@ -1112,8 +1126,8 @@
         "Entri bisa memakai mata uang lain: kursnya ikut tersimpan, jadi total buku tidak berubah. Atur mata uang dan kurs di Pengaturan → Mata uang.",
         "Tambahkan Akunmu (dompet, rekening bank) untuk mencocokkannya dengan saldo buku. Pilih akun di entri dan saldonya berubah sendiri; mengubah atau menghapus entrinya ikut membetulkan saldo itu. Buka menu sebuah akun untuk melihat riwayat saldonya (penyebab perubahan, waktunya, dan saldo sesudahnya), memindahkan uang ke akun lain, mengatur urutan, atau menghapusnya. Menghapus selalu minta konfirmasi dulu. Di Pindahkan uang, Tukar akun menukar Dari dan Ke. Memindahkan uang mengubah kedua saldo; pemasukan dan pengeluaran buku tetap sama.",
         "Saring entri menurut jenis, kategori, dan periode. Beralih ke Analisis untuk arus kas, saldo dari waktu ke waktu, dan pengeluaran per kategori, dalam bentuk grafik atau tabel, lalu bandingkan dengan periode sebelumnya atau setahun sebelumnya.",
-        "Dengan Plus (punyamu, atau milik pemilik buku): kelompok kategori, anggaran, target tabungan, dan kata kunci. Kamu bisa menyalinnya dari buku lain.",
-        "Buka menu AI lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu. Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Kamu memeriksanya sebelum ditambahkan."
+        "Dengan Plus (punyamu, atau milik pemilik buku): kelompok kategori, anggaran, target tabungan, dan kata kunci. Kamu bisa menyalinnya dari buku lain. Anggaran bisa mengikuti bulan kalender, gajian ke gajian, atau seluruh buku. Dari gajian ke gajian, sisanya juga ditampilkan sebagai jumlah per hari.",
+        "Buka menu AI lalu pilih Pindai struk atau Ketik entri. Pindai struk membaca foto menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu. Ketik entri mengubah teks seperti \"makan siang 45rb, gaji 8jt kemarin\" menjadi entri. Kamu memeriksanya sebelum ditambahkan. Jika teks menyebut nama salah satu akun buku, entri itu ditautkan ke akun tersebut."
       ]
     },
     "health": {
@@ -1174,7 +1188,7 @@
       "title": "Pengaturan",
       "description": "Buka Pengaturan dari menu samping, atau dari menu akun (fotomu) di ponsel.",
       "steps": [
-        "Umum: nama dan foto; tema terang, gelap, atau sistem; ukuran teks, bahasa, dan gaya; urutan menu dan halaman pembuka aplikasi; notifikasi di perangkat ini; serta cara penulisan tanggal.",
+        "Umum: nama dan foto; tema terang, gelap, atau sistem; ukuran teks, bahasa, dan gaya; urutan menu dan halaman pembuka aplikasi; menyembunyikan nominal di browser ini; notifikasi di perangkat ini; serta cara penulisan tanggal.",
         "Akun: email, kata sandi, menautkan Google, enkripsi dan passkey, orang yang diblokir, serta fitur AI. Paketmu ada di menu akun.",
         "Mata uang: mata uang kamu dan kursnya, serta cara penulisan jumlah.",
         "Kesehatan: cara hasil kesehatan dinilai dan ditampilkan."
@@ -1254,7 +1268,7 @@
       "title": "Bukumu",
       "add-entry": "Tambahkan setiap pemasukan atau pengeluaran di sini. Kolom jumlah menerima penjumlahan seperti 25000+12000.",
       "recurring": "Centang Ulangi tiap bulan untuk gaji, sewa, atau tagihan. Saat jatuh tempo, catatan itu muncul di lonceng dan notifikasi dikirim pukul 09.00 hari itu.",
-      "quick-add": "AI membaca foto struk menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu, atau mengubah teks seperti \"makan siang 45rb\" menjadi entri. Kamu memeriksanya sebelum ditambahkan.",
+      "quick-add": "AI membaca foto struk menjadi entri dan bisa menawarkan nama produk yang lebih jelas dalam bahasamu, atau mengubah teks seperti \"makan siang 45rb\" menjadi entri. Kamu memeriksanya sebelum ditambahkan. Nama akun di teks dipakai untuk entri itu.",
       "view": "Beralih antara entri dan analisis: arus kas, saldo, dan pengeluaran per kategori.",
       "share": "Bagikan buku ke orang lain lewat email mereka, dengan akses hanya baca atau boleh ubah."
     },
@@ -1636,6 +1650,11 @@
       "toast": {
         "on": "Notifikasi menyala di perangkat ini."
       }
+    },
+    "hideAmounts": {
+      "title": "Nominal",
+      "description": "Sembunyikan nominal uang di browser ini, supaya layar yang dilihat orang lain tidak menampilkannya. Grafik tetap menampilkan bentuknya. Disimpan di perangkat ini saja.",
+      "label": "Sembunyikan nominal di browser ini"
     },
     "dateFormat": {
       "title": "Tanggal",
@@ -2786,7 +2805,7 @@
         "title": "Yang ditambahkan Plus",
         "items": [
           "Grup kategori milik buku itu sendiri, seperti Kebutuhan dan Keinginan",
-          "Anggaran, untuk semua pengeluaran atau per kategori, bulanan atau untuk seluruh buku",
+          "Anggaran, untuk semua pengeluaran atau per kategori, bulanan, dari gajian ke gajian, atau untuk seluruh buku",
           "Target tabungan, dengan jumlah yang perlu disisihkan tiap gajian",
           "Kata kunci, untuk menjumlahkan catatan yang keterangannya memuatnya",
           "Menyalin semua itu dari buku lain",

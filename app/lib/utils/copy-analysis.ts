@@ -8,7 +8,7 @@ type TBudget = {
   id: string
   category: string
   limit: number | null
-  period?: 'month' | 'book'
+  period?: 'month' | 'payday' | 'book'
 }
 type TKeyword = { id: string; text: string }
 type TGoal = {

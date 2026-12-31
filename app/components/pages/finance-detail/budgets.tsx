@@ -5,14 +5,20 @@ import { useTranslation } from 'react-i18next'
 
 import { PlusNote } from '~/components/base/plus-note'
 import { Button } from '~/components/ui/button'
+import { useClock } from '~/lib/hooks/use-clock'
 import { useMoney } from '~/lib/hooks/use-money'
 import {
   TFinanceCurrency,
   TFinanceEntry,
   TFinanceForm,
 } from '~/lib/types/finance'
-import { budgetUsage, monthOf } from '~/lib/utils/budgets'
-import { today } from '~/lib/utils/finance'
+import {
+  budgetUsage,
+  dailyAllowance,
+  monthOf,
+  paydayCycle,
+  wholeBook,
+} from '~/lib/utils/budgets'
 import { isPlusOnSale } from '~/lib/utils/plus-sale'
 import { cn } from '~/lib/utils/shadcn'
 
@@ -21,8 +27,8 @@ import { Section } from './section'
 import { useShowAll } from './show-all'
 
 type TProperties = {
-  // All the book's entries: budgets are for this month, whatever range
-  // the analysis shows.
+  // All the book's entries: budgets are for this month or this payday
+  // cycle, whatever range the analysis shows.
   entries: TFinanceEntry[]
   book: TFinanceCurrency
   isReadOnly: boolean
@@ -31,9 +37,10 @@ type TProperties = {
 }
 
 // The book's budgets (a Plus feature): the limit on all of its spending and
-// on each category, for this month or the whole book, and what is left. Everyone the book is shared with sees
-// them; only a writer with Plus changes them. Someone without Plus and
-// without budgets is told what Plus would add.
+// on each category, for this month, from payday to payday, or the whole
+// book, and what is left. Everyone the book is shared with sees them; only
+// a writer with Plus changes them. Someone without Plus and without budgets
+// is told what Plus would add.
 export const Budgets = ({
   entries,
   book,
@@ -42,20 +49,46 @@ export const Budgets = ({
 }: TProperties) => {
   const { t, i18n } = useTranslation()
   const money = useMoney()
+  const { today } = useClock()
   const { control } = useFormContext<TFinanceForm>()
   const budgets = useWatch({ control, name: 'budgets' }) ?? []
+  const payday = useWatch({ control, name: 'payday' }) ?? null
   const [isEditing, setIsEditing] = useState(false)
-  const [month] = useState(() => monthOf(today()))
+  const [month] = useState(() => monthOf(today))
   const monthName = new Intl.DateTimeFormat(i18n.language, {
     month: 'long',
     year: 'numeric',
   }).format(new Date(`${month}-01T00:00:00`))
+  const dayName = new Intl.DateTimeFormat(i18n.language, {
+    day: 'numeric',
+    month: 'short',
+  })
 
   const canEdit = !isReadOnly && hasPlus
-  const usage = budgetUsage(entries, budgets, month)
+  const storedPeriod = budgets[0]?.period ?? 'month'
+  const cycle =
+    storedPeriod === 'payday' && payday ? paydayCycle(today, payday) : undefined
+  const usage = budgetUsage(entries, budgets, month, { today, payday })
   const hasBudgets = budgets.length > 0
   const overCount = usage.filter(({ left }) => left < 0).length
   const { shown, button } = useShowAll(usage)
+  const whole = usage.find(({ category }) => category === wholeBook)
+  const allowance =
+    cycle && whole ? dailyAllowance(whole.left, cycle.daysLeft) : undefined
+
+  const subtitle = (() => {
+    if (storedPeriod === 'book' || usage[0]?.period === 'book')
+      return t('finances.analysis.budgets.period.book')
+    if (storedPeriod === 'payday') {
+      if (!payday) return t('finances.analysis.budgets.setPayday')
+      if (cycle)
+        return t('finances.analysis.budgets.cycle', {
+          start: dayName.format(new Date(`${cycle.start}T00:00:00`)),
+          end: dayName.format(new Date(`${cycle.end}T00:00:00`)),
+        })
+    }
+    return monthName
+  })()
 
   if (!hasBudgets && !canEdit) {
     if (isReadOnly) return
@@ -95,12 +128,7 @@ export const Budgets = ({
             ? t('finances.analysis.budgets.overCount', { count: overCount })
             : t('finances.analysis.budgets.allWithin')
       }
-      // Whole-book budgets don't depend on the month.
-      subtitle={
-        usage[0]?.period === 'book'
-          ? t('finances.analysis.budgets.period.book')
-          : monthName
-      }
+      subtitle={subtitle}
       action={
         canEdit && (
           <Button
@@ -122,6 +150,18 @@ export const Budgets = ({
     >
       {usage.length > 0 ? (
         <>
+          {cycle && (
+            <p className="text-sm text-muted-foreground">
+              {allowance === undefined
+                ? t('finances.analysis.budgets.daysLeft', {
+                    count: cycle.daysLeft,
+                  })
+                : t('finances.analysis.budgets.daily', {
+                    count: cycle.daysLeft,
+                    amount: money(allowance, book),
+                  })}
+            </p>
+          )}
           <ul className="grid gap-3">
             {shown.map(({ id, category, limit, spent, left, share }) => (
               <li

@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import {
-  readWeekStart,
-  weekStartsOn,
-} from '../app/lib/utils/week-start.ts'
+import { readWeekStart, weekStartsOn } from '../app/lib/utils/week-start.ts'
 
 test('a saved week start wins, and anything else follows the language', () => {
   assert.equal(readWeekStart('sunday', 'id'), 'sunday')
